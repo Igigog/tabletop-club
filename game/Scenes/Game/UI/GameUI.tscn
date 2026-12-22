@@ -1,245 +1,215 @@
-[gd_scene load_steps=10 format=2]
+[gd_scene format=3 uid="uid://dasx6ecrhwsk3"]
 
-[ext_resource path="res://Scripts/Game/UI/GameUI.gd" type="Script" id=1]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" type="PackedScene" id=2]
-[ext_resource path="res://Scenes/OptionsMenu.tscn" type="PackedScene" id=3]
-[ext_resource path="res://Scenes/Game/UI/ChatBox.tscn" type="PackedScene" id=4]
-[ext_resource path="res://Scripts/Game/UI/Dialogs/SaveDialog.gd" type="Script" id=5]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline-Large.tres" type="DynamicFont" id=6]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/RoomDialog.tscn" type="PackedScene" id=7]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Regular-Outline.tres" type="DynamicFont" id=8]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/NotebookDialog.tscn" type="PackedScene" id=9]
+[ext_resource type="Script" uid="uid://d2owdia5eqkkr" path="res://Scripts/Game/UI/GameUI.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4gklpo834vnj" path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://doetybvryp5ux" path="res://Scenes/OptionsMenu.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/UI/ChatBox.tscn" id="4"]
+[ext_resource type="Script" uid="uid://b16mf3yv5dj26" path="res://Scripts/Game/UI/Dialogs/SaveDialog.gd" id="5"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline-Large.tres" id="6"]
+[ext_resource type="PackedScene" uid="uid://dvo3jcvaluahj" path="res://Scenes/Game/UI/Dialogs/RoomDialog.tscn" id="7"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Regular-Outline.tres" id="8"]
+[ext_resource type="PackedScene" uid="uid://1yxm2kki0k4m" path="res://Scenes/Game/UI/Dialogs/NotebookDialog.tscn" id="9"]
 
-[node name="GameUI" type="Control"]
+[node name="GameUI" type="Control" unique_id=1372138179]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="HideableUI" type="Control" parent="." unique_id=997483098]
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-script = ExtResource( 1 )
-__meta__ = {
-"_editor_description_": "The UI of the game."
-}
 
-[node name="HideableUI" type="Control" parent="."]
+[node name="TopPanel" type="HBoxContainer" parent="HideableUI" unique_id=2021389932]
+layout_mode = 0
 anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="TopPanel" type="HBoxContainer" parent="HideableUI"]
-anchor_right = 1.0
-margin_bottom = 26.0
+offset_bottom = 26.0
 mouse_filter = 2
 alignment = 1
 
-[node name="ObjectsButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 206.0
-margin_right = 270.0
-margin_bottom = 26.0
+[node name="ObjectsButton" type="Button" parent="HideableUI/TopPanel" unique_id=230519663]
+layout_mode = 2
 text = "Objects"
 
-[node name="GamesButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 274.0
-margin_right = 334.0
-margin_bottom = 26.0
+[node name="GamesButton" type="Button" parent="HideableUI/TopPanel" unique_id=774642556]
+layout_mode = 2
 text = "Games"
 
-[node name="RoomButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 338.0
-margin_right = 392.0
-margin_bottom = 26.0
+[node name="RoomButton" type="Button" parent="HideableUI/TopPanel" unique_id=225040198]
+layout_mode = 2
 text = "Room"
 
-[node name="NotebookButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 396.0
-margin_right = 475.0
-margin_bottom = 26.0
+[node name="NotebookButton" type="Button" parent="HideableUI/TopPanel" unique_id=577881050]
+layout_mode = 2
 text = "Notebook"
 
-[node name="FlipTableButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 479.0
-margin_right = 558.0
-margin_bottom = 26.0
+[node name="FlipTableButton" type="Button" parent="HideableUI/TopPanel" unique_id=1113523945]
+layout_mode = 2
 text = "Flip Table"
 
-[node name="ClearTableButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 562.0
-margin_right = 651.0
-margin_bottom = 26.0
+[node name="ClearTableButton" type="Button" parent="HideableUI/TopPanel" unique_id=1867954157]
+layout_mode = 2
 text = "Clear Table"
 
-[node name="UndoButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 655.0
-margin_right = 706.0
-margin_bottom = 26.0
+[node name="UndoButton" type="Button" parent="HideableUI/TopPanel" unique_id=548446110]
+layout_mode = 2
 disabled = true
 text = "Undo"
 
-[node name="RotationOption" type="OptionButton" parent="HideableUI/TopPanel"]
-margin_left = 710.0
-margin_right = 763.0
-margin_bottom = 26.0
-hint_tooltip = "The angle that objects are rotated by around the vertical axis.
+[node name="RotationOption" type="OptionButton" parent="HideableUI/TopPanel" unique_id=2050343622]
+layout_mode = 2
+tooltip_text = "The angle that objects are rotated by around the vertical axis.
 
 To rotate an object while grabbing it, use Alt + Scroll Wheel."
-text = "45°"
-items = [ "15°", null, false, 0, null, "30°", null, false, 1, null, "45°", null, false, 2, null, "60°", null, false, 3, null, "90°", null, false, 4, null, "180°", null, false, 5, null ]
 selected = 2
+fit_to_longest_item = false
+item_count = 6
+popup/item_0/text = "15°"
+popup/item_0/id = 0
+popup/item_1/text = "30°"
+popup/item_1/id = 1
+popup/item_2/text = "45°"
+popup/item_2/id = 2
+popup/item_3/text = "60°"
+popup/item_3/id = 3
+popup/item_4/text = "90°"
+popup/item_4/id = 4
+popup/item_5/text = "180°"
+popup/item_5/id = 5
 
-[node name="GameMenuButton" type="Button" parent="HideableUI/TopPanel"]
-margin_left = 767.0
-margin_right = 818.0
-margin_bottom = 26.0
+[node name="GameMenuButton" type="Button" parent="HideableUI/TopPanel" unique_id=1066514235]
+layout_mode = 2
 text = "Menu"
 
-[node name="ChatBox" parent="HideableUI" instance=ExtResource( 4 )]
+[node name="ChatBox" parent="HideableUI" unique_id=776310493 instance=ExtResource("4")]
+layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
-margin_top = -180.0
-margin_bottom = -20.0
+offset_top = -180.0
+offset_bottom = -20.0
 
-[node name="MultiplayerContainer" type="VBoxContainer" parent="HideableUI"]
+[node name="MultiplayerContainer" type="VBoxContainer" parent="HideableUI" unique_id=1903942201]
+layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
-margin_left = -200.0
-margin_bottom = 76.0
+offset_left = -200.0
+offset_bottom = 76.0
 grow_horizontal = 0
 mouse_filter = 2
 
-[node name="RoomCodeLabel" type="RichTextLabel" parent="HideableUI/MultiplayerContainer"]
-margin_right = 200.0
-margin_bottom = 16.0
+[node name="RoomCodeLabel" type="RichTextLabel" parent="HideableUI/MultiplayerContainer" unique_id=996951169]
+layout_mode = 2
 mouse_filter = 2
-custom_fonts/bold_font = ExtResource( 6 )
-custom_fonts/normal_font = ExtResource( 8 )
+theme_override_fonts/normal_font = ExtResource("8")
+theme_override_fonts/bold_font = ExtResource("6")
 bbcode_enabled = true
-fit_content_height = true
+fit_content = true
 scroll_active = false
 
-[node name="RoomCodeVisibleContainer" type="HBoxContainer" parent="HideableUI/MultiplayerContainer"]
-margin_top = 20.0
-margin_right = 200.0
-margin_bottom = 46.0
+[node name="RoomCodeVisibleContainer" type="HBoxContainer" parent="HideableUI/MultiplayerContainer" unique_id=377251026]
+layout_mode = 2
 mouse_filter = 2
 alignment = 2
 
-[node name="RoomCodeToggleButton" type="Button" parent="HideableUI/MultiplayerContainer/RoomCodeVisibleContainer"]
-margin_left = 188.0
-margin_right = 200.0
-margin_bottom = 26.0
+[node name="RoomCodeToggleButton" type="Button" parent="HideableUI/MultiplayerContainer/RoomCodeVisibleContainer" unique_id=318710193]
+layout_mode = 2
 
-[node name="PlayerListContainer" type="VBoxContainer" parent="HideableUI/MultiplayerContainer"]
-margin_top = 50.0
-margin_right = 200.0
-margin_bottom = 50.0
+[node name="PlayerListContainer" type="VBoxContainer" parent="HideableUI/MultiplayerContainer" unique_id=288866111]
+layout_mode = 2
 mouse_filter = 2
 
-[node name="PlayerContextMenu" type="PopupMenu" parent="HideableUI"]
-margin_right = 20.0
-margin_bottom = 20.0
+[node name="PlayerContextMenu" type="PopupMenu" parent="HideableUI" unique_id=436756926]
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1536636228]
 layer = 2
-__meta__ = {
-"_editor_description_": "Used to make sure the children controls are rendered above the CameraController UI elements."
-}
 
-[node name="ObjectsDialog" parent="CanvasLayer" instance=ExtResource( 2 )]
-window_title = "Objects"
+[node name="ObjectsDialog" parent="CanvasLayer" unique_id=32812349 instance=ExtResource("2")]
+size = Vector2i(632, 474)
+visible = false
 db_types = {
 "BOARDS": "boards",
 "CARDS": "cards",
 "CONTAINERS": "containers",
-"DICE": [ "dice/d4", "dice/d6", "dice/d8", "dice/d10", "dice/d12", "dice/d20" ],
+"DICE": ["dice/d4", "dice/d6", "dice/d8", "dice/d10", "dice/d12", "dice/d20"],
 "PIECES": "pieces",
 "SPEAKERS": "speakers",
 "TIMERS": "timers",
-"TOKENS": [ "tokens/cube", "tokens/cylinder" ]
+"TOKENS": ["tokens/cube", "tokens/cylinder"]
 }
 load_button_text = "Add"
 status_text_one = "Added %s."
 status_text_multiple = "Added %d objects."
 
-[node name="GamesDialog" parent="CanvasLayer" instance=ExtResource( 2 )]
-window_title = "Games"
+[node name="GamesDialog" parent="CanvasLayer" unique_id=1027513499 instance=ExtResource("2")]
+size = Vector2i(632, 474)
+visible = false
 db_types = {
 "GAMES": "games"
 }
 status_text_multiple = "Loaded %d games."
 
-[node name="RoomDialog" parent="CanvasLayer" instance=ExtResource( 7 )]
+[node name="RoomDialog" parent="CanvasLayer" unique_id=974568004 instance=ExtResource("7")]
+size = Vector2i(450, 350)
+visible = false
 
-[node name="NotebookDialog" parent="CanvasLayer" instance=ExtResource( 9 )]
+[node name="NotebookDialog" parent="CanvasLayer" unique_id=1622699592 instance=ExtResource("9")]
 
-[node name="ClearTableConfirmDialog" type="ConfirmationDialog" parent="CanvasLayer"]
-margin_right = 300.0
-margin_bottom = 100.0
-rect_min_size = Vector2( 300, 100 )
+[node name="ClearTableConfirmDialog" type="ConfirmationDialog" parent="CanvasLayer" unique_id=213204950]
 dialog_text = "Are you sure you want to clear all objects from the table?"
 dialog_autowrap = true
 
-[node name="GameMenuBackground" type="ColorRect" parent="CanvasLayer"]
+[node name="GameMenuBackground" type="ColorRect" parent="CanvasLayer" unique_id=1693617879]
 visible = false
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color( 0, 0, 0, 0.313726 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
+color = Color(0, 0, 0, 0.313726)
 
-[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/GameMenuBackground"]
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/GameMenuBackground" unique_id=1650358266]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/GameMenuBackground/CenterContainer"]
-margin_left = 440.0
-margin_top = 212.0
-margin_right = 583.0
-margin_bottom = 388.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/GameMenuBackground/CenterContainer" unique_id=465338441]
+layout_mode = 2
 
-[node name="BackToGameButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer"]
-margin_right = 143.0
-margin_bottom = 26.0
+[node name="BackToGameButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer" unique_id=1369915592]
+layout_mode = 2
 text = "Back to game"
 
-[node name="SaveGameButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer"]
-margin_top = 30.0
-margin_right = 143.0
-margin_bottom = 56.0
+[node name="SaveGameButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer" unique_id=605994399]
+layout_mode = 2
 text = "Save game"
 
-[node name="LoadGameButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer"]
-margin_top = 60.0
-margin_right = 143.0
-margin_bottom = 86.0
+[node name="LoadGameButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer" unique_id=1268499787]
+layout_mode = 2
 text = "Load game"
 
-[node name="OptionsButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer"]
-margin_top = 90.0
-margin_right = 143.0
-margin_bottom = 116.0
+[node name="OptionsButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer" unique_id=1723164323]
+layout_mode = 2
 text = "Options"
 
-[node name="MainMenuButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer"]
-margin_top = 120.0
-margin_right = 143.0
-margin_bottom = 146.0
+[node name="MainMenuButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer" unique_id=2134099562]
+layout_mode = 2
 text = "Quit to main menu"
 
-[node name="DesktopButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer"]
-margin_top = 150.0
-margin_right = 143.0
-margin_bottom = 176.0
+[node name="DesktopButton" type="Button" parent="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer" unique_id=428504155]
+layout_mode = 2
 text = "Quit to desktop"
 
-[node name="SaveDialog" type="WindowDialog" parent="CanvasLayer/GameMenuBackground"]
-margin_right = 400.0
-margin_bottom = 450.0
-window_title = "Load a file"
-script = ExtResource( 5 )
+[node name="SaveDialog" type="Window" parent="CanvasLayer/GameMenuBackground" unique_id=2019024464]
+oversampling_override = 1.0
+size = Vector2i(400, 400)
+visible = false
+script = ExtResource("5")
 
-[node name="OptionsMenu" parent="CanvasLayer" instance=ExtResource( 3 )]
+[node name="OptionsMenu" parent="CanvasLayer" unique_id=1764315142 instance=ExtResource("3")]
 visible = false
 
 [connection signal="tree_exiting" from="." to="." method="_on_GameUI_tree_exiting"]
@@ -256,6 +226,7 @@ visible = false
 [connection signal="id_pressed" from="HideableUI/PlayerContextMenu" to="." method="_on_PlayerContextMenu_id_pressed"]
 [connection signal="entry_requested" from="CanvasLayer/ObjectsDialog" to="." method="_on_ObjectsDialog_entry_requested"]
 [connection signal="entry_requested" from="CanvasLayer/GamesDialog" to="." method="_on_GamesDialog_entry_requested"]
+[connection signal="close_requested" from="CanvasLayer/RoomDialog" to="." method="_on_RoomDialog_close_requested"]
 [connection signal="requesting_room_details" from="CanvasLayer/RoomDialog" to="." method="_on_RoomDialog_requesting_room_details"]
 [connection signal="setting_lighting" from="CanvasLayer/RoomDialog" to="." method="_on_RoomDialog_setting_lighting"]
 [connection signal="setting_skybox" from="CanvasLayer/RoomDialog" to="." method="_on_RoomDialog_setting_skybox"]
@@ -268,7 +239,7 @@ visible = false
 [connection signal="pressed" from="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer/OptionsButton" to="." method="_on_OptionsButton_pressed"]
 [connection signal="pressed" from="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer/MainMenuButton" to="." method="_on_MainMenuButton_pressed"]
 [connection signal="pressed" from="CanvasLayer/GameMenuBackground/CenterContainer/VBoxContainer/DesktopButton" to="." method="_on_DesktopButton_pressed"]
+[connection signal="close_requested" from="CanvasLayer/GameMenuBackground/SaveDialog" to="." method="_on_SaveDialog_popup_hide"]
 [connection signal="load_file" from="CanvasLayer/GameMenuBackground/SaveDialog" to="." method="_on_SaveDialog_load_file"]
-[connection signal="popup_hide" from="CanvasLayer/GameMenuBackground/SaveDialog" to="." method="_on_SaveDialog_popup_hide"]
 [connection signal="save_file" from="CanvasLayer/GameMenuBackground/SaveDialog" to="." method="_on_SaveDialog_save_file"]
 [connection signal="applying_options" from="CanvasLayer/OptionsMenu" to="." method="_on_OptionsMenu_applying_options"]

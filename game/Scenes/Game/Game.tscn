@@ -1,199 +1,148 @@
-[gd_scene load_steps=6 format=2]
+[gd_scene format=3 uid="uid://cxgann0w6ua2p"]
 
-[ext_resource path="res://Scenes/Game/3D/Room.tscn" type="PackedScene" id=1]
-[ext_resource path="res://Scenes/Game/UI/GameUI.tscn" type="PackedScene" id=2]
-[ext_resource path="res://Scripts/Game/Game.gd" type="Script" id=3]
-[ext_resource path="res://Scripts/Game/MasterServer.gd" type="Script" id=4]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Regular-List.tres" type="DynamicFont" id=5]
+[ext_resource type="PackedScene" uid="uid://b1n4snjelqvlh" path="res://Scenes/Game/3D/Room.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://dasx6ecrhwsk3" path="res://Scenes/Game/UI/GameUI.tscn" id="2"]
+[ext_resource type="Script" uid="uid://v7age8gg0tax" path="res://Scripts/Game/Game.gd" id="3"]
+[ext_resource type="Script" uid="uid://bdsbwkh8hkjhq" path="res://Scripts/Game/MasterServer.gd" id="4"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Regular-List.tres" id="5"]
 
-[node name="Game" type="Node"]
-script = ExtResource( 3 )
-__meta__ = {
-"_editor_description_": "The game scene connects the room and the UI together, and handles the connection and disconnection of multiplayer peers."
-}
+[node name="Game" type="Node" unique_id=485950692]
+script = ExtResource("3")
 
-[node name="Room" parent="." instance=ExtResource( 1 )]
+[node name="Room" parent="." unique_id=213438610 instance=ExtResource("1")]
 
-[node name="GameUI" parent="." instance=ExtResource( 2 )]
+[node name="GameUI" parent="." unique_id=789241771 instance=ExtResource("2")]
 
-[node name="ConnectingPopup" type="PopupPanel" parent="."]
-popup_exclusive = true
+[node name="ConnectingPopup" type="PopupPanel" parent="." unique_id=1651875210]
+exclusive = true
 
-[node name="Label" type="Label" parent="ConnectingPopup"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 4.0
-margin_bottom = 24.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="Label" type="Label" parent="ConnectingPopup" unique_id=1791701156]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
 
-[node name="MissingAssetsDialog" type="WindowDialog" parent="."]
-margin_right = 440.0
-margin_bottom = 460.0
-popup_exclusive = true
-window_title = "Missing Assets"
+[node name="MissingAssetsDialog" type="Window" parent="." unique_id=422202311]
+oversampling_override = 1.0
+size = Vector2i(440, 460)
+visible = false
+exclusive = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MissingAssetsDialog"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MissingAssetsDialog" unique_id=1467307186]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="MissingDBSummaryLabel" type="Label" parent="MissingAssetsDialog/VBoxContainer"]
-margin_right = 440.0
-margin_bottom = 89.0
+[node name="MissingDBSummaryLabel" type="Label" parent="MissingAssetsDialog/VBoxContainer" unique_id=396161318]
+layout_mode = 2
 text = "The host has imported assets that your client is missing. This means that you won't be able to see these assets while in this game. There are a total of %d missing assets, and %d assets differ between your client and the host's client:"
-autowrap = true
 
-[node name="MissingDBLabel" type="RichTextLabel" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 93.0
-margin_right = 440.0
-margin_bottom = 153.0
-rect_min_size = Vector2( 0, 60 )
-custom_fonts/normal_font = ExtResource( 5 )
+[node name="MissingDBLabel" type="RichTextLabel" parent="MissingAssetsDialog/VBoxContainer" unique_id=524796424]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("5")
 
-[node name="MissingFSSummaryLabel" type="Label" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 157.0
-margin_right = 440.0
-margin_bottom = 200.0
+[node name="MissingFSSummaryLabel" type="Label" parent="MissingAssetsDialog/VBoxContainer" unique_id=505563559]
+layout_mode = 2
 text = "Your client is also missing %d files, and %d files differ from that of the host's, which in total is %s of data:"
-autowrap = true
 
-[node name="MissingFSLabel" type="RichTextLabel" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 204.0
-margin_right = 440.0
-margin_bottom = 264.0
-rect_min_size = Vector2( 0, 60 )
-custom_fonts/normal_font = ExtResource( 5 )
+[node name="MissingFSLabel" type="RichTextLabel" parent="MissingAssetsDialog/VBoxContainer" unique_id=1955550069]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("5")
 
-[node name="Gap" type="Control" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 268.0
-margin_right = 440.0
-margin_bottom = 284.0
+[node name="Gap" type="Control" parent="MissingAssetsDialog/VBoxContainer" unique_id=2098777117]
+layout_mode = 2
 size_flags_vertical = 3
 
-[node name="MissingInfoLabel" type="Label" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 288.0
-margin_right = 440.0
-margin_bottom = 400.0
+[node name="MissingInfoLabel" type="Label" parent="MissingAssetsDialog/VBoxContainer" unique_id=777501889]
+layout_mode = 2
 text = "Do you want to download the missing assets from the host, so that your gameplay is not impeded?
 WARNING: Assets are user-made content, and as such, may contain malicious data. Do NOT download the assets if you do not trust the host."
-autowrap = true
 
-[node name="MissingYesButton" type="Button" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 404.0
-margin_right = 440.0
-margin_bottom = 430.0
+[node name="MissingYesButton" type="Button" parent="MissingAssetsDialog/VBoxContainer" unique_id=679381500]
+layout_mode = 2
 text = "Yes, download missing assets."
 clip_text = true
 
-[node name="MissingNoButton" type="Button" parent="MissingAssetsDialog/VBoxContainer"]
-margin_top = 434.0
-margin_right = 440.0
-margin_bottom = 460.0
+[node name="MissingNoButton" type="Button" parent="MissingAssetsDialog/VBoxContainer" unique_id=365808996]
+layout_mode = 2
 text = "No, continue without them."
 
-[node name="DownloadAssetsConfirmDialog" type="ConfirmationDialog" parent="."]
-margin_right = 260.0
-margin_bottom = 140.0
-popup_exclusive = true
-window_title = "Download Assets?"
+[node name="DownloadAssetsConfirmDialog" type="ConfirmationDialog" parent="." unique_id=972258365]
+size = Vector2i(260, 140)
 dialog_text = "Are you sure you trust the host, and want to download the missing assets?"
 dialog_hide_on_ok = false
 dialog_autowrap = true
 
-[node name="DownloadAssetsProgressDialog" type="WindowDialog" parent="."]
-margin_right = 400.0
-margin_bottom = 176.0
-popup_exclusive = true
-window_title = "Downloading..."
+[node name="DownloadAssetsProgressDialog" type="Window" parent="." unique_id=1860988433]
+oversampling_override = 1.0
+size = Vector2i(400, 176)
+visible = false
+exclusive = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="DownloadAssetsProgressDialog"]
+[node name="VBoxContainer" type="VBoxContainer" parent="DownloadAssetsProgressDialog" unique_id=1323937719]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="GapTop" type="Control" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_right = 400.0
-margin_bottom = 14.0
+[node name="GapTop" type="Control" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=1675958744]
+layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DownloadProgressLabel" type="Label" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 18.0
-margin_right = 400.0
-margin_bottom = 38.0
+[node name="DownloadProgressLabel" type="Label" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=2126108781]
+layout_mode = 2
 text = "Waiting for download..."
-align = 1
+horizontal_alignment = 1
 clip_text = true
 
-[node name="DownloadProgressBar" type="ProgressBar" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 42.0
-margin_right = 400.0
-margin_bottom = 62.0
+[node name="DownloadProgressBar" type="ProgressBar" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=1059778220]
+layout_mode = 2
 
-[node name="VerifyProgressLabel" type="Label" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 66.0
-margin_right = 400.0
-margin_bottom = 86.0
+[node name="VerifyProgressLabel" type="Label" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=1336665322]
+layout_mode = 2
 text = "Waiting to verify integrity..."
-align = 1
+horizontal_alignment = 1
 clip_text = true
 
-[node name="VerifyProgressBar" type="ProgressBar" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 90.0
-margin_right = 400.0
-margin_bottom = 110.0
+[node name="VerifyProgressBar" type="ProgressBar" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=1084852850]
+layout_mode = 2
 
-[node name="ImportProgressLabel" type="Label" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 114.0
-margin_right = 400.0
-margin_bottom = 134.0
+[node name="ImportProgressLabel" type="Label" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=1379122106]
+layout_mode = 2
 text = "Waiting to import assets..."
-align = 1
+horizontal_alignment = 1
 clip_text = true
 
-[node name="ImportProgressBar" type="ProgressBar" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 138.0
-margin_right = 400.0
-margin_bottom = 158.0
+[node name="ImportProgressBar" type="ProgressBar" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=579694226]
+layout_mode = 2
 
-[node name="GapBottom" type="Control" parent="DownloadAssetsProgressDialog/VBoxContainer"]
-margin_top = 162.0
-margin_right = 400.0
-margin_bottom = 176.0
+[node name="GapBottom" type="Control" parent="DownloadAssetsProgressDialog/VBoxContainer" unique_id=212083778]
+layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DownloadAssetsErrorDialog" type="AcceptDialog" parent="."]
-margin_right = 360.0
-margin_bottom = 180.0
-rect_min_size = Vector2( 360, 180 )
-window_title = "Error!"
+[node name="DownloadAssetsErrorDialog" type="AcceptDialog" parent="." unique_id=1657876044]
+size = Vector2i(360, 180)
 dialog_text = "An error occured while downloading missing assets from the host. Consider leaving and rejoining, or asking the host to transfer the missing assets over the internet, or submit a bug report on GitHub."
 dialog_autowrap = true
 
-[node name="DownloadLockDialog" type="AcceptDialog" parent="."]
-margin_right = 360.0
-margin_bottom = 230.0
-popup_exclusive = true
-window_title = "Download Folder Locked"
+[node name="DownloadLockDialog" type="AcceptDialog" parent="." unique_id=615394933]
+size = Vector2i(360, 230)
 dialog_text = "The download folder has been locked by another instance of the game. This was most likely caused by the other instance not exiting properly.
 
 If you are certain that this is the only instance of the game running on your system, then you can safely continue downloading the missing assets."
 dialog_autowrap = true
 
-[node name="TableStateErrorDialog" type="AcceptDialog" parent="."]
-margin_right = 300.0
-margin_bottom = 180.0
-rect_min_size = Vector2( 300, 180 )
-window_title = "Error!"
+[node name="TableStateErrorDialog" type="AcceptDialog" parent="." unique_id=1444844096]
+size = Vector2i(300, 180)
 dialog_autowrap = true
 
-[node name="TableStateVersionDialog" type="ConfirmationDialog" parent="."]
-margin_right = 300.0
-margin_bottom = 180.0
-rect_min_size = Vector2( 300, 180 )
+[node name="TableStateVersionDialog" type="ConfirmationDialog" parent="." unique_id=1500322685]
+size = Vector2i(300, 180)
 dialog_autowrap = true
 
-[node name="MasterServer" type="Node" parent="."]
-script = ExtResource( 4 )
+[node name="MasterServer" type="Node" parent="." unique_id=132617757]
+script = ExtResource("4")
 
 [connection signal="tree_exiting" from="." to="." method="_on_Game_tree_exiting"]
 [connection signal="setting_spawn_point" from="Room" to="." method="_on_Room_setting_spawn_point"]
@@ -220,11 +169,11 @@ script = ExtResource( 4 )
 [connection signal="stopped_saving_table" from="GameUI" to="." method="_on_GameUI_stopped_saving_table"]
 [connection signal="table_requested" from="GameUI" to="." method="_on_GameUI_table_requested"]
 [connection signal="undo_state" from="GameUI" to="Room" method="_on_GameUI_undo_state"]
-[connection signal="popup_hide" from="MissingAssetsDialog" to="." method="_on_MissingAssetsDialog_popup_hide"]
+[connection signal="close_requested" from="MissingAssetsDialog" to="." method="_on_MissingAssetsDialog_popup_hide"]
 [connection signal="pressed" from="MissingAssetsDialog/VBoxContainer/MissingYesButton" to="." method="_on_MissingYesButton_pressed"]
 [connection signal="pressed" from="MissingAssetsDialog/VBoxContainer/MissingNoButton" to="." method="_on_MissingNoButton_pressed"]
+[connection signal="close_requested" from="DownloadAssetsConfirmDialog" to="." method="_on_DownloadAssetsConfirmDialog_popup_hide"]
 [connection signal="confirmed" from="DownloadAssetsConfirmDialog" to="." method="_on_DownloadAssetsConfirmDialog_confirmed"]
-[connection signal="popup_hide" from="DownloadAssetsConfirmDialog" to="." method="_on_DownloadAssetsConfirmDialog_popup_hide"]
-[connection signal="popup_hide" from="DownloadAssetsProgressDialog" to="." method="_on_DownloadAssetsProgressDialog_popup_hide"]
+[connection signal="close_requested" from="DownloadAssetsProgressDialog" to="." method="_on_DownloadAssetsProgressDialog_popup_hide"]
 [connection signal="confirmed" from="DownloadLockDialog" to="." method="_on_DownloadLockDialog_confirmed"]
 [connection signal="confirmed" from="TableStateVersionDialog" to="." method="_on_TableStateVersionDialog_confirmed"]

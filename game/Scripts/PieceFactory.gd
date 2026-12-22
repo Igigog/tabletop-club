@@ -68,7 +68,7 @@ func cancel(order: int) -> void:
 		var order_item: Dictionary = _order_list[index]
 		var current_order: int = order_item["order"]
 		if order == current_order:
-			_order_list.remove(index)
+			_order_list.remove_at(index)
 	_order_list_mutex.unlock()
 
 # Make a request to the factory to build a piece.
@@ -87,18 +87,18 @@ func request(piece_entry: Dictionary) -> int:
 	_order_list_mutex.unlock()
 	
 	if not _build_thread.is_alive():
-		if _build_thread.is_active():
+		if _build_thread.is_started():
 			_build_thread.wait_to_finish()
-		_build_thread.start(self, "_build")
+		_build_thread.start(Callable(self, "_build"))
 	
 	return order_id
 
 func _ready():
-	connect("tree_exiting", self, "_on_tree_exiting")
+	tree_exiting.connect(_on_tree_exiting)
 
 func _process(_delta):
 	_finished_list_mutex.lock()
-	while not _finished_list.empty():
+	while not _finished_list.is_empty():
 		var finished_item: Dictionary = _finished_list.pop_front()
 		var order: int = finished_item["order"]
 		var piece: Piece = finished_item["piece"]
@@ -114,15 +114,15 @@ func _process(_delta):
 	_finished_list_mutex.unlock()
 
 # The function the build thread runs.
-func _build(_userdata) -> void:
+func _build() -> void:
 	# Take the first item out of the list.
 	var order_item = {}
 	_order_list_mutex.lock()
-	if not _order_list.empty():
+	if not _order_list.is_empty():
 		order_item = _order_list.pop_front()
 	_order_list_mutex.unlock()
 	
-	while not order_item.empty():
+	while not order_item.is_empty():
 		_stop_flag_mutex.lock()
 		var stop = _stop_flag
 		_stop_flag_mutex.unlock()
@@ -138,9 +138,9 @@ func _build(_userdata) -> void:
 		# This section of code is why this function is running in a thread.
 		if piece_entry.has("entry_names"):
 			if piece_entry["scene_path"] == "res://Pieces/Card.tscn":
-				piece = preload("res://Pieces/StackSandwich.tscn").instance()
+				piece = preload("res://Pieces/StackSandwich.tscn").instantiate()
 			else:
-				piece = preload("res://Pieces/StackLasagne.tscn").instance()
+				piece = preload("res://Pieces/StackLasagne.tscn").instantiate()
 			PieceBuilder.fill_stack(piece, piece_entry)
 		elif PieceCache.should_cache(piece_entry):
 			var thumbnail_cache = PieceCache.new(piece_entry["entry_path"], true)
@@ -166,7 +166,7 @@ func _build(_userdata) -> void:
 		# Take the first item out of the list.
 		order_item = {}
 		_order_list_mutex.lock()
-		if not _order_list.empty():
+		if not _order_list.is_empty():
 			order_item = _order_list.pop_front()
 		_order_list_mutex.unlock()
 	
@@ -184,11 +184,11 @@ func _on_tree_exiting():
 	_stop_flag = true
 	_stop_flag_mutex.unlock()
 	
-	if _build_thread.is_active():
+	if _build_thread.is_started():
 		_build_thread.wait_to_finish()
 	
 	_finished_list_mutex.lock()
-	while not _finished_list.empty():
+	while not _finished_list.is_empty():
 		var finished_item: Dictionary = _finished_list.pop_back()
 		var piece: Piece = finished_item["piece"]
 		ResourceManager.free_object(piece)

@@ -22,15 +22,15 @@
 
 extends Node
 
-onready var _audio_player = $AudioStreamPlayer
-onready var _track_label = $TrackLabel
+@onready var _audio_player = $AudioStreamPlayer
+@onready var _track_label = $TrackLabel
 
 var _music_queue = []
 var _track_name = ""
 
 # Play the next track in the queue.
 func next_track() -> void:
-	if _music_queue.empty():
+	if _music_queue.is_empty():
 		_track_name = tr("Nothing")
 		update_label_text()
 		return
@@ -39,17 +39,21 @@ func next_track() -> void:
 	_track_name = track_entry["name"]
 	update_label_text()
 	
-	var track_stream = ResourceManager.load_res(track_entry["audio_path"])
+	var track_path = track_entry["audio_path"]
+	var track_stream
 	
 	# Make sure the track doesn't loop, no matter what format it is.
 	# NOTE: Why is looping a property of the stream and not the player??
 	# This literally makes NO sense. - an annoyed drwhut.
-	if track_stream is AudioStreamMP3:
+	if track_path.ends_with(".mp3"):
+		track_stream = AudioStreamMP3.load_from_file(track_path)
 		track_stream.loop = false
-	elif track_stream is AudioStreamOGGVorbis:
+	elif track_path.ends_with(".ogg"):
+		track_stream = AudioStreamOggVorbis.load_from_file(track_path)
 		track_stream.loop = false
-	elif track_stream is AudioStreamSample:
-		track_stream.loop_mode = AudioStreamSample.LOOP_DISABLED
+	elif track_path.ends_with(".wav"):
+		track_stream = AudioStreamWAV.load_from_file(track_path)
+		track_stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	
 	_audio_player.stream = track_stream
 	_audio_player.play()

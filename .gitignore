@@ -3,6 +3,8 @@
 .import/
 export.cfg
 export_presets.cfg
+game/.godot
+game/addons
 
 # Mono-specific ignores
 .mono/

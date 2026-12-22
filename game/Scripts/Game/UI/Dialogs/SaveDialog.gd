@@ -1,3 +1,4 @@
+@tool
 # tabletop-club
 # Copyright (c) 2020-2026 Benjamin 'drwhut' Beddows.
 # Copyright (c) 2021-2026 Tabletop Club contributors (see game/CREDITS.tres).
@@ -20,8 +21,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-tool
-extends WindowDialog
+extends Window
 
 class_name SaveDialog
 
@@ -39,9 +39,9 @@ enum {
 	SORT_NAME
 }
 
-export(String) var save_dir: String = "user://" setget set_save_dir, get_save_dir
-export(String) var save_ext: String = "tc"
-export(bool) var save_mode: bool = false setget set_save_mode, get_save_mode
+@export var save_dir: String = "user://": get = get_save_dir, set = set_save_dir
+@export var save_ext: String = "tc"
+@export var save_mode: bool = false: get = get_save_mode, set = set_save_mode
 
 var _confirm_delete_dialog: ConfirmationDialog
 var _confirm_overwrite_dialog: ConfirmationDialog
@@ -50,20 +50,13 @@ var _file_name_edit: LineEdit
 var _invalid_name_dialog: AcceptDialog
 var _load_save_button: Button
 var _rename_line_edit: LineEdit
-var _rename_window: WindowDialog
+var _rename_window: Window
 var _save_container: VBoxContainer
 var _sort_by_button: OptionButton
 
 var _context_file_entry: Dictionary = {}
 
 var _save_preview = preload("res://Scenes/Game/UI/Previews/GenericPreview.tscn")
-
-func _ready():
-	connect("gui_input", self, "_on_gui_input")
-	
-func _on_gui_input(event):
-	if event is InputEventMouseButton and event.pressed and event.doubleclick and event.button_index == BUTTON_LEFT:
-		_on_load_save_button_pressed()
 
 # Clear the list of saves.
 func clear() -> void:
@@ -86,23 +79,22 @@ func refresh() -> void:
 	if Engine.is_editor_hint():
 		return
 	
-	var dir = Directory.new()
-	if dir.open(save_dir) != OK:
+	var dir = DirAccess.open(save_dir)
+	if DirAccess.get_open_error() != OK:
 		push_error("Could not open the save directory at '%s'!" % save_dir)
 		return
 	
 	var file_entry_list = []
-	dir.list_dir_begin(true, true)
+	dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 	
 	var file_name = dir.get_next()
 	while file_name != "":
 		if not dir.current_is_dir():
 			if file_name.get_extension() == save_ext:
 				var file_path = save_dir + "/" + file_name
-				var file = File.new()
-				var modified_time = file.get_modified_time(file_path)
+				var modified_time = FileAccess.get_modified_time(file_path)
 				
-				var modified_datetime = OS.get_datetime_from_unix_time(modified_time)
+				var modified_datetime = Time.get_datetime_dict_from_unix_time(modified_time)
 				var modified_year     = modified_datetime["year"]
 				var modified_month    = modified_datetime["month"]
 				var modified_day      = modified_datetime["day"]
@@ -125,7 +117,7 @@ func refresh() -> void:
 				
 				# Check if there is an image file that goes with the save.
 				var image_path = save_dir + "/" + display_name + ".png"
-				if file.file_exists(image_path):
+				if FileAccess.file_exists(image_path):
 					file_entry["texture_path"] = image_path
 				
 				file_entry_list.append(file_entry)
@@ -134,16 +126,16 @@ func refresh() -> void:
 	
 	match _sort_by_button.get_selected_id():
 		SORT_LAST_MODIFIED:
-			file_entry_list.sort_custom(self, "_sort_modified_time")
+			file_entry_list.sort_custom(Callable(self, "_sort_modified_time"))
 		SORT_NAME:
-			file_entry_list.sort_custom(self, "_sort_name")
+			file_entry_list.sort_custom(Callable(self, "_sort_name"))
 	
 	clear()
 	
 	for file_entry in file_entry_list:
-		var preview = _save_preview.instance()
+		var preview = _save_preview.instantiate()
 		preview.imported_texture = false
-		preview.connect("clicked", self, "_on_preview_clicked")
+		preview.clicked.connect(_on_preview_clicked)
 		_save_container.add_child(preview)
 		
 		preview.set_entry(file_entry)
@@ -161,19 +153,19 @@ func set_save_dir(new_save_dir: String) -> void:
 func set_save_mode(new_save_mode: bool) -> void:
 	save_mode = new_save_mode
 	
-	window_title = tr("Save a file") if save_mode else tr("Load a file")
+	title = tr("Save a file") if save_mode else tr("Load a file")
 	
 	_file_name_edit.editable = save_mode
 	_load_save_button.text = tr("Save") if save_mode else tr("Load")
 
 func _init():
 	var top_container = VBoxContainer.new()
-	top_container.anchor_bottom = ANCHOR_END
-	top_container.anchor_right = ANCHOR_END
+	top_container.anchor_bottom = Control.ANCHOR_END
+	top_container.anchor_right = Control.ANCHOR_END
 	add_child(top_container)
 	
 	var filter_container = HBoxContainer.new()
-	filter_container.alignment = HALIGN_RIGHT
+	filter_container.alignment = BoxContainer.ALIGNMENT_END
 	top_container.add_child(filter_container)
 	
 	var sort_by_label = Label.new()
@@ -183,68 +175,69 @@ func _init():
 	_sort_by_button = OptionButton.new()
 	_sort_by_button.add_item(tr("Last Modified"), SORT_LAST_MODIFIED)
 	_sort_by_button.add_item(tr("Name"), SORT_NAME)
-	_sort_by_button.connect("item_selected", self, "_on_sort_by_selected")
+	_sort_by_button.item_selected.connect(_on_sort_by_selected)
 	filter_container.add_child(_sort_by_button)
 	
 	var scroll_container = ScrollContainer.new()
-	scroll_container.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll_container.mouse_filter = Control.MOUSE_FILTER_PASS
 	top_container.add_child(scroll_container)
 	
 	_save_container = VBoxContainer.new()
-	_save_container.size_flags_horizontal = SIZE_EXPAND_FILL
+	_save_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll_container.add_child(_save_container)
 	
 	var options_container = HBoxContainer.new()
 	top_container.add_child(options_container)
 	
 	_file_name_edit = LineEdit.new()
-	_file_name_edit.size_flags_horizontal = SIZE_EXPAND_FILL
+	_file_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options_container.add_child(_file_name_edit)
 	
 	_load_save_button = Button.new()
-	_load_save_button.connect("pressed", self, "_on_load_save_button_pressed")
+	_load_save_button.pressed.connect(_on_load_save_button_pressed)
 	options_container.add_child(_load_save_button)
 	
 	_confirm_delete_dialog = ConfirmationDialog.new()
-	_confirm_delete_dialog.window_title = tr("Delete file?")
+	_confirm_delete_dialog.title = tr("Delete file?")
 	# The dialog text is set on popup.
 	_confirm_delete_dialog.dialog_autowrap = true
-	_confirm_delete_dialog.rect_size = Vector2(250, 100)
-	_confirm_delete_dialog.connect("confirmed", self, "_on_delete_confirmed")
+	_confirm_delete_dialog.size = Vector2(250, 100)
+	_confirm_delete_dialog.confirmed.connect(_on_delete_confirmed)
 	add_child(_confirm_delete_dialog)
 	
 	_confirm_overwrite_dialog = ConfirmationDialog.new()
-	_confirm_overwrite_dialog.window_title = tr("Overwrite file?")
+	_confirm_overwrite_dialog.title = tr("Overwrite file?")
 	# The dialog text is set on popup.
 	_confirm_overwrite_dialog.dialog_autowrap = true
-	_confirm_overwrite_dialog.rect_size = Vector2(250, 100)
-	_confirm_overwrite_dialog.connect("confirmed", self, "_on_save_confirmed")
+	_confirm_overwrite_dialog.size = Vector2(250, 100)
+	_confirm_overwrite_dialog.confirmed.connect(_on_save_confirmed)
 	add_child(_confirm_overwrite_dialog)
 	
 	_context_menu = PopupMenu.new()
 	_context_menu.add_item(tr("Rename"), CONTEXT_RENAME)
 	_context_menu.add_item(tr("Duplicate"), CONTEXT_DUPLICATE)
 	_context_menu.add_item(tr("Delete"), CONTEXT_DELETE)
-	_context_menu.connect("id_pressed", self, "_on_context_menu_id_pressed")
+	_context_menu.id_pressed.connect(_on_context_menu_id_pressed)
 	add_child(_context_menu)
 	
 	_invalid_name_dialog = AcceptDialog.new()
-	_invalid_name_dialog.window_title = tr("Invalid name!")
+	_invalid_name_dialog.title = tr("Invalid name!")
 	# We use String.is_valid_filename() to determine invalid characters.
 	_invalid_name_dialog.dialog_text = tr("File names cannot contain any of the following characters:\n%s") % ": / \\ ? * \" | % < >"
 	_invalid_name_dialog.dialog_autowrap = true
-	_invalid_name_dialog.rect_size = Vector2(250, 100)
+	_invalid_name_dialog.size = Vector2(250, 100)
 	add_child(_invalid_name_dialog)
 	
-	_rename_window = WindowDialog.new()
-	_rename_window.window_title = tr("Rename file...")
-	_rename_window.rect_size = Vector2(300, 50)
+	_rename_window = Window.new()
+	_rename_window.hide()
+	_rename_window.title = tr("Rename file...")
+	_rename_window.size = Vector2(300, 50)
 	add_child(_rename_window)
 	
 	var rename_vbox_container = VBoxContainer.new()
-	rename_vbox_container.anchor_bottom = ANCHOR_END
-	rename_vbox_container.anchor_right = ANCHOR_END
+	rename_vbox_container.anchor_bottom = Control.ANCHOR_END
+	rename_vbox_container.anchor_right = Control.ANCHOR_END
 	_rename_window.add_child(rename_vbox_container)
 	
 	var rename_label = Label.new()
@@ -255,18 +248,18 @@ func _init():
 	rename_vbox_container.add_child(rename_hbox_container)
 	
 	_rename_line_edit = LineEdit.new()
-	_rename_line_edit.size_flags_horizontal = SIZE_EXPAND_FILL
+	_rename_line_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rename_hbox_container.add_child(_rename_line_edit)
 	
 	var rename_button = Button.new()
 	rename_button.text = tr("Rename")
-	rename_button.connect("pressed", self, "_on_rename_pressed")
+	rename_button.pressed.connect(_on_rename_pressed)
 	rename_hbox_container.add_child(rename_button)
 	
-	if not is_connected("about_to_show", self, "_on_about_to_show"):
-		connect("about_to_show", self, "_on_about_to_show")
-	if not is_connected("popup_hide", self, "_on_popup_hide"):
-		connect("popup_hide", self, "_on_popup_hide")
+	if not about_to_popup.is_connected(_on_about_to_show):
+		about_to_popup.connect(_on_about_to_show)
+	if not close_requested.is_connected(_on_popup_hide):
+		close_requested.connect(_on_popup_hide)
 
 # Get the current file path.
 # Returns: The current file path.
@@ -302,8 +295,7 @@ func _on_about_to_show():
 				file_path += " (%d)" % index
 			file_path += "." + save_ext
 			
-			var file = File.new()
-			file_exists = file.file_exists(file_path)
+			file_exists = FileAccess.file_exists(file_path)
 			index += 1
 		
 		# Just use the file name without the extension.
@@ -314,7 +306,7 @@ func _on_about_to_show():
 		_file_name_edit.text = ""
 
 func _on_delete_confirmed():
-	if _context_file_entry.empty():
+	if _context_file_entry.is_empty():
 		return
 	
 	var save_path = save_dir + "/" + _context_file_entry["name"] + "." + save_ext
@@ -323,10 +315,9 @@ func _on_delete_confirmed():
 	if _context_file_entry.has("texture_path"):
 		paths_to_delete.append(_context_file_entry["texture_path"])
 	
-	var dir = Directory.new()
 	for path in paths_to_delete:
-		if dir.file_exists(path):
-			if dir.remove(path) != OK:
+		if FileAccess.file_exists(path):
+			if DirAccess.remove_absolute(path) != OK:
 				push_error("Failed to delete the file '%s'!" % path)
 		else:
 			push_warning("File '%s' cannot be deleted, as it doesn't exist!" % path)
@@ -343,7 +334,7 @@ func _on_save_confirmed():
 	visible = false
 
 func _on_context_menu_id_pressed(id: int):
-	if _context_file_entry.empty():
+	if _context_file_entry.is_empty():
 		return
 	
 	var file_name = _context_file_entry["name"]
@@ -357,12 +348,11 @@ func _on_context_menu_id_pressed(id: int):
 			var old_base = save_dir + "/" + file_name
 			var new_base = old_base + " (Copy)"
 			
-			var dir = Directory.new()
 			for ext in [save_ext, "png"]:
 				var old_path = old_base + "." + ext
 				var new_path = new_base + "." + ext
-				if dir.file_exists(old_path):
-					if dir.copy(old_path, new_path) != OK:
+				if FileAccess.file_exists(old_path):
+					if DirAccess.copy_absolute(old_path, new_path) != OK:
 						push_error("Failed to copy '%s' to '%s'!" % [old_path, new_path])
 			
 			refresh()
@@ -378,8 +368,7 @@ func _on_load_save_button_pressed():
 		return
 	
 	var path = _get_file_path()
-	var file = File.new()
-	if save_mode and file.file_exists(path):
+	if save_mode and FileAccess.file_exists(path):
 		var file_name_no_ext = path.get_basename().get_file()
 		_confirm_overwrite_dialog.dialog_text = tr("The file '%s' already exists. Are you sure you want to overwrite it?") % file_name_no_ext
 		_confirm_overwrite_dialog.popup_centered()
@@ -388,14 +377,18 @@ func _on_load_save_button_pressed():
 
 func _on_popup_hide():
 	clear()
+	hide()
 
-func _on_preview_clicked(preview: GenericPreview, event: InputEventMouseButton):
-	if event.button_index == BUTTON_LEFT:
+func _on_preview_clicked(preview: Preview, event: InputEvent):
+	if event is not InputEventMouseButton:
+		return
+
+	if event.button_index == MOUSE_BUTTON_LEFT:
 		var file_entry = preview.get_entry()
 		_file_name_edit.text = file_entry["name"]
-	elif event.button_index == BUTTON_RIGHT:
+	elif event.button_index == MOUSE_BUTTON_RIGHT:
 		_context_file_entry = preview.get_entry()
-		_context_menu.rect_position = get_viewport().get_mouse_position()
+		_context_menu.position = get_viewport().get_mouse_position()
 		_context_menu.popup()
 
 func _on_rename_pressed():
@@ -406,23 +399,22 @@ func _on_rename_pressed():
 	
 	_rename_window.visible = false
 	
-	if _context_file_entry.empty():
+	if _context_file_entry.is_empty():
 		return
 	
 	var old_name = _context_file_entry["name"]
 	var new_name = _rename_line_edit.text.strip_edges().strip_escapes()
-	if new_name.empty():
+	if new_name.is_empty():
 		return
 	
 	var old_base = save_dir + "/" + old_name
 	var new_base = save_dir + "/" + new_name
 	
-	var dir = Directory.new()
 	for ext in [save_ext, "png"]:
 		var old_path = old_base + "." + ext
 		var new_path = new_base + "." + ext
-		if dir.file_exists(old_path):
-			if dir.rename(old_path, new_path) != OK:
+		if FileAccess.file_exists(old_path):
+			if DirAccess.rename_absolute(old_path, new_path) != OK:
 				push_error("Failed to move '%s' to '%s'!" % [old_path, new_path])
 	
 	refresh()
