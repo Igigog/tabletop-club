@@ -1,63 +1,56 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene format=3 uid="uid://b1n4snjelqvlh"]
 
-[ext_resource path="res://Scenes/Game/CameraController.tscn" type="PackedScene" id=1]
-[ext_resource path="res://Scenes/Game/3D/HiddenArea.tscn" type="PackedScene" id=2]
-[ext_resource path="res://Scripts/Game/3D/Room.gd" type="Script" id=3]
-[ext_resource path="res://Scenes/Game/3D/FastCircle.tscn" type="PackedScene" id=4]
+[ext_resource type="PackedScene" uid="uid://cnp3e5184e318" path="res://Scenes/Game/CameraController.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/3D/HiddenArea.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bmd5obihv012v" path="res://Scripts/Game/3D/Room.gd" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/3D/FastCircle.tscn" id="4"]
 
-[sub_resource type="ProceduralSky" id=1]
+[sub_resource type="Sky" id="1"]
 
-[sub_resource type="Environment" id=2]
+[sub_resource type="Environment" id="2"]
 background_mode = 2
-background_sky = SubResource( 1 )
+sky = SubResource("1")
 
-[node name="Room" type="Spatial"]
-script = ExtResource( 3 )
-__meta__ = {
-"_editor_description_": "The room handles all of the 3D elements of the game, including the camera and the pieces in the game."
-}
+[node name="Room" type="Node3D" unique_id=157551772]
+script = ExtResource("3")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource( 2 )
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1764374289]
+environment = SubResource("2")
 
-[node name="Table" type="Spatial" parent="."]
+[node name="Table" type="Node3D" parent="." unique_id=53875323]
 
-[node name="HandPositions" type="Spatial" parent="Table"]
+[node name="HandPositions" type="Node3D" parent="Table" unique_id=2056936469]
 
-[node name="SunLight" type="DirectionalLight" parent="."]
-transform = Transform( 1, 0, 0, 0, -1.62921e-07, 1, 0, -1, -1.62921e-07, 0, 50, 0 )
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=52265238]
+transform = Transform3D(1, 0, 0, 0, -1.62921e-07, 1, 0, -1, -1.62921e-07, 0, 50, 0)
 shadow_enabled = true
-directional_shadow_normal_bias = 3.0
 directional_shadow_max_distance = 250.0
 
-[node name="SpotLight" type="SpotLight" parent="."]
-transform = Transform( 1, 0, 0, 0, -1.62921e-07, 1, 0, -1, -1.62921e-07, 0, 50, 0 )
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=843578232]
+transform = Transform3D(1, 0, 0, 0, -1.62921e-07, 1, 0, -1, -1.62921e-07, 0, 50, 0)
 visible = false
 shadow_enabled = true
 spot_range = 99.9685
 spot_angle = 60.0
 
-[node name="CameraController" parent="." instance=ExtResource( 1 )]
-transform = Transform( 1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0 )
+[node name="CameraController" parent="." unique_id=912325929 instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0)
 
-[node name="Pieces" type="Spatial" parent="."]
-__meta__ = {
-"_editor_description_": "Pieces that are spawned are put as children of this node, and are given a unique name."
-}
+[node name="Pieces" type="Node3D" parent="." unique_id=1138749422]
 
-[node name="Hands" type="Spatial" parent="."]
+[node name="Hands" type="Node3D" parent="." unique_id=1388778942]
 
-[node name="HiddenAreas" type="Spatial" parent="."]
+[node name="HiddenAreas" type="Node3D" parent="." unique_id=1404269650]
 
-[node name="HiddenAreaPreview" parent="." instance=ExtResource( 2 )]
+[node name="HiddenAreaPreview" parent="." unique_id=468531793 instance=ExtResource("2")]
 visible = false
 collision_layer = 2
 monitoring = false
 
-[node name="FastCircle" parent="." instance=ExtResource( 4 )]
+[node name="FastCircle" parent="." unique_id=1668020950 instance=ExtResource("4")]
 visible = false
 
-[node name="LimboCleanTimer" type="Timer" parent="."]
+[node name="LimboCleanTimer" type="Timer" parent="." unique_id=1871291315]
 wait_time = 1.5
 autostart = true
 

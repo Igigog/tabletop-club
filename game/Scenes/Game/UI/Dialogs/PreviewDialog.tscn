@@ -1,56 +1,35 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene format=3 uid="uid://4gklpo834vnj"]
 
-[ext_resource path="res://Scripts/Game/UI/Dialogs/PreviewDialog.gd" type="Script" id=1]
-[ext_resource path="res://Scenes/Game/UI/Previews/PreviewFilter.tscn" type="PackedScene" id=2]
+[ext_resource type="Script" uid="uid://coiueiwje2am7" path="res://Scripts/Game/UI/Dialogs/PreviewDialog.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://7inufmn0pctf" path="res://Scenes/Game/UI/Previews/PreviewFilter.tscn" id="2"]
 
-[node name="PreviewDialog" type="WindowDialog"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -512.0
-margin_top = -300.0
-margin_right = 120.0
-margin_bottom = 174.0
-rect_min_size = Vector2( 570, 350 )
-script = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false,
-"_editor_description_": "Displays previews of different assets that have been imported.
+[node name="PreviewDialog" type="Window" unique_id=1428263634]
+oversampling_override = 1.0
+size = Vector2i(620, 464)
+script = ExtResource("1")
 
-You can change what types of assets are shown by modifying the db_types dictionary."
-}
-
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=263940174]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="PreviewFilter" parent="VBoxContainer" instance=ExtResource( 2 )]
-margin_right = 632.0
-margin_bottom = 444.0
+[node name="PreviewFilter" parent="VBoxContainer" unique_id=1467321771 instance=ExtResource("2")]
+layout_mode = 2
 size_flags_vertical = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
-margin_top = 448.0
-margin_right = 632.0
-margin_bottom = 474.0
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1821989709]
+layout_mode = 2
 
-[node name="StatusLabel" type="Label" parent="VBoxContainer/HBoxContainer"]
-margin_top = 3.0
-margin_right = 582.0
-margin_bottom = 23.0
+[node name="StatusLabel" type="Label" parent="VBoxContainer/HBoxContainer" unique_id=1994315332]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LoadButton" type="Button" parent="VBoxContainer/HBoxContainer"]
-margin_left = 586.0
-margin_right = 632.0
-margin_bottom = 26.0
+[node name="LoadButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1700793465]
+layout_mode = 2
 disabled = true
 
-[connection signal="about_to_show" from="." to="." method="_on_PreviewDialog_about_to_show"]
-[connection signal="popup_hide" from="." to="." method="_on_PreviewDialog_popup_hide"]
+[connection signal="about_to_popup" from="." to="." method="_on_PreviewDialog_about_to_show"]
+[connection signal="close_requested" from="." to="." method="_on_PreviewDialog_popup_hide"]
+[connection signal="gui_input" from="VBoxContainer" to="." method="_on_gui_input"]
 [connection signal="preview_clicked" from="VBoxContainer/PreviewFilter" to="." method="_on_PreviewFilter_preview_clicked"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/LoadButton" to="." method="_on_LoadButton_pressed"]

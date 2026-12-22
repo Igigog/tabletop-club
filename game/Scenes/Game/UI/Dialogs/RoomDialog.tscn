@@ -1,173 +1,131 @@
-[gd_scene load_steps=5 format=2]
+[gd_scene format=3 uid="uid://dvo3jcvaluahj"]
 
-[ext_resource path="res://Scripts/Game/UI/Dialogs/RoomDialog.gd" type="Script" id=1]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" type="PackedScene" id=2]
-[ext_resource path="res://Scenes/Game/UI/Previews/GenericPreview.tscn" type="PackedScene" id=3]
-[ext_resource path="res://Scenes/Game/UI/Previews/ObjectPreview.tscn" type="PackedScene" id=4]
+[ext_resource type="Script" uid="uid://be0hob2n8ly2a" path="res://Scripts/Game/UI/Dialogs/RoomDialog.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4gklpo834vnj" path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dshkfdy4uijci" path="res://Scenes/Game/UI/Previews/GenericPreview.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://y733pe1y7h4l" path="res://Scenes/Game/UI/Previews/ObjectPreview.tscn" id="4"]
 
-[node name="RoomDialog" type="WindowDialog"]
-margin_right = 450.0
-margin_bottom = 350.0
-window_title = "Room"
-script = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false,
-"_editor_description_": "This dialog shows settings relating to the room itself rather than the pieces, allowing the player to edit properties like the skybox."
-}
+[node name="RoomDialog" type="Window" unique_id=78459873]
+oversampling_override = 1.0
+script = ExtResource("1")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1937752118]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="TabContainer" type="TabContainer" parent="VBoxContainer"]
-margin_right = 450.0
-margin_bottom = 320.0
+[node name="TabContainer" type="TabContainer" parent="VBoxContainer" unique_id=433777983]
+layout_mode = 2
 size_flags_vertical = 3
+current_tab = 0
 
-[node name="Table" type="VBoxContainer" parent="VBoxContainer/TabContainer"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 38.0
-margin_right = -4.0
-margin_bottom = -4.0
+[node name="Table" type="VBoxContainer" parent="VBoxContainer/TabContainer" unique_id=1764221100]
+layout_mode = 2
+metadata/_tab_index = 0
 
-[node name="CurrentTableLabel" type="Label" parent="VBoxContainer/TabContainer/Table"]
-margin_right = 442.0
-margin_bottom = 20.0
+[node name="CurrentTableLabel" type="Label" parent="VBoxContainer/TabContainer/Table" unique_id=1416647941]
+layout_mode = 2
 text = "Current table:"
 
-[node name="TablePreview" parent="VBoxContainer/TabContainer/Table" instance=ExtResource( 4 )]
-margin_top = 24.0
-margin_right = 442.0
-margin_bottom = 143.0
+[node name="TablePreview" parent="VBoxContainer/TabContainer/Table" unique_id=949699209 instance=ExtResource("4")]
+layout_mode = 2
 
-[node name="ChangeTableButton" type="Button" parent="VBoxContainer/TabContainer/Table"]
-margin_top = 147.0
-margin_right = 442.0
-margin_bottom = 173.0
+[node name="ChangeTableButton" type="Button" parent="VBoxContainer/TabContainer/Table" unique_id=124841407]
+layout_mode = 2
 text = "Change table"
 
-[node name="Skybox" type="VBoxContainer" parent="VBoxContainer/TabContainer"]
+[node name="Skybox" type="VBoxContainer" parent="VBoxContainer/TabContainer" unique_id=1066132552]
 visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 38.0
-margin_right = -4.0
-margin_bottom = -4.0
+layout_mode = 2
 size_flags_horizontal = 3
+metadata/_tab_index = 1
 
-[node name="CurrentSkyboxLabel" type="Label" parent="VBoxContainer/TabContainer/Skybox"]
-margin_right = 442.0
-margin_bottom = 20.0
+[node name="CurrentSkyboxLabel" type="Label" parent="VBoxContainer/TabContainer/Skybox" unique_id=723389435]
+layout_mode = 2
 text = "Current skybox:"
 
-[node name="SkyboxPreview" parent="VBoxContainer/TabContainer/Skybox" instance=ExtResource( 3 )]
-margin_top = 24.0
-margin_right = 442.0
-margin_bottom = 128.0
+[node name="SkyboxPreview" parent="VBoxContainer/TabContainer/Skybox" unique_id=1503154742 instance=ExtResource("3")]
+layout_mode = 2
 selectable = false
 
-[node name="ChangeSkyboxButton" type="Button" parent="VBoxContainer/TabContainer/Skybox"]
-margin_top = 132.0
-margin_right = 442.0
-margin_bottom = 158.0
+[node name="ChangeSkyboxButton" type="Button" parent="VBoxContainer/TabContainer/Skybox" unique_id=1839410932]
+layout_mode = 2
 text = "Change skybox"
 
-[node name="Lighting" type="VBoxContainer" parent="VBoxContainer/TabContainer"]
+[node name="Lighting" type="VBoxContainer" parent="VBoxContainer/TabContainer" unique_id=2005507465]
 visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 38.0
-margin_right = -4.0
-margin_bottom = -4.0
+layout_mode = 2
+metadata/_tab_index = 2
 
-[node name="TypeLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting"]
-margin_right = 442.0
-margin_bottom = 20.0
+[node name="TypeLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting" unique_id=1535784815]
+layout_mode = 2
 text = "Lamp Type"
 
-[node name="TypeButton" type="OptionButton" parent="VBoxContainer/TabContainer/Lighting"]
-margin_top = 24.0
-margin_right = 442.0
-margin_bottom = 50.0
-text = "Sunlight"
-items = [ "Sunlight", null, false, 0, null, "Spotlight", null, false, 1, null ]
+[node name="TypeButton" type="OptionButton" parent="VBoxContainer/TabContainer/Lighting" unique_id=361153424]
+layout_mode = 2
 selected = 0
+item_count = 2
+popup/item_0/text = "Sunlight"
+popup/item_0/id = 0
+popup/item_1/text = "Spotlight"
+popup/item_1/id = 1
 
-[node name="IntensityLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting"]
-margin_top = 54.0
-margin_right = 442.0
-margin_bottom = 74.0
+[node name="IntensityLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting" unique_id=439096828]
+layout_mode = 2
 text = "Lamp Intensity"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/TabContainer/Lighting"]
-margin_top = 78.0
-margin_right = 442.0
-margin_bottom = 98.0
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/TabContainer/Lighting" unique_id=1994867632]
+layout_mode = 2
 
-[node name="IntensitySlider" type="HSlider" parent="VBoxContainer/TabContainer/Lighting/HBoxContainer"]
-margin_right = 388.0
-margin_bottom = 16.0
-rect_min_size = Vector2( 100, 0 )
+[node name="IntensitySlider" type="HSlider" parent="VBoxContainer/TabContainer/Lighting/HBoxContainer" unique_id=865454208]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
 size_flags_horizontal = 3
 max_value = 3.0
 step = 0.05
 value = 1.0
 
-[node name="IntensityValueLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting/HBoxContainer"]
-margin_left = 392.0
-margin_right = 442.0
-margin_bottom = 20.0
-rect_min_size = Vector2( 50, 0 )
+[node name="IntensityValueLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting/HBoxContainer" unique_id=704369408]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
 text = "10%"
 
-[node name="ColorLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting"]
-margin_top = 102.0
-margin_right = 442.0
-margin_bottom = 122.0
+[node name="ColorLabel" type="Label" parent="VBoxContainer/TabContainer/Lighting" unique_id=1386738481]
+layout_mode = 2
 text = "Lamp Color"
 
-[node name="ColorPickerButton" type="ColorPickerButton" parent="VBoxContainer/TabContainer/Lighting"]
-margin_top = 126.0
-margin_right = 442.0
-margin_bottom = 152.0
-color = Color( 1, 1, 1, 1 )
+[node name="ColorPickerButton" type="ColorPickerButton" parent="VBoxContainer/TabContainer/Lighting" unique_id=733155568]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+color = Color(1, 1, 1, 1)
 edit_alpha = false
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
-margin_top = 324.0
-margin_right = 450.0
-margin_bottom = 350.0
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1863720376]
+layout_mode = 2
 alignment = 2
 
-[node name="ApplyButton" type="Button" parent="VBoxContainer/HBoxContainer"]
-margin_left = 398.0
-margin_right = 450.0
-margin_bottom = 26.0
+[node name="ApplyButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=2074795007]
+layout_mode = 2
 disabled = true
 text = "Apply"
 
-[node name="SkyboxDialog" parent="." instance=ExtResource( 2 )]
-window_title = "Select a skybox..."
+[node name="SkyboxDialog" parent="." unique_id=1943778288 instance=ExtResource("2")]
+size = Vector2i(632, 474)
+visible = false
 db_types = {
 "SKYBOXES": "skyboxes"
 }
 status_text_multiple = "Loaded %d skyboxes."
 
-[node name="TableDialog" parent="." instance=ExtResource( 2 )]
-window_title = "Select a table..."
+[node name="TableDialog" parent="." unique_id=677147005 instance=ExtResource("2")]
+size = Vector2i(632, 474)
+visible = false
 db_types = {
 "TABLES": "tables"
 }
 status_text_multiple = "Loaded %d tables."
 
-[connection signal="about_to_show" from="." to="." method="_on_RoomDialog_about_to_show"]
+[connection signal="about_to_popup" from="." to="." method="_on_RoomDialog_about_to_show"]
 [connection signal="pressed" from="VBoxContainer/TabContainer/Table/ChangeTableButton" to="." method="_on_ChangeTableButton_pressed"]
 [connection signal="pressed" from="VBoxContainer/TabContainer/Skybox/ChangeSkyboxButton" to="." method="_on_ChangeSkyboxButton_pressed"]
 [connection signal="item_selected" from="VBoxContainer/TabContainer/Lighting/TypeButton" to="." method="_on_TypeButton_item_selected"]
