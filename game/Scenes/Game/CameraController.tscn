@@ -1,494 +1,407 @@
-[gd_scene load_steps=19 format=2]
+[gd_scene format=3 uid="uid://cnp3e5184e318"]
 
-[ext_resource path="res://Scripts/Game/CameraController.gd" type="Script" id=1]
-[ext_resource path="res://Scripts/Misc/OutlineColorRect.gd" type="Script" id=2]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/ContainerContentDialog.tscn" type="PackedScene" id=3]
-[ext_resource path="res://Images/EraseIcon.svg" type="Texture" id=4]
-[ext_resource path="res://Images/HiddenAreaIcon.svg" type="Texture" id=5]
-[ext_resource path="res://Scenes/Game/ToolButtonGroup.tres" type="ButtonGroup" id=6]
-[ext_resource path="res://Images/RulerIcon.svg" type="Texture" id=7]
-[ext_resource path="res://Images/CursorIcon.svg" type="Texture" id=8]
-[ext_resource path="res://Images/PaintIcon.svg" type="Texture" id=9]
-[ext_resource path="res://Scripts/Misc/SpinBoxButton.gd" type="Script" id=10]
-[ext_resource path="res://Scripts/Misc/TimeEdit.gd" type="Script" id=11]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" type="PackedScene" id=12]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline.tres" type="DynamicFont" id=13]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Regular-Outline.tres" type="DynamicFont" id=14]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Regular-Outline-Small.tres" type="DynamicFont" id=15]
-[ext_resource path="res://Images/FlickIcon.svg" type="Texture" id=16]
-[ext_resource path="res://Scenes/Game/UI/RulerLine.tscn" type="PackedScene" id=17]
-[ext_resource path="res://Scenes/Game/UI/Dialogs/DetailsDialog.tscn" type="PackedScene" id=18]
+[ext_resource type="Script" uid="uid://gwx5nlsjx83o" path="res://Scripts/Game/CameraController.gd" id="1"]
+[ext_resource type="Script" uid="uid://ckw0cfnajgieh" path="res://Scripts/Misc/OutlineColorRect.gd" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/UI/Dialogs/ContainerContentDialog.tscn" id="3"]
+[ext_resource type="Texture2D" uid="uid://dwu8fv8g36n3s" path="res://Images/EraseIcon.svg" id="4"]
+[ext_resource type="Script" uid="uid://bdueou0golea4" path="res://Scripts/Misc/UnresizedPopupMenu.gd" id="4_f542c"]
+[ext_resource type="Texture2D" uid="uid://dmciw4dubxkpt" path="res://Images/HiddenAreaIcon.svg" id="5"]
+[ext_resource type="Texture2D" uid="uid://bk1gk2pbedcgf" path="res://Images/RulerIcon.svg" id="7"]
+[ext_resource type="Texture2D" uid="uid://bwrm1wk8ggy4g" path="res://Images/CursorIcon.svg" id="8"]
+[ext_resource type="Texture2D" uid="uid://cwn8lh4s7teok" path="res://Images/PaintIcon.svg" id="9"]
+[ext_resource type="Script" uid="uid://vf1yathwe7bg" path="res://Scripts/Misc/SpinBoxButton.gd" id="10"]
+[ext_resource type="Script" uid="uid://6x3676nntndy" path="res://Scripts/Misc/TimeEdit.gd" id="11"]
+[ext_resource type="PackedScene" uid="uid://4gklpo834vnj" path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" id="12"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline.tres" id="13"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Regular-Outline.tres" id="14"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Regular-Outline-Small.tres" id="15"]
+[ext_resource type="Texture2D" uid="uid://d0ql08vmgnh1f" path="res://Images/FlickIcon.svg" id="16"]
+[ext_resource type="PackedScene" uid="uid://drp3atrh1d74u" path="res://Scenes/Game/UI/RulerLine.tscn" id="17"]
+[ext_resource type="PackedScene" uid="uid://dfm402ms3rb7q" path="res://Scenes/Game/UI/Dialogs/DetailsDialog.tscn" id="18"]
 
-[node name="CameraController" type="Spatial"]
+[node name="CameraController" type="Node3D" unique_id=1239400408]
 physics_interpolation_mode = 1
-script = ExtResource( 1 )
-__meta__ = {
-"_editor_description_": "The camera controller allows the user the change the position, rotation and zoom of the camera, as well as allowing the user to select and hover pieces."
-}
+script = ExtResource("1")
 
-[node name="Camera" type="Camera" parent="."]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 80 )
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1172249238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 80)
 far = 500.0
 
-[node name="MouseGrab" type="Control" parent="."]
+[node name="MouseGrab" type="Control" parent="." unique_id=24816432]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_mode = 1
-__meta__ = {
-"_editor_description_": "Instead of processing mouse events in _unhandled_input(), the camera controller catches the mouse events in this control which spans the entire viewport."
-}
 
-[node name="Cursors" type="Control" parent="."]
+[node name="Cursors" type="Control" parent="." unique_id=726709203]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-__meta__ = {
-"_editor_description_": "This control will be the parent of all of the cursors that are displayed in multiplayer games (showing the positions and rotations of every other player's cursor on the table)."
-}
 
-[node name="HandPreviewRect" type="TextureRect" parent="."]
+[node name="HandPreviewRect" type="TextureRect" parent="." unique_id=54135804]
 mouse_filter = 2
-expand = true
+expand_mode = 1
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
-__meta__ = {
-"_editor_description_": "This nodes makes sure that all of it's children are rendered above the GameUI."
-}
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=994355851]
 
-[node name="BoxSelectionRect" type="ColorRect" parent="CanvasLayer"]
+[node name="BoxSelectionRect" type="ColorRect" parent="CanvasLayer" unique_id=100401432]
 visible = false
 mouse_filter = 2
-color = Color( 0, 1, 1, 0.392157 )
-script = ExtResource( 2 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-outline_color = Color( 0, 1, 1, 0.588235 )
+color = Color(0, 1, 1, 0.392157)
+script = ExtResource("2")
+outline_color = Color(0, 1, 1, 0.588235)
 
-[node name="PieceContextMenu" type="PopupMenu" parent="CanvasLayer"]
-margin_right = 20.0
-margin_bottom = 20.0
-__meta__ = {
-"_editor_description_": "The context menu appears when a selection of pieces are right-clicked, allowing for different kinds of operations to be performed on the pieces.
+[node name="PieceContextMenu" type="PopupMenu" parent="CanvasLayer" unique_id=1161794237]
+oversampling_override = 1.0
+size = Vector2i(200, 200)
+shrink_height = false
+shrink_width = false
 
-The operations are determined by the classes of the pieces, and how many of them are selected."
-}
+[node name="ColorMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=902503565]
+oversampling_override = 1.0
+script = ExtResource("4_f542c")
+forced_size = Vector2i(327, 472)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="ColorMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 327.0
-margin_bottom = 472.0
-
-[node name="ColorPicker" type="ColorPicker" parent="CanvasLayer/PieceContextMenu/ColorMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 323.0
-margin_bottom = 468.0
+[node name="ColorPicker" type="ColorPicker" parent="CanvasLayer/PieceContextMenu/ColorMenu" unique_id=744342874]
+custom_minimum_size = Vector2(319, 464)
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 302.0
+offset_bottom = 584.0
 edit_alpha = false
 
-[node name="DealCardsMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 8.0
-margin_bottom = 8.0
+[node name="DealCardsMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=1052083858]
+script = ExtResource("4_f542c")
+forced_size = Vector2i(190, 40)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="DealCardsSpinBoxButton" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/DealCardsMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 186.0
-margin_bottom = 34.0
-script = ExtResource( 10 )
+[node name="DealCardsSpinBoxButton" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/DealCardsMenu" unique_id=1443129543]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 198.0
+offset_bottom = 36.0
+script = ExtResource("10")
 max_value = 1
 prefix = "X ="
 text = "Deal X cards"
 
-[node name="SortMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 20.0
-margin_bottom = 20.0
+[node name="SortMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=907064086]
 
-[node name="SpeakerMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 300.0
-margin_bottom = 134.0
+[node name="SpeakerMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=2095114224]
+shrink_height = false
+shrink_width = false
+script = ExtResource("4_f542c")
+forced_size = Vector2i(300, 134)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/SpeakerMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 296.0
-margin_bottom = 130.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/SpeakerMenu" unique_id=1522313151]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 141.0
+offset_bottom = 148.0
 
-[node name="SpeakerTrackLabel" type="Label" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer"]
-margin_right = 292.0
-margin_bottom = 20.0
+[node name="SpeakerTrackLabel" type="Label" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer" unique_id=1157735237]
+layout_mode = 2
 clip_text = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer"]
-margin_top = 24.0
-margin_right = 292.0
-margin_bottom = 50.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer" unique_id=1996469572]
+layout_mode = 2
 
-[node name="SpeakerSelectTrackButton" type="Button" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer/HBoxContainer"]
-margin_right = 94.0
-margin_bottom = 26.0
+[node name="SpeakerSelectTrackButton" type="Button" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer/HBoxContainer" unique_id=217618012]
+layout_mode = 2
 size_flags_horizontal = 3
 text = "Select track"
 
-[node name="SpeakerPlayStopButton" type="Button" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer/HBoxContainer"]
-margin_left = 98.0
-margin_right = 193.0
-margin_bottom = 26.0
+[node name="SpeakerPlayStopButton" type="Button" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer/HBoxContainer" unique_id=1404701701]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SpeakerPauseButton" type="Button" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer/HBoxContainer"]
-margin_left = 197.0
-margin_right = 292.0
-margin_bottom = 26.0
+[node name="SpeakerPauseButton" type="Button" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer/HBoxContainer" unique_id=2009419197]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SpeakerPositionalButton" type="CheckBox" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer"]
-margin_top = 54.0
-margin_right = 292.0
-margin_bottom = 82.0
+[node name="SpeakerPositionalButton" type="CheckBox" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer" unique_id=1490059354]
+layout_mode = 2
 text = "Positional audio"
 
-[node name="RangeLabel" type="Label" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer"]
-margin_top = 86.0
-margin_right = 292.0
-margin_bottom = 106.0
+[node name="RangeLabel" type="Label" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer" unique_id=1654525078]
+layout_mode = 2
 text = "Range:"
 
-[node name="SpeakerVolumeSlider" type="HSlider" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer"]
-margin_top = 110.0
-margin_right = 292.0
-margin_bottom = 126.0
+[node name="SpeakerVolumeSlider" type="HSlider" parent="CanvasLayer/PieceContextMenu/SpeakerMenu/VBoxContainer" unique_id=1674590301]
+layout_mode = 2
 editable = false
 
-[node name="TakeOffTopMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 8.0
-margin_bottom = 8.0
+[node name="TakeOffTopMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=420059080]
+oversampling_override = 1.0
+size = Vector2i(200, 100)
+min_size = Vector2i(200, 38)
+shrink_height = false
+shrink_width = false
+script = ExtResource("4_f542c")
+forced_size = Vector2i(200, 40)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="TakeOffTopSpinBoxButton" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TakeOffTopMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 196.0
-margin_bottom = 34.0
-script = ExtResource( 10 )
+[node name="TakeOffTopSpinBoxButton" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TakeOffTopMenu" unique_id=1921968030]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 198.0
+offset_bottom = 36.0
+script = ExtResource("10")
 max_value = 1
 prefix = "X ="
 text = "Take X off top"
 
-[node name="TakeOutMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 8.0
-margin_bottom = 8.0
+[node name="TakeOutMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=184672610]
+shrink_height = false
+shrink_width = false
+script = ExtResource("4_f542c")
+forced_size = Vector2i(180, 100)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="TakeOutSpinBoxButton" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TakeOutMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 173.0
-margin_bottom = 34.0
-script = ExtResource( 10 )
+[node name="TakeOutSpinBoxButton" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TakeOutMenu" unique_id=517079775]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 174.0
+offset_bottom = 96.0
+script = ExtResource("10")
 prefix = "X ="
 text = "Take X out"
 
-[node name="TimerMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 8.0
-margin_bottom = 8.0
+[node name="TimerMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=100794417]
+shrink_height = false
+shrink_width = false
+script = ExtResource("4_f542c")
+forced_size = Vector2i(20, 122)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/TimerMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 16.0
-margin_bottom = 118.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/TimerMenu" unique_id=1525453628]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
 
-[node name="TimerTimeLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer"]
-margin_right = 12.0
-margin_bottom = 20.0
-align = 1
+[node name="TimerTimeLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer" unique_id=1349472229]
+layout_mode = 2
+horizontal_alignment = 1
 
-[node name="TimerPauseButton" type="Button" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer"]
-margin_top = 24.0
-margin_right = 12.0
-margin_bottom = 50.0
+[node name="TimerPauseButton" type="Button" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer" unique_id=1106620074]
+layout_mode = 2
 
-[node name="CountdownContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer"]
-margin_top = 54.0
-margin_right = 12.0
-margin_bottom = 84.0
+[node name="CountdownContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer" unique_id=210683658]
+layout_mode = 2
 
-[node name="TimerCountdownTime" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer/CountdownContainer"]
-margin_right = 12.0
-script = ExtResource( 11 )
+[node name="TimerCountdownTime" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer/CountdownContainer" unique_id=898188182]
+layout_mode = 2
+script = ExtResource("11")
 
-[node name="StartStopCountdownButton" type="Button" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer/CountdownContainer"]
-margin_top = 4.0
-margin_right = 12.0
-margin_bottom = 30.0
+[node name="StartStopCountdownButton" type="Button" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer/CountdownContainer" unique_id=640438260]
+layout_mode = 2
 
-[node name="StartStopStopwatchButton" type="Button" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer"]
-margin_top = 88.0
-margin_right = 12.0
-margin_bottom = 114.0
+[node name="StartStopStopwatchButton" type="Button" parent="CanvasLayer/PieceContextMenu/TimerMenu/VBoxContainer" unique_id=1791488717]
+layout_mode = 2
 
-[node name="TransformMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 287.0
-margin_bottom = 208.0
+[node name="TransformMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=1678288374]
+oversampling_override = 1.0
+shrink_height = false
+shrink_width = false
+script = ExtResource("4_f542c")
+forced_size = Vector2i(330, 230)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu" unique_id=176724954]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 4.0
-margin_right = -4.0
-margin_bottom = -4.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 325.0
+offset_bottom = 228.0
 
-[node name="PositionLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_right = 279.0
-margin_bottom = 20.0
+[node name="PositionLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=1968444849]
+layout_mode = 2
 text = "Position:"
 
-[node name="PositionContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_top = 24.0
-margin_right = 279.0
-margin_bottom = 54.0
+[node name="PositionContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=1751960495]
+layout_mode = 2
 
-[node name="PosXLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer"]
-margin_top = 5.0
-margin_right = 13.0
-margin_bottom = 25.0
+[node name="PosXLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer" unique_id=513569499]
+layout_mode = 2
 text = "X:"
 
-[node name="PosXSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer"]
-margin_left = 17.0
-margin_right = 91.0
-margin_bottom = 30.0
+[node name="PosXSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer" unique_id=1525213257]
+layout_mode = 2
 min_value = -100.0
 step = 0.1
 allow_greater = true
 allow_lesser = true
 
-[node name="PosYLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer"]
-margin_left = 95.0
-margin_top = 5.0
-margin_right = 107.0
-margin_bottom = 25.0
+[node name="PosYLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer" unique_id=694891482]
+layout_mode = 2
 text = "Y:"
 
-[node name="PosYSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer"]
-margin_left = 111.0
-margin_right = 185.0
-margin_bottom = 30.0
+[node name="PosYSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer" unique_id=232263139]
+layout_mode = 2
 min_value = -100.0
 step = 0.1
 allow_greater = true
 allow_lesser = true
 
-[node name="PosZLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer"]
-margin_left = 189.0
-margin_top = 5.0
-margin_right = 201.0
-margin_bottom = 25.0
+[node name="PosZLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer" unique_id=1577899977]
+layout_mode = 2
 text = "Z:"
 
-[node name="PosZSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer"]
-margin_left = 205.0
-margin_right = 279.0
-margin_bottom = 30.0
+[node name="PosZSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/PositionContainer" unique_id=1085476226]
+layout_mode = 2
 min_value = -100.0
 step = 0.1
 allow_greater = true
 allow_lesser = true
 
-[node name="RotationLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_top = 58.0
-margin_right = 279.0
-margin_bottom = 78.0
+[node name="RotationLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=679439820]
+layout_mode = 2
 text = "Rotation (°):"
 
-[node name="RotationContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_top = 82.0
-margin_right = 279.0
-margin_bottom = 112.0
+[node name="RotationContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=945801105]
+layout_mode = 2
 
-[node name="RotXLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer"]
-margin_top = 5.0
-margin_right = 13.0
-margin_bottom = 25.0
+[node name="RotXLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer" unique_id=575353629]
+layout_mode = 2
 text = "X:"
 
-[node name="RotXSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer"]
-margin_left = 17.0
-margin_right = 91.0
-margin_bottom = 30.0
+[node name="RotXSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer" unique_id=243931672]
+layout_mode = 2
 min_value = -360.0
 max_value = 360.0
 
-[node name="RotYLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer"]
-margin_left = 95.0
-margin_top = 5.0
-margin_right = 107.0
-margin_bottom = 25.0
+[node name="RotYLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer" unique_id=2062501447]
+layout_mode = 2
 text = "Y:"
 
-[node name="RotYSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer"]
-margin_left = 111.0
-margin_right = 185.0
-margin_bottom = 30.0
+[node name="RotYSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer" unique_id=1714517573]
+layout_mode = 2
 min_value = -360.0
 max_value = 360.0
 
-[node name="RotZLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer"]
-margin_left = 189.0
-margin_top = 5.0
-margin_right = 201.0
-margin_bottom = 25.0
+[node name="RotZLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer" unique_id=640295379]
+layout_mode = 2
 text = "Z:"
 
-[node name="RotZSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer"]
-margin_left = 205.0
-margin_right = 279.0
-margin_bottom = 30.0
+[node name="RotZSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/RotationContainer" unique_id=897014314]
+layout_mode = 2
 min_value = -360.0
 max_value = 360.0
 
-[node name="ScaleLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_top = 116.0
-margin_right = 279.0
-margin_bottom = 136.0
+[node name="ScaleLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=1314902472]
+layout_mode = 2
 text = "Scale:"
 
-[node name="ScaleContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_top = 140.0
-margin_right = 279.0
-margin_bottom = 170.0
+[node name="ScaleContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=776512908]
+layout_mode = 2
 
-[node name="ScaXLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer"]
-margin_top = 5.0
-margin_right = 13.0
-margin_bottom = 25.0
+[node name="ScaXLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer" unique_id=258110791]
+layout_mode = 2
 text = "X:"
 
-[node name="ScaXSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer"]
-margin_left = 17.0
-margin_right = 91.0
-margin_bottom = 30.0
+[node name="ScaXSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer" unique_id=277620256]
+layout_mode = 2
 min_value = 0.01
 step = 0.1
-value = 1.0
+value = 1.01
 allow_greater = true
 
-[node name="ScaYLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer"]
-margin_left = 95.0
-margin_top = 5.0
-margin_right = 107.0
-margin_bottom = 25.0
+[node name="ScaYLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer" unique_id=1166253205]
+layout_mode = 2
 text = "Y:"
 
-[node name="ScaYSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer"]
-margin_left = 111.0
-margin_right = 185.0
-margin_bottom = 30.0
+[node name="ScaYSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer" unique_id=1439154950]
+layout_mode = 2
 min_value = 0.01
 step = 0.1
-value = 1.0
+value = 1.01
 allow_greater = true
 
-[node name="ScaZLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer"]
-margin_left = 189.0
-margin_top = 5.0
-margin_right = 201.0
-margin_bottom = 25.0
+[node name="ScaZLabel" type="Label" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer" unique_id=1917578051]
+layout_mode = 2
 text = "Z:"
 
-[node name="ScaZSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer"]
-margin_left = 205.0
-margin_right = 279.0
-margin_bottom = 30.0
+[node name="ScaZSpinBox" type="SpinBox" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer/ScaleContainer" unique_id=1170152216]
+layout_mode = 2
 min_value = 0.01
 step = 0.1
-value = 1.0
+value = 1.01
 allow_greater = true
 
-[node name="ApplyTransformButton" type="Button" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer"]
-margin_top = 174.0
-margin_right = 279.0
-margin_bottom = 200.0
+[node name="ApplyTransformButton" type="Button" parent="CanvasLayer/PieceContextMenu/TransformMenu/VBoxContainer" unique_id=1066852748]
+layout_mode = 2
 text = "Apply"
 
-[node name="DiceValueMenu" type="PopupPanel" parent="CanvasLayer/PieceContextMenu"]
-margin_right = 193.0
-margin_bottom = 64.0
+[node name="DiceValueMenu" type="PopupMenu" parent="CanvasLayer/PieceContextMenu" unique_id=658005195]
+script = ExtResource("4_f542c")
+forced_size = Vector2i(105, 77)
+metadata/_custom_type_script = "uid://bdueou0golea4"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/DiceValueMenu"]
-margin_left = 4.0
-margin_top = 4.0
-margin_right = 189.0
-margin_bottom = 60.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PieceContextMenu/DiceValueMenu" unique_id=494338547]
+custom_maximum_size = Vector2(-1, 77)
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer"]
-margin_right = 185.0
-margin_bottom = 26.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer" unique_id=968083148]
+layout_mode = 2
 
-[node name="ValueLabel" type="Label" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer/HBoxContainer"]
-margin_top = 3.0
-margin_right = 42.0
-margin_bottom = 23.0
+[node name="ValueLabel" type="Label" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer/HBoxContainer" unique_id=320106425]
+layout_mode = 2
 text = "Value:"
 
-[node name="DiceValueButton" type="OptionButton" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer/HBoxContainer"]
-margin_left = 46.0
-margin_right = 185.0
-margin_bottom = 26.0
+[node name="DiceValueButton" type="OptionButton" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer/HBoxContainer" unique_id=1794947269]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SetDiceValueButton" type="Button" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer"]
-margin_top = 30.0
-margin_right = 185.0
-margin_bottom = 56.0
+[node name="SetDiceValueButton" type="Button" parent="CanvasLayer/PieceContextMenu/DiceValueMenu/VBoxContainer" unique_id=540525315]
+layout_mode = 2
 text = "Set value"
 
-[node name="TableContextMenu" type="PopupMenu" parent="CanvasLayer"]
-margin_right = 20.0
-margin_bottom = 20.0
-__meta__ = {
-"_editor_description_": "The context menu appears when the table is right-clicked."
-}
+[node name="TableContextMenu" type="PopupMenu" parent="CanvasLayer" unique_id=1113112880]
 
-[node name="FlickToolMenu" type="PopupPanel" parent="CanvasLayer"]
-margin_right = 242.0
-margin_bottom = 82.0
+[node name="FlickToolMenu" type="PopupPanel" parent="CanvasLayer" unique_id=681985629]
 
-[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/FlickToolMenu"]
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/FlickToolMenu" unique_id=524716649]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 4.0
-margin_right = -4.0
-margin_bottom = -4.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/FlickToolMenu/MarginContainer"]
-margin_right = 234.0
-margin_bottom = 74.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/FlickToolMenu/MarginContainer" unique_id=363809341]
+layout_mode = 2
 
-[node name="FlickStrengthLabel" type="Label" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer"]
-margin_right = 234.0
-margin_bottom = 20.0
+[node name="FlickStrengthLabel" type="Label" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer" unique_id=1660573096]
+layout_mode = 2
 text = "Strength:"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 24.0
-margin_right = 234.0
-margin_bottom = 44.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer" unique_id=1400411415]
+layout_mode = 2
 
-[node name="FlickStrengthValueLabel" type="Label" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_right = 55.0
-margin_bottom = 20.0
-rect_min_size = Vector2( 55, 0 )
+[node name="FlickStrengthValueLabel" type="Label" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=655772505]
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
 text = "1.0"
-align = 2
+horizontal_alignment = 2
 
-[node name="FlickStrengthValueSlider" type="HSlider" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_left = 59.0
-margin_right = 234.0
-margin_bottom = 16.0
+[node name="FlickStrengthValueSlider" type="HSlider" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=34820005]
+layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.1
 max_value = 9999.9
@@ -496,58 +409,42 @@ step = 0.1
 value = 1.0
 exp_edit = true
 
-[node name="FlickOKButton" type="Button" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 48.0
-margin_right = 234.0
-margin_bottom = 74.0
+[node name="FlickOKButton" type="Button" parent="CanvasLayer/FlickToolMenu/MarginContainer/VBoxContainer" unique_id=1479370437]
+layout_mode = 2
 text = "OK"
 
-[node name="RulerToolMenu" type="PopupPanel" parent="CanvasLayer"]
-margin_right = 242.0
-margin_bottom = 146.0
+[node name="RulerToolMenu" type="PopupPanel" parent="CanvasLayer" unique_id=49099898]
 
-[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/RulerToolMenu"]
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/RulerToolMenu" unique_id=1026780309]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 4.0
-margin_right = -4.0
-margin_bottom = -4.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 106.0
+offset_bottom = 164.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/RulerToolMenu/MarginContainer"]
-margin_right = 234.0
-margin_bottom = 138.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/RulerToolMenu/MarginContainer" unique_id=255875944]
+layout_mode = 2
 
-[node name="ScaleLabel" type="Label" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer"]
-margin_right = 234.0
-margin_bottom = 20.0
+[node name="ScaleLabel" type="Label" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer" unique_id=582965177]
+layout_mode = 2
 text = "Scale:"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 24.0
-margin_right = 234.0
-margin_bottom = 54.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer" unique_id=807340446]
+layout_mode = 2
 
-[node name="RulerScaleSpinBox" type="SpinBox" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_right = 90.0
-margin_bottom = 30.0
-rect_min_size = Vector2( 90, 0 )
+[node name="RulerScaleSpinBox" type="SpinBox" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=392382135]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
 min_value = 0.01
 step = 0.01
 value = 1.0
 allow_greater = true
 prefix = "x"
 
-[node name="RulerScaleSlider" type="HSlider" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_left = 94.0
-margin_right = 234.0
-margin_bottom = 16.0
+[node name="RulerScaleSlider" type="HSlider" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=962643860]
+layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.01
 step = 0.01
@@ -555,260 +452,220 @@ value = 1.0
 exp_edit = true
 allow_greater = true
 
-[node name="SystemLabel" type="Label" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 58.0
-margin_right = 234.0
-margin_bottom = 78.0
+[node name="SystemLabel" type="Label" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer" unique_id=1103825480]
+layout_mode = 2
 text = "System:"
 
-[node name="SystemButton" type="OptionButton" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 82.0
-margin_right = 234.0
-margin_bottom = 108.0
-text = "Metric"
-items = [ "Metric", null, false, 0, null, "Imperial", null, false, 1, null ]
+[node name="SystemButton" type="OptionButton" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer" unique_id=467934728]
+layout_mode = 2
 selected = 0
+item_count = 2
+popup/item_0/text = "Metric"
+popup/item_0/id = 0
+popup/item_1/text = "Imperial"
+popup/item_1/id = 1
 
-[node name="RulerOKButton" type="Button" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 112.0
-margin_right = 234.0
-margin_bottom = 138.0
+[node name="RulerOKButton" type="Button" parent="CanvasLayer/RulerToolMenu/MarginContainer/VBoxContainer" unique_id=1147890715]
+layout_mode = 2
 text = "OK"
 
-[node name="PaintToolMenu" type="PopupPanel" parent="CanvasLayer"]
-margin_right = 242.0
-margin_bottom = 136.0
+[node name="PaintToolMenu" type="PopupPanel" parent="CanvasLayer" unique_id=1991484143]
+oversampling_override = 1.0
+size = Vector2i(242, 168)
 
-[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/PaintToolMenu"]
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/PaintToolMenu" unique_id=1572077975]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 4.0
-margin_right = -4.0
-margin_bottom = -4.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 238.0
+offset_bottom = 164.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PaintToolMenu/MarginContainer"]
-margin_right = 234.0
-margin_bottom = 128.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PaintToolMenu/MarginContainer" unique_id=1914111899]
+layout_mode = 2
 
-[node name="BrushColorLabel" type="Label" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer"]
-margin_right = 234.0
-margin_bottom = 20.0
+[node name="BrushColorLabel" type="Label" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer" unique_id=197468440]
+layout_mode = 2
 text = "Brush Color:"
 
-[node name="BrushColorPickerButton" type="ColorPickerButton" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 24.0
-margin_right = 234.0
-margin_bottom = 50.0
-color = Color( 1, 1, 1, 1 )
+[node name="BrushColorPickerButton" type="ColorPickerButton" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer" unique_id=1685213174]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+color = Color(1, 1, 1, 1)
 edit_alpha = false
 
-[node name="BrushSizeLabel" type="Label" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 54.0
-margin_right = 234.0
-margin_bottom = 74.0
+[node name="BrushSizeLabel" type="Label" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer" unique_id=905359008]
+layout_mode = 2
 text = "Brush Size:"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 78.0
-margin_right = 234.0
-margin_bottom = 98.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer" unique_id=757727923]
+layout_mode = 2
 
-[node name="BrushSizeValueLabel" type="Label" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_right = 20.0
-margin_bottom = 20.0
-rect_min_size = Vector2( 20, 0 )
+[node name="BrushSizeValueLabel" type="Label" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1984356078]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
 text = "1"
-align = 2
+horizontal_alignment = 2
 
-[node name="BrushSizeValueSlider" type="HSlider" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_left = 24.0
-margin_right = 234.0
-margin_bottom = 16.0
+[node name="BrushSizeValueSlider" type="HSlider" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=503865990]
+layout_mode = 2
 size_flags_horizontal = 3
 min_value = 1.0
 max_value = 40.0
 value = 1.0
 
-[node name="PaintOKButton" type="Button" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 102.0
-margin_right = 234.0
-margin_bottom = 128.0
+[node name="PaintOKButton" type="Button" parent="CanvasLayer/PaintToolMenu/MarginContainer/VBoxContainer" unique_id=1388655384]
+layout_mode = 2
 text = "OK"
 
-[node name="EraseToolMenu" type="PopupPanel" parent="CanvasLayer"]
-margin_right = 242.0
-margin_bottom = 82.0
+[node name="EraseToolMenu" type="PopupPanel" parent="CanvasLayer" unique_id=824121412]
 
-[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/EraseToolMenu"]
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/EraseToolMenu" unique_id=866963547]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 4.0
-margin_top = 4.0
-margin_right = -4.0
-margin_bottom = -4.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/EraseToolMenu/MarginContainer"]
-margin_right = 234.0
-margin_bottom = 74.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/EraseToolMenu/MarginContainer" unique_id=2119916335]
+layout_mode = 2
 
-[node name="EraserSizeLabel" type="Label" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer"]
-margin_right = 234.0
-margin_bottom = 20.0
+[node name="EraserSizeLabel" type="Label" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer" unique_id=1967246388]
+layout_mode = 2
 text = "Eraser Size:"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 24.0
-margin_right = 234.0
-margin_bottom = 44.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer" unique_id=1565922486]
+layout_mode = 2
 
-[node name="EraserSizeValueLabel" type="Label" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_right = 20.0
-margin_bottom = 20.0
-rect_min_size = Vector2( 20, 0 )
+[node name="EraserSizeValueLabel" type="Label" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=310614456]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
 text = "1"
-align = 2
+horizontal_alignment = 2
 
-[node name="EraserSizeValueSlider" type="HSlider" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer/HBoxContainer"]
-margin_left = 24.0
-margin_right = 234.0
-margin_bottom = 16.0
+[node name="EraserSizeValueSlider" type="HSlider" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=383295139]
+layout_mode = 2
 size_flags_horizontal = 3
 min_value = 1.0
 max_value = 40.0
 value = 1.0
 
-[node name="EraseOKButton" type="Button" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer"]
-margin_top = 48.0
-margin_right = 234.0
-margin_bottom = 74.0
+[node name="EraseOKButton" type="Button" parent="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer" unique_id=1626239145]
+layout_mode = 2
 text = "OK"
 
-[node name="TrackDialog" parent="CanvasLayer" instance=ExtResource( 12 )]
-window_title = "Select a track..."
+[node name="TrackDialog" parent="CanvasLayer" unique_id=764898914 instance=ExtResource("12")]
+visible = false
 db_types = {
 "MUSIC": "music",
 "SOUNDS": "sounds"
 }
 status_text_multiple = "Loaded %d tracks."
 
-[node name="ContainerContentDialog" parent="CanvasLayer" instance=ExtResource( 3 )]
-
-[node name="DetailsDialog" parent="CanvasLayer" instance=ExtResource( 18 )]
-
-[node name="Rulers" type="Control" parent="CanvasLayer"]
-
-[node name="FlickLine" parent="CanvasLayer" instance=ExtResource( 17 )]
+[node name="ContainerContentDialog" parent="CanvasLayer" unique_id=1468166756 instance=ExtResource("3")]
+oversampling_override = 1.0
+size = Vector2i(320, 400)
 visible = false
 
-[node name="CameraUI" type="Control" parent="CanvasLayer"]
+[node name="DetailsDialog" parent="CanvasLayer" unique_id=1577977887 instance=ExtResource("18")]
+visible = false
+
+[node name="Rulers" type="Control" parent="CanvasLayer" unique_id=1087764243]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="FlickLine" parent="CanvasLayer" unique_id=1625112528 instance=ExtResource("17")]
+visible = false
+
+[node name="CameraUI" type="Control" parent="CanvasLayer" unique_id=473911728]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="ControlHintLabel" type="RichTextLabel" parent="CanvasLayer/CameraUI"]
+[node name="ControlHintLabel" type="RichTextLabel" parent="CanvasLayer/CameraUI" unique_id=840458648]
+layout_mode = 1
+anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = -200.0
-margin_top = -40.0
+offset_left = -300.0
+offset_top = -40.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-custom_fonts/bold_font = ExtResource( 13 )
-custom_fonts/normal_font = ExtResource( 14 )
+theme_override_fonts/normal_font = ExtResource("14")
+theme_override_fonts/bold_font = ExtResource("13")
 bbcode_enabled = true
-fit_content_height = true
+fit_content = true
 scroll_active = false
+vertical_alignment = 2
 
-[node name="ToolContainer" type="VBoxContainer" parent="CanvasLayer/CameraUI"]
+[node name="ToolContainer" type="VBoxContainer" parent="CanvasLayer/CameraUI" unique_id=1005086882]
+layout_mode = 0
 anchor_top = 0.45
 anchor_bottom = 0.45
-margin_top = -108.0
-margin_right = 40.0
-margin_bottom = 108.0
+offset_top = -108.0
+offset_right = 40.0
+offset_bottom = 108.0
 grow_horizontal = 0
 grow_vertical = 2
 
-[node name="CursorToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer"]
-margin_right = 40.0
-margin_bottom = 40.0
-rect_min_size = Vector2( 40, 40 )
+[node name="CursorToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer" unique_id=824560941]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
 toggle_mode = true
-pressed = true
-group = ExtResource( 6 )
-icon = ExtResource( 8 )
+icon = ExtResource("8")
 expand_icon = true
 
-[node name="FlickToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer"]
-margin_top = 44.0
-margin_right = 40.0
-margin_bottom = 84.0
-rect_min_size = Vector2( 40, 40 )
+[node name="FlickToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer" unique_id=704305933]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
 toggle_mode = true
-group = ExtResource( 6 )
-icon = ExtResource( 16 )
+icon = ExtResource("16")
 expand_icon = true
 
-[node name="RulerToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer"]
-margin_top = 88.0
-margin_right = 40.0
-margin_bottom = 128.0
-rect_min_size = Vector2( 40, 40 )
+[node name="RulerToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer" unique_id=504934189]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
 toggle_mode = true
-group = ExtResource( 6 )
-icon = ExtResource( 7 )
+icon = ExtResource("7")
 expand_icon = true
 
-[node name="HiddenAreaToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer"]
-margin_top = 132.0
-margin_right = 40.0
-margin_bottom = 172.0
-rect_min_size = Vector2( 40, 40 )
+[node name="HiddenAreaToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer" unique_id=1624899418]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
 toggle_mode = true
-group = ExtResource( 6 )
-icon = ExtResource( 5 )
+icon = ExtResource("5")
 expand_icon = true
 
-[node name="PaintToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer"]
-margin_top = 176.0
-margin_right = 40.0
-margin_bottom = 216.0
-rect_min_size = Vector2( 40, 40 )
+[node name="PaintToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer" unique_id=948580033]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
 toggle_mode = true
-group = ExtResource( 6 )
-icon = ExtResource( 9 )
+icon = ExtResource("9")
 expand_icon = true
 
-[node name="EraseToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer"]
-margin_top = 220.0
-margin_right = 40.0
-margin_bottom = 260.0
-rect_min_size = Vector2( 40, 40 )
+[node name="EraseToolButton" type="Button" parent="CanvasLayer/CameraUI/ToolContainer" unique_id=890322573]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
 toggle_mode = true
-group = ExtResource( 6 )
-icon = ExtResource( 4 )
+icon = ExtResource("4")
 expand_icon = true
 
-[node name="DebugInfoLabel" type="Label" parent="CanvasLayer/CameraUI"]
+[node name="DebugInfoLabel" type="Label" parent="CanvasLayer/CameraUI" unique_id=343855352]
 visible = false
-margin_right = 240.0
-margin_bottom = 40.0
-custom_fonts/font = ExtResource( 15 )
-autowrap = true
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 40.0
+theme_override_fonts/font = ExtResource("15")
 
 [connection signal="gui_input" from="MouseGrab" to="." method="_on_MouseGrab_gui_input"]
 [connection signal="id_pressed" from="CanvasLayer/PieceContextMenu" to="." method="_on_PieceContextMenu_id_pressed"]
@@ -840,6 +697,7 @@ autowrap = true
 [connection signal="value_changed" from="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer/HBoxContainer/EraserSizeValueSlider" to="." method="_on_EraserSizeValueSlider_value_changed"]
 [connection signal="pressed" from="CanvasLayer/EraseToolMenu/MarginContainer/VBoxContainer/EraseOKButton" to="." method="_on_EraseOKButton_pressed"]
 [connection signal="entry_requested" from="CanvasLayer/TrackDialog" to="." method="_on_TrackDialog_entry_requested"]
+[connection signal="close_requested" from="CanvasLayer/ContainerContentDialog" to="." method="_on_container_content_dialog_close_requested"]
 [connection signal="take_all_from" from="CanvasLayer/ContainerContentDialog" to="." method="_on_ContainerContentDialog_take_all_from"]
 [connection signal="take_from" from="CanvasLayer/ContainerContentDialog" to="." method="_on_ContainerContentDialog_take_from"]
 [connection signal="pressed" from="CanvasLayer/CameraUI/ToolContainer/CursorToolButton" to="." method="_on_CursorToolButton_pressed"]

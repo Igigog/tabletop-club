@@ -1,294 +1,232 @@
-[gd_scene load_steps=15 format=2]
+[gd_scene format=3 uid="uid://b1ji8i1ipyc"]
 
-[ext_resource path="res://Scenes/FallingWorld.tscn" type="PackedScene" id=1]
-[ext_resource path="res://Images/HelpIcon.svg" type="Texture" id=2]
-[ext_resource path="res://Scripts/MainMenu.gd" type="Script" id=3]
-[ext_resource path="res://Scenes/OptionsMenu.tscn" type="PackedScene" id=4]
-[ext_resource path="res://Fonts/Cabin/Cabin-Italic.tres" type="DynamicFont" id=5]
-[ext_resource path="res://Scenes/RandomMusicPlayer.tscn" type="PackedScene" id=6]
-[ext_resource path="res://tabletop_club_logo.png" type="Texture" id=7]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-MainMenu.tres" type="DynamicFont" id=8]
-[ext_resource path="res://Images/InfoIcon.svg" type="Texture" id=9]
-[ext_resource path="res://Images/internet_icon.svg" type="Texture" id=10]
-[ext_resource path="res://Images/CodeIcon.svg" type="Texture" id=11]
-[ext_resource path="res://Images/ErrorIcon.svg" type="Texture" id=12]
-[ext_resource path="res://Images/donate_icon.svg" type="Texture" id=13]
-[ext_resource path="res://Images/ChatIconFilled.svg" type="Texture" id=14]
+[ext_resource type="PackedScene" path="res://Scenes/FallingWorld.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://dtc1qabu5vedx" path="res://Images/HelpIcon.svg" id="2"]
+[ext_resource type="Script" uid="uid://bs0k3uyce8je4" path="res://Scripts/MainMenu.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://doetybvryp5ux" path="res://Scenes/OptionsMenu.tscn" id="4"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Cabin-Italic.tres" id="5"]
+[ext_resource type="PackedScene" path="res://Scenes/RandomMusicPlayer.tscn" id="6"]
+[ext_resource type="Texture2D" uid="uid://00dxneovvgff" path="res://tabletop_club_logo.png" id="7"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-MainMenu.tres" id="8"]
+[ext_resource type="Texture2D" uid="uid://cgu55j34c87qv" path="res://Images/InfoIcon.svg" id="9"]
+[ext_resource type="Texture2D" uid="uid://bgmbbru1fqy71" path="res://Images/internet_icon.svg" id="10"]
+[ext_resource type="Texture2D" uid="uid://dpjmxpw4uhj5b" path="res://Images/CodeIcon.svg" id="11"]
+[ext_resource type="Texture2D" uid="uid://c0daqqpss60ge" path="res://Images/ErrorIcon.svg" id="12"]
+[ext_resource type="Texture2D" uid="uid://bs5orccie38h3" path="res://Images/donate_icon.svg" id="13"]
+[ext_resource type="Texture2D" uid="uid://doi1tje7q60fv" path="res://Images/ChatIconFilled.svg" id="14"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1934618469]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource( 3 )
-__meta__ = {
-"_editor_description_": "The main menu of the game."
-}
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3")
 
-[node name="MainView" type="HBoxContainer" parent="."]
+[node name="MainView" type="HBoxContainer" parent="." unique_id=480282252]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 alignment = 1
 
-[node name="MainList" type="VBoxContainer" parent="MainView"]
-margin_left = 384.0
-margin_right = 640.0
-margin_bottom = 600.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="MainList" type="VBoxContainer" parent="MainView" unique_id=277451540]
+layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="MainView/MainList"]
-margin_right = 256.0
-margin_bottom = 256.0
-rect_min_size = Vector2( 256, 256 )
-texture = ExtResource( 7 )
-expand = true
+[node name="TextureRect" type="TextureRect" parent="MainView/MainList" unique_id=130700591]
+custom_minimum_size = Vector2(256, 256)
+layout_mode = 2
+texture = ExtResource("7")
+expand_mode = 1
 
-[node name="SingleplayerButton" type="Button" parent="MainView/MainList"]
-margin_top = 260.0
-margin_right = 256.0
-margin_bottom = 291.0
-custom_fonts/font = ExtResource( 8 )
+[node name="SingleplayerButton" type="Button" parent="MainView/MainList" unique_id=380548583]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8")
 text = "Singleplayer"
 
-[node name="MultiplayerButton" type="Button" parent="MainView/MainList"]
-margin_top = 295.0
-margin_right = 256.0
-margin_bottom = 326.0
-custom_fonts/font = ExtResource( 8 )
+[node name="MultiplayerButton" type="Button" parent="MainView/MainList" unique_id=1430314646]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8")
 text = "Multiplayer"
 
-[node name="OptionsButton" type="Button" parent="MainView/MainList"]
-margin_top = 330.0
-margin_right = 256.0
-margin_bottom = 361.0
-custom_fonts/font = ExtResource( 8 )
+[node name="OptionsButton" type="Button" parent="MainView/MainList" unique_id=525302761]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8")
 text = "Options"
 
-[node name="CreditsButton" type="Button" parent="MainView/MainList"]
-margin_top = 365.0
-margin_right = 256.0
-margin_bottom = 396.0
-custom_fonts/font = ExtResource( 8 )
+[node name="CreditsButton" type="Button" parent="MainView/MainList" unique_id=1693641258]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8")
 text = "Credits"
 
-[node name="QuitButton" type="Button" parent="MainView/MainList"]
-margin_top = 400.0
-margin_right = 256.0
-margin_bottom = 431.0
-custom_fonts/font = ExtResource( 8 )
+[node name="QuitButton" type="Button" parent="MainView/MainList" unique_id=1430704089]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8")
 text = "Quit"
 
-[node name="Gap" type="Control" parent="MainView/MainList"]
-margin_top = 435.0
-margin_right = 256.0
-margin_bottom = 564.0
+[node name="Gap" type="Control" parent="MainView/MainList" unique_id=1724795011]
+layout_mode = 2
 size_flags_vertical = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MainView/MainList"]
-margin_top = 568.0
-margin_right = 256.0
-margin_bottom = 600.0
+[node name="HBoxContainer" type="HBoxContainer" parent="MainView/MainList" unique_id=740568400]
+layout_mode = 2
 alignment = 2
 
-[node name="ImportErrorButton" type="Button" parent="MainView/MainList/HBoxContainer"]
+[node name="ImportErrorButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=1990687519]
 visible = false
-margin_right = 49.0
-margin_bottom = 32.0
-hint_tooltip = "Import Log"
+layout_mode = 2
+tooltip_text = "Import Log"
 text = "0"
-icon = ExtResource( 12 )
+icon = ExtResource("12")
 
-[node name="WebsiteButton" type="Button" parent="MainView/MainList/HBoxContainer"]
-margin_left = 80.0
-margin_right = 112.0
-margin_bottom = 32.0
-rect_min_size = Vector2( 32, 32 )
-hint_tooltip = "Website"
-icon = ExtResource( 10 )
+[node name="WebsiteButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=898561393]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Website"
+icon = ExtResource("10")
 expand_icon = true
 
-[node name="SourceCodeButton" type="Button" parent="MainView/MainList/HBoxContainer"]
-margin_left = 116.0
-margin_right = 148.0
-margin_bottom = 32.0
-rect_min_size = Vector2( 32, 32 )
-hint_tooltip = "Source Code"
-icon = ExtResource( 11 )
+[node name="SourceCodeButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=1562188846]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Source Code"
+icon = ExtResource("11")
 expand_icon = true
 
-[node name="HelpButton" type="Button" parent="MainView/MainList/HBoxContainer"]
-margin_left = 152.0
-margin_right = 184.0
-margin_bottom = 32.0
-rect_min_size = Vector2( 32, 32 )
-hint_tooltip = "Documentation"
-icon = ExtResource( 2 )
+[node name="HelpButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=1878709677]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Documentation"
+icon = ExtResource("2")
 expand_icon = true
 
-[node name="CommunityButton" type="Button" parent="MainView/MainList/HBoxContainer"]
-margin_left = 188.0
-margin_right = 220.0
-margin_bottom = 32.0
-rect_min_size = Vector2( 32, 32 )
-hint_tooltip = "Community"
-icon = ExtResource( 14 )
+[node name="CommunityButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=584313718]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Community"
+icon = ExtResource("14")
 expand_icon = true
 
-[node name="DonateButton" type="Button" parent="MainView/MainList/HBoxContainer"]
+[node name="DonateButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=1085586595]
 visible = false
-margin_left = 188.0
-margin_right = 220.0
-margin_bottom = 32.0
-rect_min_size = Vector2( 32, 32 )
-hint_tooltip = "Donate"
-icon = ExtResource( 13 )
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Donate"
+icon = ExtResource("13")
 expand_icon = true
 
-[node name="InfoButton" type="Button" parent="MainView/MainList/HBoxContainer"]
-margin_left = 224.0
-margin_right = 256.0
-margin_bottom = 32.0
-rect_min_size = Vector2( 32, 32 )
-hint_tooltip = "Information"
-icon = ExtResource( 9 )
+[node name="InfoButton" type="Button" parent="MainView/MainList/HBoxContainer" unique_id=1732144573]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Information"
+icon = ExtResource("9")
 expand_icon = true
 
-[node name="MultiplayerDialog" type="WindowDialog" parent="."]
-margin_right = 431.0
-margin_bottom = 121.0
-window_title = "Multiplayer"
+[node name="MultiplayerDialog" type="Window" parent="." unique_id=1588110776]
+oversampling_override = 1.0
+size = Vector2i(600, 100)
+visible = false
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MultiplayerDialog"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MultiplayerDialog" unique_id=1688214924]
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_bottom = 60.0
+grow_horizontal = 2
 alignment = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="HostGameContainer" type="VBoxContainer" parent="MultiplayerDialog/HBoxContainer"]
-margin_right = 213.0
-margin_bottom = 121.0
+[node name="HostGameContainer" type="VBoxContainer" parent="MultiplayerDialog/HBoxContainer" unique_id=272346490]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HostGameButton" type="Button" parent="MultiplayerDialog/HBoxContainer/HostGameContainer"]
-margin_right = 213.0
-margin_bottom = 26.0
+[node name="HostGameButton" type="Button" parent="MultiplayerDialog/HBoxContainer/HostGameContainer" unique_id=137456296]
+layout_mode = 2
 text = "Host Game"
 
-[node name="HostGameLabel" type="Label" parent="MultiplayerDialog/HBoxContainer/HostGameContainer"]
-margin_top = 30.0
-margin_right = 213.0
-margin_bottom = 96.0
+[node name="HostGameLabel" type="Label" parent="MultiplayerDialog/HBoxContainer/HostGameContainer" unique_id=479241908]
+layout_mode = 2
 text = "Create a new lobby for your friends to join over the Internet."
-autowrap = true
+horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="EnterCodeContainer" type="VBoxContainer" parent="MultiplayerDialog/HBoxContainer"]
-margin_left = 217.0
-margin_right = 431.0
-margin_bottom = 121.0
+[node name="EnterCodeContainer" type="VBoxContainer" parent="MultiplayerDialog/HBoxContainer" unique_id=1775526812]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="EnterCodeButton" type="Button" parent="MultiplayerDialog/HBoxContainer/EnterCodeContainer"]
-margin_right = 214.0
-margin_bottom = 26.0
+[node name="EnterCodeButton" type="Button" parent="MultiplayerDialog/HBoxContainer/EnterCodeContainer" unique_id=1057425496]
+layout_mode = 2
 text = "Join Game"
 
-[node name="EnterCodeLabel" type="Label" parent="MultiplayerDialog/HBoxContainer/EnterCodeContainer"]
-margin_top = 30.0
-margin_right = 214.0
-margin_bottom = 73.0
+[node name="EnterCodeLabel" type="Label" parent="MultiplayerDialog/HBoxContainer/EnterCodeContainer" unique_id=35175826]
+layout_mode = 2
 text = "Use a room code to join your friend's lobby."
-autowrap = true
+horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="EnterCodeDialog" type="WindowDialog" parent="."]
-margin_right = 177.0
-margin_bottom = 63.0
-window_title = "Enter Room Code"
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="EnterCodeDialog" type="Window" parent="." unique_id=2052236601]
+oversampling_override = 1.0
+size = Vector2i(158, 70)
+visible = false
+wrap_controls = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="EnterCodeDialog"]
+[node name="VBoxContainer" type="VBoxContainer" parent="EnterCodeDialog" unique_id=636698531]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+offset_right = -42.0
+offset_bottom = -2.0
 
-[node name="RoomCodeContainer" type="HBoxContainer" parent="EnterCodeDialog/VBoxContainer"]
-margin_right = 177.0
-margin_bottom = 30.0
+[node name="RoomCodeContainer" type="HBoxContainer" parent="EnterCodeDialog/VBoxContainer" unique_id=363492164]
+layout_mode = 2
 
-[node name="RoomCodeLabel" type="Label" parent="EnterCodeDialog/VBoxContainer/RoomCodeContainer"]
-margin_top = 5.0
-margin_right = 85.0
-margin_bottom = 25.0
+[node name="RoomCodeLabel" type="Label" parent="EnterCodeDialog/VBoxContainer/RoomCodeContainer" unique_id=2009120133]
+layout_mode = 2
 text = "Room Code:"
 
-[node name="RoomCodeEdit" type="LineEdit" parent="EnterCodeDialog/VBoxContainer/RoomCodeContainer"]
-margin_left = 89.0
-margin_right = 177.0
-margin_bottom = 30.0
+[node name="RoomCodeEdit" type="LineEdit" parent="EnterCodeDialog/VBoxContainer/RoomCodeContainer" unique_id=769964331]
+layout_mode = 2
 size_flags_horizontal = 3
-align = 1
-max_length = 4
 placeholder_text = "ABCD"
+max_length = 4
 
-[node name="JoinGameButton" type="Button" parent="EnterCodeDialog/VBoxContainer"]
-margin_top = 34.0
-margin_right = 177.0
-margin_bottom = 60.0
+[node name="JoinGameButton" type="Button" parent="EnterCodeDialog/VBoxContainer" unique_id=434112161]
+layout_mode = 2
 text = "Join Game"
 
-[node name="InfoDialog" type="WindowDialog" parent="."]
-margin_right = 720.0
-margin_bottom = 450.0
-window_title = "Information"
+[node name="InfoDialog" type="Window" parent="." unique_id=2107696007]
+oversampling_override = 1.0
+size = Vector2i(720, 450)
+visible = false
 
-[node name="ScrollContainer" type="ScrollContainer" parent="InfoDialog"]
+[node name="ScrollContainer" type="ScrollContainer" parent="InfoDialog" unique_id=927812772]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 follow_focus = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="VBoxContainer" type="VBoxContainer" parent="InfoDialog/ScrollContainer"]
-margin_right = 720.0
-margin_bottom = 450.0
+[node name="VBoxContainer" type="VBoxContainer" parent="InfoDialog/ScrollContainer" unique_id=154470157]
+layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="InfoLogoContainer" type="HBoxContainer" parent="InfoDialog/ScrollContainer/VBoxContainer"]
-margin_right = 720.0
-margin_bottom = 128.0
+[node name="InfoLogoContainer" type="HBoxContainer" parent="InfoDialog/ScrollContainer/VBoxContainer" unique_id=1675987953]
+layout_mode = 2
 alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="InfoDialog/ScrollContainer/VBoxContainer/InfoLogoContainer"]
-margin_left = 296.0
-margin_right = 424.0
-margin_bottom = 128.0
-rect_min_size = Vector2( 128, 128 )
-texture = ExtResource( 7 )
-expand = true
+[node name="TextureRect" type="TextureRect" parent="InfoDialog/ScrollContainer/VBoxContainer/InfoLogoContainer" unique_id=748745396]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+texture = ExtResource("7")
+expand_mode = 1
 
-[node name="VersionLabel" type="Label" parent="InfoDialog/ScrollContainer/VBoxContainer"]
-margin_top = 132.0
-margin_right = 720.0
-margin_bottom = 157.0
-custom_fonts/font = ExtResource( 8 )
-align = 1
+[node name="VersionLabel" type="Label" parent="InfoDialog/ScrollContainer/VBoxContainer" unique_id=755750226]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8")
+horizontal_alignment = 1
 
-[node name="LicenseLabel" type="RichTextLabel" parent="InfoDialog/ScrollContainer/VBoxContainer"]
-margin_top = 161.0
-margin_right = 720.0
-margin_bottom = 450.0
-focus_mode = 2
+[node name="LicenseLabel" type="RichTextLabel" parent="InfoDialog/ScrollContainer/VBoxContainer" unique_id=416649274]
+layout_mode = 2
 size_flags_vertical = 3
+focus_mode = 2
 text = "Copyright (c) 2020-2026 Benjamin 'drwhut' Beddows.
 Copyright (c) 2021-2026 Tabletop Club contributors (see credits).
 
@@ -310,48 +248,41 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE."
 
-[node name="CreditsDialog" type="WindowDialog" parent="."]
-margin_right = 512.0
-margin_bottom = 300.0
-window_title = "Credits"
-__meta__ = {
-"_edit_use_anchors_": false
-}
+[node name="CreditsDialog" type="Window" parent="." unique_id=736219718]
+oversampling_override = 1.0
+size = Vector2i(512, 300)
+visible = false
 
-[node name="CreditsLabel" type="RichTextLabel" parent="CreditsDialog"]
+[node name="CreditsLabel" type="RichTextLabel" parent="CreditsDialog" unique_id=855326688]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 focus_mode = 2
-custom_fonts/italics_font = ExtResource( 5 )
+theme_override_fonts/italics_font = ExtResource("5")
 bbcode_enabled = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="ErrorDialog" type="AcceptDialog" parent="."]
-margin_right = 243.0
-margin_bottom = 150.0
-window_title = "Error"
+[node name="ErrorDialog" type="AcceptDialog" parent="." unique_id=889652281]
+size = Vector2i(243, 150)
 dialog_autowrap = true
 
-[node name="ImportErrorDialog" type="WindowDialog" parent="."]
-margin_right = 650.0
-margin_bottom = 450.0
-rect_min_size = Vector2( 100, 100 )
-window_title = "Import Log"
-resizable = true
+[node name="ImportErrorDialog" type="Window" parent="." unique_id=796150338]
+oversampling_override = 1.0
+size = Vector2i(650, 450)
+visible = false
 
-[node name="ErrorTree" type="Tree" parent="ImportErrorDialog"]
+[node name="ErrorTree" type="Tree" parent="ImportErrorDialog" unique_id=227416306]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 hide_root = true
 
-[node name="RandomMusicPlayer" parent="." instance=ExtResource( 6 )]
+[node name="RandomMusicPlayer" parent="." unique_id=1850918638 instance=ExtResource("6")]
 
-[node name="OptionsMenu" parent="." instance=ExtResource( 4 )]
+[node name="OptionsMenu" parent="." unique_id=886186305 instance=ExtResource("4")]
 visible = false
+layout_mode = 1
 
-[node name="FallingWorld" parent="." instance=ExtResource( 1 )]
+[node name="FallingWorld" parent="." unique_id=1725115644 instance=ExtResource("1")]
 
 [connection signal="pressed" from="MainView/MainList/SingleplayerButton" to="." method="_on_SingleplayerButton_pressed"]
 [connection signal="pressed" from="MainView/MainList/MultiplayerButton" to="." method="_on_MultiplayerButton_pressed"]
@@ -365,11 +296,16 @@ visible = false
 [connection signal="pressed" from="MainView/MainList/HBoxContainer/CommunityButton" to="." method="_on_CommunityButton_pressed"]
 [connection signal="pressed" from="MainView/MainList/HBoxContainer/DonateButton" to="." method="_on_DonateButton_pressed"]
 [connection signal="pressed" from="MainView/MainList/HBoxContainer/InfoButton" to="." method="_on_InfoButton_pressed"]
+[connection signal="close_requested" from="MultiplayerDialog" to="." method="_on_multiplayer_dialog_close_requested"]
 [connection signal="pressed" from="MultiplayerDialog/HBoxContainer/HostGameContainer/HostGameButton" to="." method="_on_HostGameButton_pressed"]
 [connection signal="pressed" from="MultiplayerDialog/HBoxContainer/EnterCodeContainer/EnterCodeButton" to="." method="_on_EnterCodeButton_pressed"]
+[connection signal="close_requested" from="EnterCodeDialog" to="." method="_on_enter_code_dialog_close_requested"]
 [connection signal="text_changed" from="EnterCodeDialog/VBoxContainer/RoomCodeContainer/RoomCodeEdit" to="." method="_on_RoomCodeEdit_text_changed"]
-[connection signal="text_entered" from="EnterCodeDialog/VBoxContainer/RoomCodeContainer/RoomCodeEdit" to="." method="_on_RoomCodeEdit_text_entered"]
+[connection signal="text_submitted" from="EnterCodeDialog/VBoxContainer/RoomCodeContainer/RoomCodeEdit" to="." method="_on_RoomCodeEdit_text_entered"]
 [connection signal="pressed" from="EnterCodeDialog/VBoxContainer/JoinGameButton" to="." method="_on_JoinGameButton_pressed"]
+[connection signal="close_requested" from="InfoDialog" to="." method="_on_info_dialog_close_requested"]
+[connection signal="close_requested" from="CreditsDialog" to="." method="_on_CreditsDialog_close_requested"]
+[connection signal="close_requested" from="ImportErrorDialog" to="." method="_on_import_error_dialog_close_requested"]
 [connection signal="keep_video_dialog_hide" from="OptionsMenu" to="." method="_on_OptionsMenu_keep_video_dialog_hide"]
 [connection signal="locale_changed" from="OptionsMenu" to="." method="_on_OptionsMenu_locale_changed"]
 [connection signal="visibility_changed" from="OptionsMenu" to="." method="_on_OptionsMenu_visibility_changed"]

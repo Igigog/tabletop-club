@@ -34,14 +34,11 @@ enum {
 
 const LOADING_BLOCK_TIME = 20
 
-# From the tabletop_club_godot_module:
-# https://github.com/drwhut/tabletop_club_godot_module
-var tabletop_importer = null
 var error_reporter = null
 
 var system_locale: String = ""
 
-var censoring_profanity: bool = true setget set_censoring_profanity
+var censoring_profanity: bool = true: set = set_censoring_profanity
 
 # Throttle the piece state transmissions if there are many active physics
 # objects.
@@ -52,7 +49,7 @@ var srv_num_physics_frames_per_state_update: int = 1
 var srv_state_update_blacklist: Array = []
 
 var _current_scene: Node = null
-var _loader: ResourceInteractiveLoader = null
+var _loaded_scene: String = ""
 var _loader_args: Dictionary = {}
 var _wait_frames = 0
 
@@ -70,7 +67,7 @@ func censor_profanity(string: String) -> String:
 		var profanity = _profanity_list[i].to_lower()
 		var j = 0
 		while j >= 0:
-			j = lower_string.find_last(profanity)
+			j = lower_string.rfind(profanity)
 			if j >= 0:
 				var censor = false
 				if lower_string.length() == profanity.length():
@@ -98,11 +95,10 @@ func censor_profanity(string: String) -> String:
 # the user:// folder instead.
 # Returns: The directory of the subfolder in the output folder.
 # subfolder: The subfolder to get the directory of.
-func get_output_subdir(subfolder: String) -> Directory:
-	var dir = Directory.new()
-	
-	if dir.open(OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)) != OK:
-		if dir.open("user://") != OK:
+func get_output_subdir(subfolder: String) -> DirAccess:
+	var dir = DirAccess.open((OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)))
+	if DirAccess.get_open_error() != OK:
+		if dir.change_dir("user://") != OK:
 			push_error("Could not open the output directory!")
 			return dir
 	
@@ -179,14 +175,12 @@ func start_game_singleplayer() -> void:
 
 # Start the importing assets scene.
 func start_importing_assets() -> void:
-	call_deferred("_terminate_peer")
 	_goto_scene("res://Scenes/ImportAssets.tscn", {
 		"mode": MODE_NONE
 	})
 
 # Start the main menu.
 func start_main_menu() -> void:
-	call_deferred("_terminate_peer")
 	_goto_scene("res://Scenes/MainMenu.tscn", {
 		"mode": MODE_NONE
 	})
@@ -194,7 +188,6 @@ func start_main_menu() -> void:
 # Start the main menu, and display an error message.
 # error: The error message to display.
 func start_main_menu_with_error(error: String) -> void:
-	call_deferred("_terminate_peer")
 	_goto_scene("res://Scenes/MainMenu.tscn", {
 		"mode": MODE_ERROR,
 		"error": error
@@ -209,45 +202,34 @@ func _ready():
 	# We're assuming the locale hasn't been modified yet.
 	system_locale = TranslationServer.get_locale()
 	
-	# We may be running the game with vanilla Godot!
-	if type_exists("TabletopImporter"):
-		tabletop_importer = ClassDB.instance("TabletopImporter")
-	if type_exists("ErrorReporter"):
-		error_reporter = ClassDB.instance("ErrorReporter")
-	
 	_profanity_list = preload("res://Text/Profanity.tres").text.split("\n", false)
 
 func _process(_delta):
-	if _loader == null:
-		set_process(false)
-		return
-	
 	if _wait_frames > 0:
 		_wait_frames -= 1
 		return
 	
-	var time = OS.get_ticks_msec()
-	while OS.get_ticks_msec() < time + LOADING_BLOCK_TIME:
-		var err = _loader.poll()
+	var time = Time.get_ticks_msec()
+	while Time.get_ticks_msec() < time + LOADING_BLOCK_TIME:
+		var progress = []
+		var err = ResourceLoader.load_threaded_get_status(_loaded_scene, progress)
 		
-		if err == ERR_FILE_EOF:
-			var scene = _loader.get_resource()
-			call_deferred("_set_scene", scene.instance(), _loader_args)
+		if err == ResourceLoader.THREAD_LOAD_LOADED:
+			var scene = ResourceLoader.load_threaded_get(_loaded_scene)
+			call_deferred("_set_scene", scene.instantiate(), _loader_args)
 			
-			_loader = null
+			set_process(false)
+			_loaded_scene = ""
 			_loader_args = {}
 			break
-		elif err == OK:
+		elif err == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			# The current scene should be the loading scene, so we should be
 			# able to update the progress it is displaying.
-			var progress = 0.0
-			var stages = _loader.get_stage_count()
-			if stages > 0:
-				progress = float(_loader.get_stage()) / stages
-			_current_scene.set_progress(progress)
+			_current_scene.set_progress(progress[0])
 		else:
 			push_error("Loader encountered an error (error code %d)!" % err)
-			_loader = null
+			_loaded_scene = ""
+			set_process(false)
 			break
 
 # Go to a given scene, with a set of arguments.
@@ -255,19 +237,20 @@ func _process(_delta):
 # args: The arguments for the scene to use after it has loaded.
 func _goto_scene(path: String, args: Dictionary) -> void:
 	# Are we already loading a scene?
-	if _loader != null:
+	if _loaded_scene != "":
 		return
 	
 	# Create the interactive loader for the new scene.
-	_loader = ResourceLoader.load_interactive(path)
-	if _loader == null:
+	_loaded_scene = path
+	ResourceLoader.load_threaded_request(path)
+	if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_FAILED:
 		push_error("Failed to create loader for '%s'!" % path)
 		return
 	_loader_args = args
 	
 	# Load the loading scene so the player can see the progress in loading the
 	# new scene.
-	var loading_scene = preload("res://Scenes/Loading.tscn").instance()
+	var loading_scene = preload("res://Scenes/Loading.tscn").instantiate()
 	call_deferred("_set_scene", loading_scene, { "mode": MODE_NONE })
 	
 	set_process(true)
@@ -342,9 +325,3 @@ func _set_scene(scene: Node, args: Dictionary) -> void:
 			_current_scene.start_singleplayer()
 	
 	srv_num_physics_frames_per_state_update = 1
-
-# Terminate the network peer if it exists.
-# NOTE: This function should be called via call_deferred.
-func _terminate_peer() -> void:
-	# TODO: Send a message to say we are leaving first.
-	get_tree().network_peer = null
