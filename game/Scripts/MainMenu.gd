@@ -276,6 +276,7 @@ func _on_InfoButton_pressed():
 
 func _on_CreditsDialog_close_requested() -> void:
 	_credits_dialog.hide()
+	_credits_label.grab_focus()
 
 
 func _on_ErrorDialog_close_requested() -> void:

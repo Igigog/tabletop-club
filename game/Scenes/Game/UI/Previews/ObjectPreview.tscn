@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://cciccjkn3gv3v" path="res://Images/StackIcon.svg" id="3"]
 
 [sub_resource type="Environment" id="Environment_50o0k"]
+background_mode = 1
+background_color = Color(0.54901963, 0.7058824, 0.78431374, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 
@@ -29,38 +31,49 @@ HScrollBar/styles/scroll = SubResource("6")
 HScrollBar/styles/scroll_focus = SubResource("7")
 
 [node name="ObjectPreview" type="VBoxContainer" unique_id=582091124]
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 100.0
+offset_bottom = 119.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("2")
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1325381029]
-layout_mode = 2
-
-[node name="SubViewportContainer" type="SubViewportContainer" parent="CenterContainer" unique_id=1174360937]
+[node name="PreviewContainer" type="Control" parent="." unique_id=1892013197]
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
+mouse_filter = 1
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="PreviewContainer" unique_id=1174360937]
+layout_mode = 0
+offset_right = 100.0
+offset_bottom = 100.0
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="CenterContainer/SubViewportContainer" unique_id=295926654]
+[node name="SubViewport" type="SubViewport" parent="PreviewContainer/SubViewportContainer" unique_id=295926654]
 own_world_3d = true
 world_3d = SubResource("World3D_g775r")
 transparent_bg = true
 handle_input_locally = false
 gui_disable_input = true
 size = Vector2i(100, 100)
-render_target_update_mode = 4
 
-[node name="Camera3D" type="Camera3D" parent="CenterContainer/SubViewportContainer/SubViewport" unique_id=27573772]
+[node name="Camera3D" type="Camera3D" parent="PreviewContainer/SubViewportContainer/SubViewport" unique_id=27573772]
 far = 500.0
 
-[node name="StackIcon" type="TextureRect" parent="CenterContainer/SubViewportContainer" unique_id=850362292]
-layout_mode = 2
+[node name="StackIcon" type="TextureRect" parent="PreviewContainer" unique_id=850362292]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -24.0
+offset_bottom = 24.0
+grow_horizontal = 0
 tooltip_text = "This item is made up of multiple objects."
 texture = ExtResource("3")
-expand_mode = 1
 
 [node name="LabelContainer" type="ScrollContainer" parent="." unique_id=1033830970]
 layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 theme = SubResource("8")
 
@@ -69,3 +82,4 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("1")
 horizontal_alignment = 1
+resize_font_to_fit = true

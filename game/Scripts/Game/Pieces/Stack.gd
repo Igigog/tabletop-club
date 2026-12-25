@@ -433,6 +433,7 @@ func setup_outline_material():
 	get_outline_mesh_instance().set_surface_override_material(0, _outline_material)
 
 func _ready():
+	super._ready()
 	_expose_albedo_color = false
 
 func _physics_process(_delta):

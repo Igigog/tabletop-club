@@ -182,7 +182,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 
 	if get_tree().get_multiplayer().is_server():
 		push_undo_state("add_piece_to_container")
-
+	
 	piece.stop_hovering()
 	_pieces.remove_child(piece)
 	container.add_piece(piece)
@@ -522,7 +522,7 @@ func compress_state(state: Dictionary) -> Dictionary:
 		if piece is Piece:
 			false # piece.unlock() # TODOConverter3To4, Image no longer requires locking, `false` helps to not break one line if/else, so it can freely be removed
 
-	_table_body.freeze = true
+	_table_body.freeze = false
 
 	var left = -camera_basis.x
 	var diagonal = -camera_basis.z
@@ -854,7 +854,7 @@ func push_undo_state(func_name: String) -> void:
 		return
 	
 	for piece_name in piece_names:
-		if piece_name is not StringName:
+		if piece_name is not StringName and piece_name is not String:
 			push_error("Piece name is not a string!")
 			return
 		
@@ -951,7 +951,7 @@ func push_undo_state(func_name: String) -> void:
 # piece_names: The names of the pieces to add to the container.
 @rpc("any_peer", "call_local") func request_add_pieces_to_container(container_name: String, piece_names: Array) -> void:
 	for piece_name in piece_names:
-		if piece_name is String:
+		if piece_name is String or piece_name is StringName:
 			if piece_name != container_name:
 				rpc("add_piece_to_container", container_name, piece_name)
 
@@ -1226,7 +1226,7 @@ func push_undo_state(func_name: String) -> void:
 
 		_srv_undo_state_creation_disable()
 		if hover_name_arr.size() == 1:
-			request_hover_piece(hover_name_arr[0], init_pos, hover_offet_arr[0])
+			request_hover_piece(hover_name_arr[0], init_pos, hover_offet_arr[0], player_id)
 		else:
 			request_hover_pieces(hover_name_arr, init_pos, hover_offet_arr)
 		_srv_undo_state_creation_enable()
@@ -1280,7 +1280,7 @@ func push_undo_state(func_name: String) -> void:
 # init_pos: The initial hover position.
 # offset_pos: The hover position offset.
 @rpc("any_peer", "call_local") func request_hover_piece(piece_name: String, init_pos: Vector3,
-	offset_pos: Vector3) -> bool:
+	offset_pos: Vector3, req_player_id = 0) -> bool:
 
 	var piece = _pieces.get_node(NodePath(piece_name))
 
@@ -1292,7 +1292,8 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Object " + piece_name + " is not a piece!")
 		return false
 
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var rpc_player_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var player_id = req_player_id if rpc_player_id == 0 else rpc_player_id
 
 	if piece.srv_start_hovering(player_id, init_pos, offset_pos):
 		push_undo_state("request_hover_piece")
@@ -1320,7 +1321,7 @@ func push_undo_state(func_name: String) -> void:
 	for i in range(len(piece_names)):
 		var piece_name: String = piece_names[i]
 		var offset_pos: Vector3 = offset_pos_arr[i]
-		if request_hover_piece(piece_name, init_pos, offset_pos):
+		if request_hover_piece(piece_name, init_pos, offset_pos, player_id):
 			_client_hover_pieces[player_id].append(piece_name)
 	
 	# Send the hover pieces to the other clients so that they can hover the
@@ -1754,19 +1755,15 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		set_table(table_meta["entry_path"])
 
 		if _table_body:
-			if table_meta["is_rigid"]:
-				_table_body.freeze = true
-			else:
-				_table_body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
-
-			_table_body.transform = table_meta["transform"]
+			_table_body.freeze = table_meta["is_rigid"]
+			PhysicsServer3D.body_set_state(_table_body.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, table_meta["transform"])
 
 		if table_meta["is_rigid"]:
-			emit_signal("table_flipped")
-		else:
 			emit_signal("table_unflipped")
+		else:
+			emit_signal("table_flipped")
 		if get_tree().get_multiplayer().is_server():
-			srv_set_retrieve_pieces_from_hell(not table_meta["is_rigid"])
+			srv_set_retrieve_pieces_from_hell(table_meta["is_rigid"])
 
 		var paint_image_data = table_meta["paint_image_data"]
 		if paint_image_data == null:
@@ -1842,7 +1839,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 			if Lobby.player_exists(player_id):
 				place_hidden_area(hidden_area_name, player_id, point1, point2)
 
-	if first_name.is_empty():
+	if true: #first_name.is_empty():
 		# If we are using the original names, we need to forcefully remove all
 		# existing pieces, since they may use the same name.
 		for child in _pieces.get_children():

@@ -448,7 +448,6 @@ func _set_current_with_config(config: ConfigFile) -> void:
 				if section_name == "key_bindings" and value is BindButton:
 					key_name = value.action
 				var key_value = config.get_value(section_name, key_name)
-				print(key_value)
 				
 				if key_value != null:
 					if value is BindButton:

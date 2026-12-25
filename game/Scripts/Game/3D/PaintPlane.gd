@@ -22,6 +22,8 @@
 
 extends Sprite3D
 
+const CIRCLE = preload("uid://c26e1jpu25u78")
+
 var blit_material = BlitMaterial.new()
 
 const PAINT_FORMAT = Image.FORMAT_RGBA8
@@ -96,11 +98,12 @@ func _ready():
 func _paint(command: Dictionary):
 	if scale.x == 0.0 or scale.z == 0.0:
 			return
+	var aspect_ratio = scale.x / scale.z
 		
 	var color: Color = command["color"]
-	var pos1: Vector2 = command["pos1"]
-	var pos2: Vector2 = command["pos2"]
 	var size: float = command["size"]
+	var pos1: Vector2 = command["pos1"] - (Vector2(size, size * aspect_ratio) / 2)	# compensate for circle texture center
+	var pos2: Vector2 = command["pos2"] - (Vector2(size, size * aspect_ratio) / 2)
 	
 	if pos1.x > pos2.x:
 		var tmp = pos1
@@ -108,11 +111,10 @@ func _paint(command: Dictionary):
 		pos2 = tmp
 
 	var deriv = (pos2.y - pos1.y) / (pos2.x - pos1.x)
+	var step = size / 4 / (abs(deriv) + 1) # ensure vertical lines get small enough step
+	
 	var x = pos1.x
 	var y = pos1.y
-	
-	var step = size / 4 / (abs(deriv) + 1) # ensure vertical lines get small enough step
-	var aspect_ratio = scale.x / scale.z
 	
 	if color == Color.TRANSPARENT:
 		blit_material.blend_mode = BlitMaterial.BLEND_MODE_DISABLED
@@ -120,9 +122,9 @@ func _paint(command: Dictionary):
 		blit_material.blend_mode = BlitMaterial.BLEND_MODE_MIX
 
 	while x < pos2.x:
-		texture.blit_rect(Rect2i(x, y, size, size * aspect_ratio), preload("res://Images/circle.svg"), color, 0, blit_material)
+		texture.blit_rect(Rect2i(x, y, size, size * aspect_ratio), CIRCLE, color, 0, blit_material)
 		x = x + step
 		y = y + step * deriv
 
-	texture.blit_rect(Rect2i(pos2.x, pos2.y, size, size * aspect_ratio), preload("res://Images/circle.svg"), color, 0, blit_material)
+	texture.blit_rect(Rect2i(pos2.x, pos2.y, size, size * aspect_ratio), CIRCLE, color, 0, blit_material)
 		

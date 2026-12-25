@@ -164,6 +164,7 @@ const ZOOM_ACCEL_SCALAR = 3.0
 const ZOOM_CAMERA_NEAR_SCALAR = 0.01
 const ZOOM_DISTANCE_MIN = 2.0
 const ZOOM_DISTANCE_MAX = 200.0
+const SELECTED_PIECES_GROUP = "camera_selected_piece"
 
 @export var hand_preview_enabled: bool = true
 @export var hand_preview_delay: float = 0.5
@@ -222,7 +223,6 @@ var _right_click_pos = Vector2()
 var _rotation = Vector2()
 var _ruler_placing_point2 = false
 var _ruler_scale_value_changed_lock = false
-var _selected_pieces = []
 var _send_erase_position = false
 var _send_paint_position = false
 var _spawn_point_position = Vector3()
@@ -240,12 +240,12 @@ var _viewport_size_original = Vector2()
 # pieces: The array of pieces to now be selected.
 func append_selected_pieces(pieces: Array) -> void:
 	for piece in pieces:
-		if piece is Piece and (not piece in _selected_pieces):
+		if piece is Piece and (not piece in get_selected_pieces()):
 			# If a piece is not visible (e.g. if it is in a hidden area), do
 			# not allow for it to be selected, otherwise players could just
 			# select it and drag it out of the hidden area.
 			if piece.visible:
-				_selected_pieces.append(piece)
+				piece.add_to_group(SELECTED_PIECES_GROUP)
 				
 				var color = Color.WHITE
 				var player = Lobby.get_player(get_tree().get_multiplayer().get_unique_id())
@@ -289,18 +289,21 @@ func apply_options(config: ConfigFile) -> void:
 
 # Clear the list of selected pieces.
 func clear_selected_pieces() -> void:
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		if is_instance_valid(piece):
 			piece.set_outline_color(Color.TRANSPARENT)
 	
-	_selected_pieces.clear()
+	for piece in get_selected_pieces():
+		piece.remove_from_group(SELECTED_PIECES_GROUP)
+	get_selected_pieces().clear()
 
 # Erase a piece from the list of selected pieces.
 # piece: The piece to erase from the list.
 func erase_selected_pieces(piece: Piece) -> void:
-	if _selected_pieces.has(piece):
-		_selected_pieces.erase(piece)
+	if piece.is_in_group(SELECTED_PIECES_GROUP):
+		piece.remove_from_group(SELECTED_PIECES_GROUP)
 		piece.set_outline_color(Color.TRANSPARENT)
+		
 
 # Get the current position that pieces should hover at, given the camera and
 # mouse positions.
@@ -314,7 +317,7 @@ func get_hover_position() -> Vector3:
 # Get the list of selected pieces.
 # Returns: The list of selected pieces.
 func get_selected_pieces() -> Array:
-	return _selected_pieces
+	return get_tree().get_nodes_in_group(SELECTED_PIECES_GROUP)
 
 # Nullify references to the given piece. Call this if you know a piece is about
 # to be freed from memory.
@@ -484,7 +487,7 @@ func _process(delta):
 		if _piece_mouse_is_over_time > hand_preview_delay:
 			if _piece_mouse_is_over is Card:
 				if _piece_mouse_is_over.over_hands == [ get_tree().get_multiplayer().get_unique_id() ]:
-					if not _selected_pieces.has(_piece_mouse_is_over):
+					if not _piece_mouse_is_over.is_in_group(SELECTED_PIECES_GROUP):
 						_hand_preview_rect.visible = true
 	
 	if _hand_preview_rect.visible:
@@ -606,14 +609,14 @@ func _physics_process(_delta):
 	
 	if send_cursor_position and _cursor_position:
 		if _cursor_position != _last_sent_cursor_position:
-			if _is_hovering_selected and (not _selected_pieces.is_empty()):
-				if _piece_mouse_is_over and _selected_pieces.has(_piece_mouse_is_over):
+			if _is_hovering_selected and (not get_selected_pieces().is_empty()):
+				if _piece_mouse_is_over and _piece_mouse_is_over.is_in_group(SELECTED_PIECES_GROUP):
 					_cursor_position = _piece_mouse_is_over.transform.origin
 				else:
 					var total = Vector3()
-					for piece in _selected_pieces:
+					for piece in get_selected_pieces():
 						total += piece.transform.origin
-					_cursor_position = total / _selected_pieces.size()
+					_cursor_position = total / get_selected_pieces().size()
 			rpc_id(1, "request_set_cursor_position", _cursor_position,
 				transform.basis.x)
 			_last_sent_cursor_position = _cursor_position
@@ -757,7 +760,7 @@ func _unhandled_input(event):
 		_delete_selected_pieces()
 	elif event.is_action_pressed("game_lock_piece"):
 		var all_locked = true
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			if piece is Piece:
 				if not piece.is_locked():
 					all_locked = false
@@ -767,7 +770,7 @@ func _unhandled_input(event):
 		else:
 			_lock_selected_pieces()
 	elif event.is_action_pressed("game_flip_piece"):
-		if _selected_pieces.is_empty():
+		if get_selected_pieces().is_empty():
 			if _piece_mouse_is_over != null:
 				if is_piece_allowed_modify(_piece_mouse_is_over):
 					if _piece_mouse_is_over.is_hovering():
@@ -775,7 +778,7 @@ func _unhandled_input(event):
 					else:
 						_piece_mouse_is_over.rpc_id(1, "request_flip_vertically_on_ground")
 		else:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Piece:
 					if is_piece_allowed_modify(piece):
 						if piece.is_hovering():
@@ -786,7 +789,7 @@ func _unhandled_input(event):
 		var amount = _piece_rotation_amount
 		if piece_rotate_invert:
 				amount *= -1
-		if _selected_pieces.is_empty():
+		if get_selected_pieces().is_empty():
 			if _piece_mouse_is_over != null:
 				if is_piece_allowed_modify(_piece_mouse_is_over, false):
 					if _piece_mouse_is_over.is_hovering():
@@ -794,7 +797,7 @@ func _unhandled_input(event):
 					else:
 						_piece_mouse_is_over.rpc_id(1, "request_rotate_y_on_ground", amount)
 		else:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Piece:
 					if is_piece_allowed_modify(piece, false):
 						if piece.is_hovering():
@@ -802,7 +805,7 @@ func _unhandled_input(event):
 						else:
 							piece.rpc_id(1, "request_rotate_y_on_ground", amount)
 	elif event.is_action_pressed("game_reset_piece"):
-		if _selected_pieces.is_empty():
+		if get_selected_pieces().is_empty():
 			if _piece_mouse_is_over != null:
 				if is_piece_allowed_modify(_piece_mouse_is_over):
 					if _piece_mouse_is_over.is_hovering():
@@ -810,7 +813,7 @@ func _unhandled_input(event):
 					else:
 						_piece_mouse_is_over.rpc_id(1, "request_reset_orientation_on_ground")
 		else:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Piece:
 					if is_piece_allowed_modify(piece):
 						if piece.is_hovering():
@@ -818,11 +821,11 @@ func _unhandled_input(event):
 						else:
 							piece.rpc_id(1, "request_reset_orientation_on_ground")
 	elif event.is_action_pressed("game_shuffle_stack"):
-		if _selected_pieces.is_empty():
+		if get_selected_pieces().is_empty():
 			if _piece_mouse_is_over != null and _piece_mouse_is_over is Stack:
 				_piece_mouse_is_over.rpc_id(1, "request_shuffle")
 		else:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Stack:
 					piece.rpc_id(1, "request_shuffle")
 	elif event.is_action_pressed("game_toggle_debug_info"):
@@ -979,7 +982,7 @@ func _copy_selected_pieces() -> void:
 	# lowest point of the selection - this way, when the objects are pasted on
 	# the surface of the table (y = 0), they do not spawn in the ground.
 	var min_y = clipboard_yank_position.y
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		var height = piece.get_size().y
 		var lowest_y = piece.position.y - (height / 2.0)
 		if lowest_y < min_y:
@@ -991,7 +994,7 @@ func _copy_selected_pieces() -> void:
 	
 	clipboard_yank_position.y = min_y
 	
-	emit_signal("clipboard_yank", _selected_pieces)
+	emit_signal("clipboard_yank", get_selected_pieces())
 
 # Cut the selected pieces to the clipboard.
 func _cut_selected_pieces() -> void:
@@ -1001,7 +1004,7 @@ func _cut_selected_pieces() -> void:
 # Delete the currently selected pieces from the game.
 func _delete_selected_pieces() -> void:
 	_hide_context_menu()
-	emit_signal("removing_pieces", _selected_pieces)
+	emit_signal("removing_pieces", get_selected_pieces())
 
 # Get the scale nessesary to make cursors appear the same size regardless of
 # resolution.
@@ -1052,7 +1055,7 @@ func _inheritance_has(inheritance: Array, query: String) -> bool:
 # Lock the currently selected pieces.
 func _lock_selected_pieces() -> void:
 	_hide_context_menu()
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		if piece is Piece:
 			piece.rpc_id(1, "request_lock")
 
@@ -1095,19 +1098,19 @@ func _paste_clipboard() -> void:
 
 # Popup the piece context menu.
 func _popup_piece_context_menu() -> void:
-	if _selected_pieces.is_empty():
+	if get_selected_pieces().is_empty():
 		return
 	
 	# Get the inheritance (e.g. Dice <- Piece) of the first piece in the array,
 	# then reduce the inheritance down to the most common inheritance of all of
 	# the pieces in the array.
-	var inheritance = _get_piece_inheritance(_selected_pieces[0])
+	var inheritance = _get_piece_inheritance(get_selected_pieces()[0])
 	
-	for i in range(1, _selected_pieces.size()):
+	for i in range(1, get_selected_pieces().size()):
 		if inheritance.size() <= 1:
 			break
 		
-		var other_inheritance = _get_piece_inheritance(_selected_pieces[i])
+		var other_inheritance = _get_piece_inheritance(get_selected_pieces()[i])
 		var cut_off = 0
 		for piece_class in inheritance:
 			if other_inheritance.has(piece_class):
@@ -1127,7 +1130,7 @@ func _popup_piece_context_menu() -> void:
 	
 	_container_multi_context = null
 	if _piece_mouse_is_over is PieceContainer:
-		if _selected_pieces.size() > 1:
+		if get_selected_pieces().size() > 1:
 			_piece_context_menu.add_item(tr("Add selected objects..."), CONTEXT_PIECE_CONTAINER_ADD_SELECTED)
 			_container_multi_context = _piece_mouse_is_over
 	
@@ -1140,7 +1143,7 @@ func _popup_piece_context_menu() -> void:
 		var value = 0
 		var show_value = true
 		
-		for stack in _selected_pieces:
+		for stack in get_selected_pieces():
 			if stack is Stack:
 				size += stack.get_piece_count()
 			else:
@@ -1183,7 +1186,7 @@ func _popup_piece_context_menu() -> void:
 	# inheritance should include the StackablePiece class.
 	if _inheritance_has(inheritance, "StackablePiece"):
 		var only_cards = true
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			if not (piece is Card or (piece is Stack and piece.is_card_stack())):
 				only_cards = false
 				break
@@ -1192,11 +1195,11 @@ func _popup_piece_context_menu() -> void:
 			_piece_context_menu.add_item(tr("Put in hand"), CONTEXT_CARDS_PUT_IN_HAND)
 	
 	if _inheritance_has(inheritance, "Stack"):
-		if _selected_pieces.size() == 1:
+		if get_selected_pieces().size() == 1:
 			_piece_context_menu.add_item(tr("Collect individuals"), CONTEXT_STACK_COLLECT_INDIVIDUALS)
 			_piece_context_menu.add_item(tr("Collect all"), CONTEXT_STACK_COLLECT_ALL)
 			
-			var stack = _selected_pieces[0]
+			var stack = get_selected_pieces()[0]
 			if stack.is_card_stack():
 				_piece_context_menu.add_submenu_node_item(tr("Deal cards"), $CanvasLayer/PieceContextMenu/DealCardsMenu)
 				_deal_cards_spin_box_button.max_value = stack.get_piece_count()
@@ -1210,7 +1213,7 @@ func _popup_piece_context_menu() -> void:
 		
 		_sort_menu.clear()
 		var optional_keys = [ "suit", "value" ]
-		for stack in _selected_pieces:
+		for stack in get_selected_pieces():
 			for piece_meta in stack.get_pieces():
 				var piece_entry = piece_meta["piece_entry"]
 				for key_index in range(optional_keys.size()-1, -1, -1):
@@ -1232,8 +1235,8 @@ func _popup_piece_context_menu() -> void:
 		_piece_context_menu.add_submenu_node_item(tr("Sort by"), $CanvasLayer/PieceContextMenu/SortMenu)
 	
 	elif _inheritance_has(inheritance, "TimerPiece"):
-		if _selected_pieces.size() == 1:
-			_timer_connected = _selected_pieces[0]
+		if get_selected_pieces().size() == 1:
+			_timer_connected = get_selected_pieces()[0]
 			_timer_connected.mode_changed.connect(_on_timer_mode_changed)
 			_timer_connected.timer_paused.connect(_on_timer_paused)
 			_timer_connected.timer_resumed.connect(_on_timer_resumed)
@@ -1258,7 +1261,7 @@ func _popup_piece_context_menu() -> void:
 		var single_dice_value := ""
 		var total := 0.0
 		var available_values := []
-		for dice in _selected_pieces:
+		for dice in get_selected_pieces():
 			var value: String = dice.get_face_value()
 			single_dice_value = value
 			if value.is_valid_float():
@@ -1270,7 +1273,7 @@ func _popup_piece_context_menu() -> void:
 					available_values.append(possible_value)
 		available_values.sort()
 		
-		if len(_selected_pieces) == 1:
+		if len(get_selected_pieces()) == 1:
 			# If there's a single piece, we should show value text (if any).
 			# (There are various symbol dice that benefit, i.e. Zombie Dice)
 			if single_dice_value == "":
@@ -1301,11 +1304,11 @@ func _popup_piece_context_menu() -> void:
 	elif _inheritance_has(inheritance, "StackablePiece"):
 		if _piece_mouse_is_over != null and _piece_mouse_is_over is StackablePiece:
 			_stackable_piece_multi_context = _piece_mouse_is_over
-		if _selected_pieces.size() > 1:
+		if get_selected_pieces().size() > 1:
 			_piece_context_menu.add_item(tr("Collect selected"), CONTEXT_STACKABLE_PIECE_COLLECT_SELECTED)
 	
 	elif _inheritance_has(inheritance, "PieceContainer"):
-		if _selected_pieces.size() == 1:
+		if get_selected_pieces().size() == 1:
 			_piece_context_menu.add_item(tr("Add objects..."), CONTEXT_PIECE_CONTAINER_ADD)
 			_piece_context_menu.add_item(tr("Peek inside"), CONTEXT_PIECE_CONTAINER_PEEK)
 			
@@ -1315,8 +1318,8 @@ func _popup_piece_context_menu() -> void:
 			# container.
 	
 	elif _inheritance_has(inheritance, "SpeakerPiece"):
-		if _selected_pieces.size() == 1:
-			_speaker_connected = _selected_pieces[0]
+		if get_selected_pieces().size() == 1:
+			_speaker_connected = get_selected_pieces()[0]
 			_speaker_connected.is_positional_changed.connect(_on_speaker_is_positional_changed)
 			_speaker_connected.started_playing.connect(_on_speaker_started_playing)
 			_speaker_connected.stopped_playing.connect(_on_speaker_stopped_playing)
@@ -1340,14 +1343,14 @@ func _popup_piece_context_menu() -> void:
 		_piece_context_menu.add_item(tr("Details…"), CONTEXT_PIECE_DETAILS)
 		
 		var all_albedo_color_exposed = true
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			if not piece.is_albedo_color_exposed():
 				all_albedo_color_exposed = false
 				break
 		
 		if all_albedo_color_exposed:
 			_piece_context_menu.add_submenu_node_item(tr("Color"), $CanvasLayer/PieceContextMenu/ColorMenu)
-			_color_picker.color = _selected_pieces[0].get_albedo_color()
+			_color_picker.color = get_selected_pieces()[0].get_albedo_color()
 		
 		_piece_context_menu.add_item(tr("Cut"), CONTEXT_PIECE_CUT)
 		_piece_context_menu.add_item(tr("Copy"), CONTEXT_PIECE_COPY)
@@ -1358,11 +1361,11 @@ func _popup_piece_context_menu() -> void:
 		_future_clipboard_position = _cursor_position
 		
 		var num_locked = 0
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			if piece.is_locked():
 				num_locked += 1
 		
-		if num_locked == _selected_pieces.size():
+		if num_locked == get_selected_pieces().size():
 			_piece_context_menu.add_item(tr("Unlock"), CONTEXT_PIECE_UNLOCK)
 		else:
 			_piece_context_menu.add_item(tr("Lock"), CONTEXT_PIECE_LOCK)
@@ -1370,7 +1373,7 @@ func _popup_piece_context_menu() -> void:
 		_piece_context_menu.add_item(tr("Delete"), CONTEXT_PIECE_DELETE)
 		
 		_piece_context_menu.add_submenu_node_item(tr("Transform3D"), $CanvasLayer/PieceContextMenu/TransformMenu)
-		var first_transform: Transform3D = _selected_pieces[0].transform
+		var first_transform: Transform3D = get_selected_pieces()[0].transform
 		_transform_piece_pos_x.value = first_transform.origin.x
 		_transform_piece_pos_y.value = first_transform.origin.y
 		_transform_piece_pos_z.value = first_transform.origin.z
@@ -1378,7 +1381,7 @@ func _popup_piece_context_menu() -> void:
 		_transform_piece_rot_x.value = rad_to_deg(euler[0])
 		_transform_piece_rot_y.value = rad_to_deg(euler[1])
 		_transform_piece_rot_z.value = rad_to_deg(euler[2])
-		var current_scale = _selected_pieces[0].get_current_scale()
+		var current_scale = get_selected_pieces()[0].get_current_scale()
 		_transform_piece_sca_x.value = current_scale.x
 		_transform_piece_sca_y.value = current_scale.y
 		_transform_piece_sca_z.value = current_scale.z
@@ -1456,9 +1459,9 @@ func _set_control_hint_label() -> void:
 		elif _is_box_selecting:
 			text += _set_control_hint_label_row(tr("Stop box selecting"), lmb, release)
 		elif _piece_mouse_is_over:
-			if not _piece_mouse_is_over in _selected_pieces:
+			if not _piece_mouse_is_over in get_selected_pieces():
 				text += _set_control_hint_label_row(tr("Select object"), lmb)
-				if not _selected_pieces.is_empty():
+				if not get_selected_pieces().is_empty():
 					text += _set_control_hint_label_row(tr("Add to selection"), lmb, ctrl)
 			
 			if _piece_mouse_is_over is PieceContainer:
@@ -1468,7 +1471,7 @@ func _set_control_hint_label() -> void:
 				text += _set_control_hint_label_row(tr("Take top object"), lmb,
 					tr("%s + Move Mouse"))
 			
-			var name = tr("Grab selected") if _piece_mouse_is_over in _selected_pieces else tr("Grab object")
+			var name = tr("Grab selected") if _piece_mouse_is_over in get_selected_pieces() else tr("Grab object")
 			text += _set_control_hint_label_row(name, lmb, hold)
 		elif hold_left_click_to_move:
 			var name = tr("Stop moving") if _is_dragging_camera else tr("Start moving")
@@ -1535,7 +1538,7 @@ func _set_control_hint_label() -> void:
 	# OTHER #
 	#########
 	var is_card_in_hand = false
-	if not _selected_pieces.is_empty():
+	if not get_selected_pieces().is_empty():
 		if _is_hovering_selected:
 			text += _set_control_hint_label_row_actions(tr("Shuffle"), 
 				["game_shuffle_stack"])
@@ -1548,7 +1551,7 @@ func _set_control_hint_label() -> void:
 			text += _set_control_hint_label_row(tr("Rotate selected"), sw, alt_mod)
 		
 		var all_locked = true
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			if is_instance_valid(piece):
 				if piece is Piece:
 					if not piece.is_locked():
@@ -1561,7 +1564,7 @@ func _set_control_hint_label() -> void:
 			["game_delete_piece"])
 		
 		# Check if all pieces are in hand or if one piece is not in hand
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			if piece is Card:
 				if piece.over_hands == [ get_tree().get_multiplayer().get_unique_id() ]:
 					is_card_in_hand = true
@@ -1583,7 +1586,7 @@ func _set_control_hint_label() -> void:
 						["game_reset_piece"])
 				is_card_in_hand = true
 	
-	if (not _selected_pieces.is_empty() or _piece_mouse_is_over != null) and not is_card_in_hand:
+	if (not get_selected_pieces().is_empty() or _piece_mouse_is_over != null) and not is_card_in_hand:
 		text += _set_control_hint_label_row_actions(tr("Rotate Piece"),
 			["game_rotate_piece"])
 		text += _set_control_hint_label_row_actions(tr("Reset orientation"),
@@ -1858,7 +1861,7 @@ func _start_hovering_grabbed_piece(fast: bool) -> void:
 		# that are accepted back in to the list. For this reason, we'll need to
 		# make a copy of the list.
 		var selected = []
-		for piece in _selected_pieces:
+		for piece in get_selected_pieces():
 			selected.append(piece)
 		
 		clear_selected_pieces()
@@ -1937,7 +1940,7 @@ func _start_hovering_grabbed_piece(fast: bool) -> void:
 # Unlock the currently selected pieces.
 func _unlock_selected_pieces() -> void:
 	_hide_context_menu()
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		if piece is Piece:
 			piece.rpc_id(1, "request_unlock")
 
@@ -1969,10 +1972,10 @@ func _on_moving(mouse_speed_sq: float = 0.0) -> bool:
 		_hover_y_pos_base = min(_hover_y_pos_base, max_y_pos)
 		
 		# ... then send out a signal with the new hover position.
-		if _selected_pieces.size() == 1:
-			var piece = _selected_pieces[0]
+		if get_selected_pieces().size() == 1:
+			var piece = get_selected_pieces()[0]
 			piece.rpc_id(1, "request_set_hover_position", get_hover_position())
-		elif _selected_pieces.size() > 1:
+		elif get_selected_pieces().size() > 1:
 			# If we started hovering multiple pieces, the server should have
 			# remembered the list of pieces we started hovering, so all we need
 			# to do is send it the updated position.
@@ -1999,7 +2002,7 @@ func _on_scroll(delta: float, ctrl: bool, alt: bool) -> void:
 			var amount = _piece_rotation_amount * delta
 			if piece_rotate_invert:
 				amount *= -1
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				piece.rpc_id(1, "request_rotate_y", amount)
 		else:
 			if ctrl:
@@ -2032,18 +2035,18 @@ func _on_ApplyTransformButton_pressed():
 	var new_basis = Basis.from_euler(angles) * Basis.IDENTITY.scaled(new_scale)
 	var new_transform = Transform3D(new_basis, origin)
 	
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		piece.rpc_id(1, "request_set_transform", new_transform)
 
 func _on_BrushSizeValueSlider_value_changed(value: float):
 	_brush_size_label.text = str(value)
 
 func _on_ColorMenu_popup_hide():
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		piece.rpc_id(1, "request_set_albedo_color", _color_picker.color, false)
 
 func _on_ColorPicker_color_changed(color: Color):
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		piece.rpc_id(1, "request_set_albedo_color", color, true)
 
 func _on_ContainerContentDialog_take_all_from(container: PieceContainer):
@@ -2060,11 +2063,11 @@ func _on_CursorToolButton_pressed():
 	_set_tool(TOOL_CURSOR)
 
 func _on_DealCardsSpinBoxButton_pressed(value: int):
-	if _selected_pieces.is_empty():
+	if get_selected_pieces().is_empty():
 		return
 	
 	_hide_context_menu()
-	emit_signal("dealing_cards", _selected_pieces[0], value)
+	emit_signal("dealing_cards", get_selected_pieces()[0], value)
 
 func _on_EraserSizeValueSlider_value_changed(value: float):
 	_eraser_size_label.text = str(value)
@@ -2150,12 +2153,12 @@ func _on_MouseGrab_gui_input(event):
 				if event.is_pressed():
 					if _piece_mouse_is_over:
 						if ctrl:
-							if _piece_mouse_is_over in _selected_pieces:
+							if _piece_mouse_is_over in get_selected_pieces():
 								erase_selected_pieces(_piece_mouse_is_over)
 							else:
 								append_selected_pieces([_piece_mouse_is_over])
 						else:
-							if not _selected_pieces.has(_piece_mouse_is_over):
+							if not get_selected_pieces().has(_piece_mouse_is_over):
 								set_selected_pieces([_piece_mouse_is_over])
 							_is_grabbing_selected = true
 							_grabbing_time = 0.0
@@ -2182,7 +2185,7 @@ func _on_MouseGrab_gui_input(event):
 					if _is_hovering_selected:
 						var cards = []
 						var adding_card_to_hand = false
-						for piece in _selected_pieces:
+						for piece in get_selected_pieces():
 							if piece is Card or (piece is Stack and piece.is_card_stack()):
 								cards.append(piece)
 								if not piece.over_hands.is_empty():
@@ -2210,11 +2213,11 @@ func _on_MouseGrab_gui_input(event):
 					_flick_placing_point2 = true
 				
 				elif not event.is_pressed():
-					if not _selected_pieces.is_empty():
+					if not get_selected_pieces().is_empty():
 						var position = _flick_line.point1 - _flick_piece_origin
 						var impulse = _flick_line.point1 - _flick_line.point2
 						impulse *= FLICK_MODIFIER * _flick_strength_value_slider.value
-						_selected_pieces[0].rpc_id(1, "request_impulse",
+						get_selected_pieces()[0].rpc_id(1, "request_impulse",
 								position, impulse)
 					
 					set_selected_pieces([])
@@ -2276,7 +2279,7 @@ func _on_MouseGrab_gui_input(event):
 					
 					if _tool == TOOL_CURSOR:
 						if _piece_mouse_is_over:
-							if not _selected_pieces.has(_piece_mouse_is_over):
+							if not get_selected_pieces().has(_piece_mouse_is_over):
 								if _piece_mouse_is_over is PieceContainer:
 									append_selected_pieces([_piece_mouse_is_over])
 								else:
@@ -2287,7 +2290,7 @@ func _on_MouseGrab_gui_input(event):
 					if _tool == TOOL_CURSOR:
 						if _cursor_on_table:
 							if event.position == _right_click_pos:
-								if _selected_pieces.is_empty():
+								if get_selected_pieces().is_empty():
 									_popup_table_context_menu()
 									_spawn_point_position = _cursor_position
 								else:
@@ -2391,7 +2394,7 @@ func _on_PaintToolButton_pressed():
 func _on_PieceContextMenu_id_pressed(id: int):
 	match id:
 		CONTEXT_CARDS_PUT_IN_HAND:
-			emit_signal("adding_cards_to_hand", _selected_pieces, get_tree().get_multiplayer().get_unique_id())
+			emit_signal("adding_cards_to_hand", get_selected_pieces(), get_tree().get_multiplayer().get_unique_id())
 		
 		CONTEXT_PIECE_COPY:
 			_copy_selected_pieces()
@@ -2403,7 +2406,7 @@ func _on_PieceContextMenu_id_pressed(id: int):
 			_delete_selected_pieces()
 		
 		CONTEXT_PIECE_DETAILS:
-			_details_dialog.show_details(_selected_pieces)
+			_details_dialog.show_details(get_selected_pieces())
 		
 		CONTEXT_PIECE_LOCK:
 			_lock_selected_pieces()
@@ -2415,8 +2418,8 @@ func _on_PieceContextMenu_id_pressed(id: int):
 			_unlock_selected_pieces()
 		
 		CONTEXT_PIECE_CONTAINER_ADD:
-			if _selected_pieces.size() == 1:
-				var piece = _selected_pieces[0]
+			if get_selected_pieces().size() == 1:
+				var piece = get_selected_pieces()[0]
 				if piece is PieceContainer:
 					emit_signal("spawning_piece_in_container", piece.name)
 		
@@ -2425,51 +2428,51 @@ func _on_PieceContextMenu_id_pressed(id: int):
 				return
 			
 			var pieces = []
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece != _container_multi_context:
 					pieces.append(piece)
 			
 			emit_signal("adding_pieces_to_container", _container_multi_context, pieces)
 		
 		CONTEXT_PIECE_CONTAINER_PEEK:
-			if _selected_pieces.size() == 1:
-				var piece = _selected_pieces[0]
+			if get_selected_pieces().size() == 1:
+				var piece = get_selected_pieces()[0]
 				if piece is PieceContainer:
 					_container_content_dialog.display_contents(piece)
 					_container_content_dialog.popup_centered()
 		
 		CONTEXT_STACK_COLLECT_ALL:
-			if _selected_pieces.size() == 1:
-				var piece = _selected_pieces[0]
+			if get_selected_pieces().size() == 1:
+				var piece = get_selected_pieces()[0]
 				if piece is Stack:
 					emit_signal("stack_collect_all_requested", piece, true)
 		
 		CONTEXT_STACK_COLLECT_INDIVIDUALS:
-			if _selected_pieces.size() == 1:
-				var piece = _selected_pieces[0]
+			if get_selected_pieces().size() == 1:
+				var piece = get_selected_pieces()[0]
 				if piece is Stack:
 					emit_signal("stack_collect_all_requested", piece, false)
 		
 		CONTEXT_STACK_ORIENT_ALL_DOWN:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Stack:
 					piece.rpc_id(1, "request_orient_pieces", false)
 		
 		CONTEXT_STACK_ORIENT_ALL_UP:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Stack:
 					piece.rpc_id(1, "request_orient_pieces", true)
 		
 		CONTEXT_STACK_SHUFFLE:
-			for piece in _selected_pieces:
+			for piece in get_selected_pieces():
 				if piece is Stack:
 					piece.rpc_id(1, "request_shuffle")
 		
 		CONTEXT_STACKABLE_PIECE_COLLECT_SELECTED:
-			if _selected_pieces.size() > 1:
+			if get_selected_pieces().size() > 1:
 				# If a particular piece was right-clicked, add every other
 				# piece onto that one by putting it at the front of the list.
-				var pieces_to_collect = _selected_pieces.duplicate()
+				var pieces_to_collect = get_selected_pieces().duplicate()
 				if _stackable_piece_multi_context != null:
 					pieces_to_collect.erase(_stackable_piece_multi_context)
 					pieces_to_collect.push_front(_stackable_piece_multi_context)
@@ -2538,7 +2541,7 @@ func _on_SetDiceValueButton_pressed():
 	
 	var value_to_set = _dice_value_button.get_selected_metadata()
 	var quat_result_cache: Dictionary = {}
-	for piece in _selected_pieces:
+	for piece in get_selected_pieces():
 		if piece is Dice:
 			var face_value_dict: Dictionary = piece.piece_entry["face_values"]
 			if not face_value_dict.has(value_to_set):
@@ -2581,7 +2584,7 @@ func _on_SortMenu_id_pressed(id: int):
 			key = "value"
 	
 	if not key.is_empty():
-		for stack in _selected_pieces:
+		for stack in get_selected_pieces():
 			if stack is Stack:
 				stack.rpc_id(1, "request_sort", key)
 
@@ -2656,16 +2659,16 @@ func _on_TableContextMenu_id_pressed(id: int):
 
 func _on_TakeOffTopSpinBoxButton_pressed(value: int):
 	_hide_context_menu()
-	if _selected_pieces.size() == 1:
-		var piece = _selected_pieces[0]
+	if get_selected_pieces().size() == 1:
+		var piece = get_selected_pieces()[0]
 		if piece is Stack:
 			clear_selected_pieces()
 			emit_signal("pop_stack_requested", piece, value)
 
 func _on_TakeOutSpinBoxButton_pressed(value: int):
 	_hide_context_menu()
-	if _selected_pieces.size() == 1:
-		var piece = _selected_pieces[0]
+	if get_selected_pieces().size() == 1:
+		var piece = get_selected_pieces()[0]
 		if piece is PieceContainer:
 			clear_selected_pieces()
 			emit_signal("container_release_random_requested", piece, value)

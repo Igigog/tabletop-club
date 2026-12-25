@@ -3,10 +3,14 @@
 [ext_resource type="Script" uid="uid://dmdrfp38ylbc1" path="res://Scripts/Game/Pieces/Card.gd" id="1"]
 [ext_resource type="Script" uid="uid://b3qry5bu784km" path="res://Scripts/Shapes/Card.gd" id="2"]
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_mv2tq"]
+rough = true
+
 [sub_resource type="BoxShape3D" id="1"]
 size = Vector3(1, 0.1, 1)
 
 [node name="Card" type="RigidBody3D" unique_id=2068153012]
+physics_material_override = SubResource("PhysicsMaterial_mv2tq")
 contact_monitor = true
 max_contacts_reported = 1
 script = ExtResource("1")

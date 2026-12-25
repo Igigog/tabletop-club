@@ -1,47 +1,36 @@
-[gd_scene load_steps=11 format=2]
+[gd_scene format=3 uid="uid://clrnsdh47107q"]
 
-[ext_resource path="res://Scripts/Game/Pieces/StackSandwich.gd" type="Script" id=1]
-[ext_resource path="res://Scripts/Shapes/Card.gd" type="Script" id=2]
-[ext_resource path="res://Sounds/Cards/CardStackAddSounds.tres" type="Resource" id=3]
-[ext_resource path="res://Sounds/Cards/CardStackShuffleSounds.tres" type="Resource" id=4]
-[ext_resource path="res://Sounds/Chips/ChipStackOrientSounds.tres" type="Resource" id=5]
-[ext_resource path="res://Sounds/Chips/ChipStackAddSounds.tres" type="Resource" id=6]
-[ext_resource path="res://Sounds/Chips/ChipStackShuffleSounds.tres" type="Resource" id=7]
-[ext_resource path="res://Sounds/Cards/CardStackOrientSounds.tres" type="Resource" id=8]
-[ext_resource path="res://Sounds/Chips/ChipStackRemoveSounds.tres" type="Resource" id=9]
-[ext_resource path="res://Sounds/Cards/CardStackRemoveSounds.tres" type="Resource" id=10]
+[ext_resource type="Script" uid="uid://dninddvrc8xh5" path="res://Scripts/Game/Pieces/StackSandwich.gd" id="1"]
+[ext_resource type="Script" uid="uid://b3qry5bu784km" path="res://Scripts/Shapes/Card.gd" id="2"]
+[ext_resource type="Resource" path="res://Sounds/Cards/CardStackAddSounds.tres" id="3"]
+[ext_resource type="Resource" path="res://Sounds/Cards/CardStackShuffleSounds.tres" id="4"]
+[ext_resource type="Resource" path="res://Sounds/Chips/ChipStackOrientSounds.tres" id="5"]
+[ext_resource type="Resource" path="res://Sounds/Chips/ChipStackAddSounds.tres" id="6"]
+[ext_resource type="Resource" path="res://Sounds/Chips/ChipStackShuffleSounds.tres" id="7"]
+[ext_resource type="Resource" path="res://Sounds/Cards/CardStackOrientSounds.tres" id="8"]
+[ext_resource type="Resource" path="res://Sounds/Chips/ChipStackRemoveSounds.tres" id="9"]
+[ext_resource type="Resource" path="res://Sounds/Cards/CardStackRemoveSounds.tres" id="10"]
 
-[node name="StackSandwich" type="RigidBody3D"]
+[node name="StackSandwich" type="RigidBody3D" unique_id=1256583023]
 mass = 0.01
-max_contacts_reported = 1
 contact_monitor = true
-script = ExtResource( 1 )
-__meta__ = {
-"_editor_description_": "A stack is a piece that contains stackable pieces, one on top of another, and is a stackable piece itself.
-
-The shape of the stack is determined by the first piece that enters the stack, and the stack automatically adjusts the height of the shape depending on the number of pieces in the stack.
-
-A sandwich stack only displays the top face of the top piece and the bottom face of the bottom piece."
-}
+max_contacts_reported = 1
+script = ExtResource("1")
+sandwich_path = NodePath("CollisionShape3D/Sandwich")
 collision_shape_path = NodePath("CollisionShape3D")
 outline_mesh_path = NodePath("CollisionShape3D/OutlineMeshInstance")
-card_add_sounds = ExtResource( 3 )
-card_orient_sounds = ExtResource( 8 )
-card_remove_sounds = ExtResource( 10 )
-card_shuffle_sounds = ExtResource( 4 )
-chip_add_sounds = ExtResource( 6 )
-chip_orient_sounds = ExtResource( 5 )
-chip_remove_sounds = ExtResource( 9 )
-chip_shuffle_sounds = ExtResource( 7 )
-sandwich_path = NodePath("CollisionShape3D/Sandwich")
+card_add_sounds = ExtResource("3")
+card_orient_sounds = ExtResource("8")
+card_remove_sounds = ExtResource("10")
+card_shuffle_sounds = ExtResource("4")
+chip_add_sounds = ExtResource("6")
+chip_orient_sounds = ExtResource("5")
+chip_remove_sounds = ExtResource("9")
+chip_shuffle_sounds = ExtResource("7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=837182510]
 
-[node name="Sandwich" type="MeshInstance3D" parent="CollisionShape3D"]
-script = ExtResource( 2 )
-__meta__ = {
-"_editor_description_": "The top and bottom of the stack are displayed normally, but the sides of the stack are interpreted from the edges of the bottom face."
-}
+[node name="Sandwich" type="MeshInstance3D" parent="CollisionShape3D" unique_id=29233831]
+script = ExtResource("2")
 
-[node name="OutlineMeshInstance" type="MeshInstance3D" parent="CollisionShape3D"]
-skeleton = NodePath("")
+[node name="OutlineMeshInstance" type="MeshInstance3D" parent="CollisionShape3D" unique_id=1358446981]

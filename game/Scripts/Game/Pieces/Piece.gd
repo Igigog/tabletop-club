@@ -573,6 +573,8 @@ func setup_outline_material():
 	hover_position = init_pos
 	
 	hover_offset = offset_pos
+	if player_id == 0:
+		push_error("Hovering with 0 player id?")
 	hover_player = player_id
 	
 	hover_start_time = Time.get_ticks_msec()

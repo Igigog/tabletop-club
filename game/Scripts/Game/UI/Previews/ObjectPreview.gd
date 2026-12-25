@@ -24,11 +24,11 @@ extends Preview
 
 class_name ObjectPreview
 
-@onready var _camera = $CenterContainer/SubViewportContainer/SubViewport/Camera3D
+@onready var _camera = $PreviewContainer/SubViewportContainer/SubViewport/Camera3D
 @onready var _label = $LabelContainer/Label
 @onready var _label_container = $LabelContainer
-@onready var _stack_icon = $CenterContainer/SubViewportContainer/StackIcon
-@onready var _viewport = $CenterContainer/SubViewportContainer/SubViewport
+@onready var _stack_icon = $PreviewContainer/StackIcon
+@onready var _viewport = $PreviewContainer/SubViewportContainer/SubViewport
 
 const LABEL_WAIT_TIME = 3.0
 const LABEL_MOVE_DELAY = 0.0625

@@ -46,6 +46,7 @@ func is_collisions_on() -> bool:
 	collision_mask = mask
 
 func _ready():
+	super._ready()
 	tree_exiting.connect(_on_tree_exiting)
 
 func _on_tree_exiting():
