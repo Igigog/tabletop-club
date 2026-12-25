@@ -66,7 +66,7 @@ const ASSET_PACK_SUBFOLDERS = {
 }
 
 const VALID_AUDIO_EXTENSIONS = ["mp3", "ogg", "wav"]
-const VALID_SCENE_EXTENSIONS = ["glb", "gltf"]
+const VALID_SCENE_EXTENSIONS = ["glb", "gltf", "obj"]
 const VALID_TABLE_EXTENSIONS = ["tc"]
 
 # List taken from:
