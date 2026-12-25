@@ -170,6 +170,13 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 func _scene_from_path(scene_path: String) -> Node:
 	if scene_path.begins_with("res://"):
 		return load(scene_path).instantiate()
+		
+	if scene_path.ends_with(".obj"):
+		var mesh = ObjParse.from_path(scene_path)
+		var instance = MeshInstance3D.new()
+		instance.mesh = mesh
+		return instance
+
 	var gltf_document_load = GLTFDocument.new()
 	var gltf_state_load = GLTFState.new()
 	var error = gltf_document_load.append_from_file(scene_path, gltf_state_load)
