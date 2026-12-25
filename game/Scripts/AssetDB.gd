@@ -889,17 +889,6 @@ func _get_file_config_value(config: ConfigFile, query: String, key: String,
 				key, query, type_default, type_value])
 		return default
 
-# Create a Node from the filesystem file
-func _scene_from_path(scene_path: String) -> Node:
-	var gltf_document_load = GLTFDocument.new()
-	var gltf_state_load = GLTFState.new()
-	var error = gltf_document_load.append_from_file(scene_path, gltf_state_load)
-	if error == OK:
-		return gltf_document_load.generate_scene(gltf_state_load)
-	else:
-		push_error("Couldn't load glTF scene (error code: %s)." % error_string(error))
-		return Node.new()
-
 # Import an asset. If it has already been imported before, and it's contents
 # have not changed, it is not reimported, but the piece entry is still added to
 # the database.
@@ -967,78 +956,8 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 				_log_error("Tables do not support the concave collision mode!")
 				collision_mode = PieceBuilder.COLLISION_CONVEX
 			
-			# Determines the way in which the centre-of-mass is adjusted.
-			var com_adjust_str: String = _get_file_config_value(config,
-					from.get_file(), "com_adjust", "volume")
-			var com_adjust: int = PieceBuilder.COM_ADJUST_VOLUME
-			
-			match com_adjust_str:
-				"off":
-					com_adjust = PieceBuilder.COM_ADJUST_OFF
-				"volume":
-					com_adjust = PieceBuilder.COM_ADJUST_VOLUME
-				"geometry":
-					com_adjust = PieceBuilder.COM_ADJUST_GEOMETRY
-				_:
-					_log_error("Value '%s' is invalid for property 'com_adjust'!" % com_adjust_str)
-			
-			# If the file has been imported before, check that the custom scene
-			# has a cached geometry data file (.geo), so we do not have to go
-			# and calculate the metadata again.
-			var geo_file_path = to + ".box"
-			var file_was_read = false
-			
-			var avg_point: Vector3        = Vector3.ZERO
-			var bounding_box_min: Vector3 = Vector3.ZERO
-			var bounding_box_max: Vector3 = Vector3.ZERO
-			
-			if import_err == ERR_ALREADY_EXISTS and FileAccess.file_exists(geo_file_path):
-				var geo_file = FileAccess.open(geo_file_path, FileAccess.READ)
-				var err = FileAccess.get_open_error()
-				if err == OK:
-					var data: Array = geo_file.get_var()
-					geo_file.close()
-					
-					if data.size() == 3:
-						avg_point = data[0]
-						bounding_box_min = data[1]
-						bounding_box_max = data[2]
-						
-						file_was_read = true
-					else:
-						_log_error("Geometry data in '%s' is not length 3!" % geo_file_path)
-				else:
-					_log_error("Failed to open '%s'! (error: %d)" % [geo_file_path, err])
-			
-			if not file_was_read:
-				var custom_scene = _scene_from_path(to)
-				var geo_data = _calculate_geometry_metadata(custom_scene)
-				custom_scene.free()
-				
-				bounding_box_max = geo_data.box_max
-				bounding_box_min = geo_data.box_min
-				avg_point = (1.0 / geo_data.vertex_count) * geo_data.vertex_sum
-				
-				var geo_file = FileAccess.open(geo_file_path, FileAccess.WRITE)
-				var err = FileAccess.get_open_error()
-				if err == OK:
-					geo_file.store_var([ avg_point, bounding_box_min,
-						bounding_box_max ])
-					geo_file.close()
-				else:
-					_log_error("Failed to open '%s'! (error: %d)" % [geo_file_path, err])
-			
-			# For convenience, we'll scale the geometry data here by the scale
-			# value so we don't need to do it every time we use the data.
-			avg_point *= scale
-			bounding_box_min *= scale
-			bounding_box_max *= scale
-			
 			entry = {
-				"avg_point": avg_point,
-				"bounding_box": [ bounding_box_min, bounding_box_max ],
 				"collision_mode": collision_mode,
-				"com_adjust": com_adjust,
 				"scene_path": to,
 				"texture_path": null
 			}
@@ -1512,8 +1431,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 				"texture_path"])
 			
 			if asset_type == ASSET_SCENE:
-				expected_keys.append_array(["avg_point", "bounding_box",
-					"collision_mode", "com_adjust"])
+				expected_keys.append_array(["collision_mode"])
 			
 			if type == "tables":
 				expected_keys.append_array(["bounce", "default", "hands",
@@ -1577,26 +1495,6 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 				if value < 0.0 or value > 1.0:
 					_log_error("'bounce' in entry must be between 0.0 and 1.0!")
 					return false
-			"bounding_box":
-				if typeof(value) != TYPE_ARRAY:
-					_log_error("'bounding_box' in entry is not an array!")
-					return false
-				
-				if value.size() != 2:
-					_log_error("'bounding_box' array in entry is not of size 2!")
-					return false
-				
-				if typeof(value[0]) != TYPE_VECTOR3:
-					_log_error("First element of 'bounding_box' in entry is not a Vector3!")
-					return false
-				
-				if typeof(value[1]) != TYPE_VECTOR3:
-					_log_error("Second element of 'bounding_box' in entry is not a Vector3!")
-					return false
-				
-				if (value[1] - value[0]).sign() != Vector3.ONE:
-					_log_error("'bounding_box' in entry is invalid!")
-					return false
 			"collision_mode":
 				if typeof(value) != TYPE_INT:
 					_log_error("'collision_mode' in entry is not an integer!")
@@ -1608,14 +1506,6 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 				
 				if type == "tables" and value == PieceBuilder.COLLISION_CONCAVE:
 					_log_error("'collision_mode' in entry is concave, but entry is for a table!")
-					return false
-			"com_adjust":
-				if typeof(value) != TYPE_INT:
-					_log_error("'com_adjust' in entry is not an integer!")
-					return false
-				
-				if value < PieceBuilder.COM_ADJUST_OFF or value > PieceBuilder.COM_ADJUST_GEOMETRY:
-					_log_error("'com_adjust' in entry is invalid!")
 					return false
 			"color":
 				if typeof(value) != TYPE_COLOR:
