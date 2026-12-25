@@ -135,11 +135,11 @@ func _process(delta):
 			_piece.contact_monitor = false
 			_piece.freeze = true
 			
-			_piece.transform.origin = Vector3.ZERO
 			# Make sure the piece is orientated upwards.
 			_piece.transform = _piece.transform.looking_at(Vector3.FORWARD, Vector3.UP)
 			# Adjust the angle so we can see the top face.
 			_piece.rotate_object_local(Vector3.RIGHT, X_ROTATION)
+			_piece.transform.origin = -1 * _piece.get_center()
 			
 			_viewport.add_child(_piece)
 			

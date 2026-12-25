@@ -196,15 +196,39 @@ func get_radius() -> float:
 	
 	return diameter / 2.0
 
+## Return the [AABB] of the node.
+static func get_node_aabb(node : Node, exclude_top_level_transform: bool = true) -> AABB:
+	var bounds : AABB = AABB()
+
+	# Do not include children that is queued for deletion
+	if node.is_queued_for_deletion():
+		return bounds
+
+	# Get the aabb of the visual instance
+	if node is VisualInstance3D:
+		bounds = node.get_aabb();
+
+	# Recurse through all children
+	for child in node.get_children():
+		var child_bounds : AABB = get_node_aabb(child, false)
+		if bounds.size == Vector3.ZERO:
+			bounds = child_bounds
+		else:
+			bounds = bounds.merge(child_bounds)
+
+	if !exclude_top_level_transform:
+		bounds = node.transform * bounds
+
+	return bounds
+	
+func get_center() -> Vector3:
+	var aabb = get_node_aabb(self)
+	return aabb.position + (aabb.size / 2)
+
 # Get the size of the piece.
-# NOTE: If you know the piece is not a custom piece, then you can just use the
-# "scale" key in the piece entry.
 # Returns: A Vector3 representing the size of the piece in all three axes.
 func get_size() -> Vector3:
-	if piece_entry.has("bounding_box"):
-		return piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
-	
-	return piece_entry["scale"]
+	return get_node_aabb(self).size
 
 # Is the albedo colour of the piece able to be changed?
 # Returns: If the albedo colour can be changed.

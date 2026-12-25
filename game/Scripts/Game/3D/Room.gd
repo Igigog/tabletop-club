@@ -129,6 +129,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 		piece = PieceBuilder.build_piece(piece_entry)
 
 	piece.name = name
+	transform.origin.y += piece.get_size().y / 2.0
 	piece.transform = transform
 
 	if get_tree().get_multiplayer().is_server():
@@ -916,20 +917,6 @@ func push_undo_state(func_name: String) -> void:
 	if piece_entry.has("entry_names"):
 		return request_add_stack_filled(transform, entry_path)
 	else:
-		# Adjust the initial position using information from the piece entry.
-		# NOTE: We don't need to do this for stacks, as add_stack_filled()
-		# does this for us.
-		var piece_height: float = 0.0
-		if piece_entry.has("bounding_box"):
-			var lower_corner: Vector3 = piece_entry["bounding_box"][0]
-			var upper_corner: Vector3 = piece_entry["bounding_box"][1]
-			piece_height = upper_corner.y - lower_corner.y
-		else:
-			var piece_scale: Vector3 = piece_entry["scale"]
-			piece_height = piece_scale.y
-		
-		transform.origin.y += piece_height / 2.0
-		
 		# Send the call to create the piece to everyone.
 		var piece_name = srv_get_next_piece_name()
 		rpc("add_piece", piece_name, transform, entry_path)
@@ -1933,12 +1920,6 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		hand_pos.queue_free()
 
 	if not table_entry.is_empty():
-		if table_entry.has("bounding_box"):
-			var bounding_box: Array = table_entry["bounding_box"]
-			var size: Vector3 = bounding_box[1] - bounding_box[0]
-			var side_length = 3.0 * max(size.x, size.z)
-			_fast_circle.scale = Vector3(side_length, 1.0, side_length)
-		
 		if table_entry.has("scene_path"):
 			if not table_entry["scene_path"].is_empty():
 				if PieceCache.should_cache(table_entry):
@@ -1956,6 +1937,10 @@ func set_state(state: Dictionary, first_name: String) -> void:
 				
 				_table_body.name = "TableBody"
 				_table.add_child(_table_body)
+				
+				var size = Piece.get_node_aabb(_table_body).size
+				var side_length = 3.0 * max(size.x, size.z)
+				_fast_circle.scale = Vector3(side_length, 1.0, side_length)
 
 				for hand_meta in table_entry["hands"]:
 					var pos: Vector3 = hand_meta["pos"]
