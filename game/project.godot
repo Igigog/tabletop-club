@@ -474,7 +474,7 @@ tls/certificate_bundle_override="res://master_server.crt"
 
 [physics]
 
-common/physics_ticks_per_second=480
+common/physics_ticks_per_second=120
 common/max_physics_steps_per_frame=16
 3d/physics_engine="Jolt Physics"
 3d/default_gravity=98.1

@@ -402,7 +402,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 
 	var pieces = stack1.get_pieces()
 	if reverse:
-		pieces.invert()
+		pieces.reverse()
 
 	for piece_meta in pieces:
 		var piece_entry = piece_meta["piece_entry"]
