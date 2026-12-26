@@ -201,7 +201,7 @@ static func get_node_aabb(node : Node, exclude_top_level_transform: bool = true)
 	var bounds : AABB = AABB()
 
 	# Do not include children that is queued for deletion
-	if node.is_queued_for_deletion():
+	if node.is_queued_for_deletion() or node is not Node3D or !node.visible:
 		return bounds
 
 	# Get the aabb of the visual instance

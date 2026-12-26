@@ -134,6 +134,7 @@ func _process(delta):
 			# Disable physics-related properties, there won't be any physicsing here!
 			_piece.contact_monitor = false
 			_piece.freeze = true
+			_piece.show()
 			
 			# Make sure the piece is orientated upwards.
 			_piece.transform = _piece.transform.looking_at(Vector3.FORWARD, Vector3.UP)

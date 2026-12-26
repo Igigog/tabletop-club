@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cssd1hlc4lee"]
+
+[ext_resource type="Script" uid="uid://bibonpylthm62" path="res://Scripts/Game/Pieces/PieceContainer.gd" id="1_i6oyc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fc6fi"]
+size = Vector3(1, 0.2, 1)
+
+[node name="PieceContainer" type="RigidBody3D" unique_id=1027968411]
+contact_monitor = true
+max_contacts_reported = 2
+script = ExtResource("1_i6oyc")
+metadata/_custom_type_script = "uid://bibonpylthm62"
+
+[node name="Area3D" type="Area3D" parent="." unique_id=811125476]
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=562262186]
+shape = SubResource("BoxShape3D_fc6fi")
+
+[node name="Pieces" type="Node" parent="." unique_id=697271940]
+
+[connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]

@@ -37,9 +37,8 @@ var _srv_is_locked: bool = false
 func add_piece(piece: Piece) -> void:
 	# Move the piece out of the way of the table so it is not visible, and make
 	# sure it cannot move.
-	piece.transform.origin = Vector3(9999, 9999, 9999)
-	piece.freeze = true
-	piece.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	piece.process_mode = Node.PROCESS_MODE_DISABLED
+	piece.hide()
 	
 	_pieces.add_child(piece)
 	mass += piece.mass
@@ -116,26 +115,18 @@ func remove_piece(piece_name: String) -> Piece:
 		mass -= piece.mass
 		_pieces.remove_child(piece)
 		
-		# NOTE: For some reason (my theory is the physics interpolation patch:
-		# https://github.com/drwhut/godot/commit/5d56dd72b13d261c88602d9b37ada1063c5c4b57
-		# ), the basis of the transform may drift slightly while in the
-		# container, even if the piece is in static mode. This line is a
-		# workaround to prevent that from affecting the physics state.
-		# TODO: Maybe this can be removed when using Godot 3.5?
-		piece.transform.basis = piece.transform.basis.orthonormalized()
-		
 		# Reverse the modifications done to the piece when it was absorbed.
 		# NOTE: Rigidbodies themselves are not scaled, only their collision
 		# shapes are.
 		var adj_piece_size = Global.rotate_bounding_box(piece.get_size(),
 				piece.transform.basis)
 		var piece_slice_height = abs(transform.basis.y.dot(adj_piece_size))
-		var distance = 0.5 * (get_size().y + piece_slice_height) + 1.0
+		var distance = 2 * (get_size().y + piece_slice_height)
 		var new_origin = transform.origin + distance * transform.basis.y
 		piece.transform.origin = new_origin
 		
-		piece.freeze = false
-		piece.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		piece.process_mode = Node.PROCESS_MODE_INHERIT
+		piece.show()
 		
 		return piece
 	
@@ -190,7 +181,7 @@ func _srv_set_locked_container(is_locked: bool) -> void:
 func _on_body_entered(body) -> void:
 	super._on_body_entered(body)
 	
-	if get_tree().get_multiplayer().is_server():
+	if get_tree() != null and get_tree().get_multiplayer().is_server():
 		
 		# If a piece has collided with this container, then figure out if the
 		# piece was being hovered by a player. If it is, then we can add it to

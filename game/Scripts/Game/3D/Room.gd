@@ -2153,7 +2153,8 @@ func _append_piece_states(state: Dictionary, pieces: Array, collisions: bool) ->
 			"entry_path": piece.piece_entry["entry_path"],
 			"is_locked": piece.is_locked(),
 			"transform": piece.transform,
-			"user_scale": piece.get_current_scale()
+			"user_scale": piece.get_current_scale(),
+			"disabled": piece.process_mode == PROCESS_MODE_DISABLED
 		}
 
 		if piece.is_albedo_color_exposed():
@@ -2323,6 +2324,10 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 			var color = piece_meta["color"]
 			if piece.is_albedo_color_exposed():
 				piece.set_albedo_color_client(color)
+				
+		if piece_meta.has("disabled") and piece_meta["disabled"]:
+			piece.hide()
+			piece.process_mode = Node.PROCESS_MODE_DISABLED
 
 		if type_key == "containers":
 			if not piece_meta.has("pieces"):
