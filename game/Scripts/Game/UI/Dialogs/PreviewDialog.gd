@@ -25,6 +25,7 @@ extends Window
 signal entry_requested(pack, type, entry)
 
 @onready var _load_button = $VBoxContainer/HBoxContainer/LoadButton
+@onready var _spin_box: SpinBox = $VBoxContainer/HBoxContainer/SpinBox
 @onready var _preview_filter = $VBoxContainer/PreviewFilter
 @onready var _status = $VBoxContainer/HBoxContainer/StatusLabel
 
@@ -55,20 +56,21 @@ func _on_LoadButton_pressed():
 		if preview is Preview:
 			var entry = preview.get_entry()
 			
-			num_pieces += 1
+			num_pieces += _spin_box.value
 			if entry_name.is_empty():
 				entry_name = entry["name"]
 			
 			var pack = _preview_filter.get_pack()
 			var type = _preview_filter.get_type()
-			emit_signal("entry_requested", pack, type, entry)
+			for ix in range(_spin_box.value):
+				emit_signal("entry_requested", pack, type, entry)
 	
 	if num_pieces == 0:
 		pass
 	elif num_pieces == 1:
 		_status.text = status_text_one % entry_name
 	else:
-		_status.text = status_text_multiple % previews_selected.size()
+		_status.text = status_text_multiple % num_pieces
 
 func _on_PreviewDialog_about_to_show():
 	_preview_filter.display_previews()

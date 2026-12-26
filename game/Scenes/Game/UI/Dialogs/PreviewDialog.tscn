@@ -24,6 +24,12 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="SpinBox" type="SpinBox" parent="VBoxContainer/HBoxContainer" unique_id=1261822903]
+layout_mode = 2
+min_value = 1.0
+value = 1.0
+rounded = true
+
 [node name="LoadButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1700793465]
 layout_mode = 2
 disabled = true
