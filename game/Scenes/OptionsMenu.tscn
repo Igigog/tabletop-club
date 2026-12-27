@@ -869,6 +869,25 @@ popup/item_2/id = 2
 popup/item_3/text = "Very High"
 popup/item_3/id = 3
 
+[node name="FSR" type="Label" parent="MarginContainer/VBoxContainer/TabContainer/Video/GridContainer" unique_id=1842152592]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FSR Antialiasing"
+horizontal_alignment = 2
+
+[node name="FSRButton" type="OptionButton" parent="MarginContainer/VBoxContainer/TabContainer/Video/GridContainer" unique_id=319825243]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Set the version of FSR used for antialiasing. FSR is a type of Temporal Antialiasing (TAA), which produces good picture with low performance overhead at the cost of some ghosting."
+selected = 2
+item_count = 3
+popup/item_0/text = "None"
+popup/item_0/id = 0
+popup/item_1/text = "FSR1"
+popup/item_1/id = 1
+popup/item_2/text = "FSR2"
+popup/item_2/id = 2
+
 [node name="MSAA" type="Label" parent="MarginContainer/VBoxContainer/TabContainer/Video/GridContainer" unique_id=2063306953]
 layout_mode = 2
 size_flags_horizontal = 3

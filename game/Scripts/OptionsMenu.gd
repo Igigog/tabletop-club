@@ -251,7 +251,15 @@ func _apply_config(config: ConfigFile) -> void:
 	
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if (config.get_value("video", "vsync")) else DisplayServer.VSYNC_DISABLED)
 	
-	var msaa = SubViewport.MSAA_DISABLED
+	var fsr = ProjectSettings.get_setting("rendering/scaling_3d/mode")
+	var fsr_id = config.get_value("video", "fsr")
+	match fsr_id:
+		0: fsr = SubViewport.SCALING_3D_MODE_BILINEAR
+		1: fsr = SubViewport.SCALING_3D_MODE_FSR
+		2: fsr = SubViewport.SCALING_3D_MODE_FSR2
+	get_viewport().scaling_3d_mode = fsr
+	
+	var msaa = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
 	var msaa_id = config.get_value("video", "msaa")
 	
 	match msaa_id:
