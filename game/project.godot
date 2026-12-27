@@ -481,5 +481,6 @@ common/max_physics_steps_per_frame=16
 
 [rendering]
 
+scaling_3d/mode=2
 environment/defaults/default_environment="res://default_env.tres"
 vram_compression/import_etc=true
