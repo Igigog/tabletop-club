@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cp6v8gfjyllhu" path="res://Images/GodotLogo.svg" id="1"]
 [ext_resource type="Script" uid="uid://dhf4lkwnu17r4" path="res://Scripts/SplashScreen.gd" id="2"]
-[ext_resource type="PackedScene" path="res://Scenes/OptionsMenu.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://doetybvryp5ux" path="res://Scenes/OptionsMenu.tscn" id="3"]
 
 [sub_resource type="Animation" id="1"]
 resource_name = "FadeInAndOut"
@@ -66,6 +66,11 @@ libraries/ = SubResource("AnimationLibrary_pufkq")
 
 [node name="OptionsMenu" parent="." unique_id=961218789 instance=ExtResource("3")]
 visible = false
+layout_mode = 0
 anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
 
 [connection signal="animation_finished" from="CenterContainer/GodotLogo/AnimationPlayer" to="." method="_on_AnimationPlayer_animation_finished"]
