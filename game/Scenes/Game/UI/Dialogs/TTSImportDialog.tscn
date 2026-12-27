@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://w7xbpb0yfwco"]
+
+[ext_resource type="Script" uid="uid://i33ilvams7k6" path="res://Scripts/Game/UI/Dialogs/TTSImportDialog.gd" id="1_rbw8q"]
+
+[node name="TTSImportDialog" type="Window" unique_id=795891807]
+oversampling_override = 1.0
+size = Vector2i(296, 100)
+wrap_controls = true
+script = ExtResource("1_rbw8q")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1281168714]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=74914172]
+layout_mode = 2
+
+[node name="TextEdit" type="TextEdit" parent="VBoxContainer/HBoxContainer" unique_id=1311450643]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Path to TTS Mods..."
+
+[node name="ScanButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=870111372]
+layout_mode = 2
+text = "Scan"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer" unique_id=260937812]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/ScrollContainer" unique_id=1454733856]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=1146396507]
+layout_mode = 2
+
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/ScanButton" to="." method="_on_scan_button_pressed"]

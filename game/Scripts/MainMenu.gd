@@ -38,6 +38,7 @@ extends Control
 @onready var _room_code_edit = $EnterCodeDialog/VBoxContainer/RoomCodeContainer/RoomCodeEdit
 @onready var _singleplayer_button = $MainView/MainList/SingleplayerButton
 @onready var _version_label = $InfoDialog/ScrollContainer/VBoxContainer/VersionLabel
+@onready var _tts_import_dialog: Window = $TTSImportDialog
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -297,3 +298,9 @@ func _on_enter_code_dialog_close_requested() -> void:
 
 func _on_multiplayer_dialog_close_requested() -> void:
 	_multiplayer_dialog.hide()
+
+func _on_import_button_pressed() -> void:
+	_tts_import_dialog.popup_centered()
+
+func _on_tts_import_dialog_close_requested() -> void:
+	_tts_import_dialog.hide()
