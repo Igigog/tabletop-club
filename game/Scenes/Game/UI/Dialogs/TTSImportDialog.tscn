@@ -1,16 +1,27 @@
 [gd_scene format=3 uid="uid://w7xbpb0yfwco"]
 
 [ext_resource type="Script" uid="uid://i33ilvams7k6" path="res://Scripts/Game/UI/Dialogs/TTSImportDialog.gd" id="1_rbw8q"]
+[ext_resource type="PackedScene" uid="uid://c45svlpc24u65" path="res://Scenes/Game/UI/Dialogs/ModPreview.tscn" id="2_kra47"]
+
+[sub_resource type="GDScript" id="GDScript_kra47"]
+script/source = "extends AcceptDialog
+
+func _ready():
+	add_cancel_button(\"Cancel\")
+"
 
 [node name="TTSImportDialog" type="Window" unique_id=795891807]
 oversampling_override = 1.0
-size = Vector2i(296, 100)
+size = Vector2i(500, 336)
 wrap_controls = true
 script = ExtResource("1_rbw8q")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1281168714]
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=74914172]
 layout_mode = 2
@@ -19,19 +30,51 @@ layout_mode = 2
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+text = "/mnt/Pomoika/SteamLibrary/steamapps/compatdata/286160/pfx/drive_c/users/steamuser/Documents/My Games/Tabletop Simulator"
 placeholder_text = "Path to TTS Mods..."
+scroll_fit_content_height = true
 
 [node name="ScanButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=870111372]
 layout_mode = 2
 text = "Scan"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer" unique_id=260937812]
+custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/ScrollContainer" unique_id=1454733856]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="Label" type="Label" parent="VBoxContainer" unique_id=1146396507]
+[node name="ModPreview" parent="VBoxContainer/ScrollContainer/HBoxContainer" unique_id=1775566475 instance=ExtResource("2_kra47")]
+visible = false
 layout_mode = 2
 
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer" unique_id=162931656]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer2" unique_id=1146396507]
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="ImportButton" type="Button" parent="VBoxContainer/HBoxContainer2" unique_id=556622953]
+layout_mode = 2
+text = "Import"
+
+[node name="MissingFilesDialog" type="AcceptDialog" parent="." unique_id=1323310662]
+oversampling_override = 1.0
+size = Vector2i(400, 109)
+max_size = Vector2i(400, 32768)
+ok_button_text = "Import anyway"
+dialog_text = "There are %s missing files. TTS might have not loaded them because they're in containers. Proceed anyway?
+%s"
+dialog_autowrap = true
+script = SubResource("GDScript_kra47")
+
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/ScanButton" to="." method="_on_scan_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer2/ImportButton" to="." method="_on_import_button_pressed"]
+[connection signal="confirmed" from="MissingFilesDialog" to="." method="_on_missing_files_dialog_confirmed"]

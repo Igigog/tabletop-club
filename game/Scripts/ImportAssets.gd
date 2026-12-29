@@ -30,7 +30,7 @@ extends Control
 func _ready():
 	# Create an assets folder in the user's documents folder, so that they have
 	# an easy-to-locate place to place custom asset packs.
-	var assets_dir = Global.get_output_subdir("assets")
+	var assets_dir = FileOperations.get_output_subdir("assets")
 	print("Created assets directory at '%s'." % assets_dir.get_current_dir())
 	
 	AssetDB.completed.connect(_on_importing_completed)

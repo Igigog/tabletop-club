@@ -39,7 +39,7 @@ enum {
 	SORT_NAME
 }
 
-@export var save_dir: String = "user://": get = get_save_dir, set = set_save_dir
+@onready var save_dir: String = FileOperations.SAVE_DIR
 @export var save_ext: String = "tc"
 @export var save_mode: bool = false: get = get_save_mode, set = set_save_mode
 

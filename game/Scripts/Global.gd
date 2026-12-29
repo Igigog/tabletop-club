@@ -90,38 +90,6 @@ func censor_profanity(string: String) -> String:
 	
 	return string
 
-# Get the directory of the given subfolder in the output folder. This should be
-# in the user's documents folder, but if it isn't, the function will resort to
-# the user:// folder instead.
-# Returns: The directory of the subfolder in the output folder.
-# subfolder: The subfolder to get the directory of.
-func get_output_subdir(subfolder: String) -> DirAccess:
-	var dir = DirAccess.open((OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)))
-	if DirAccess.get_open_error() != OK:
-		if dir.change_dir("user://") != OK:
-			push_error("Could not open the output directory!")
-			return dir
-	
-	if not dir.dir_exists("TabletopClub"):
-		if dir.make_dir("TabletopClub") != OK:
-			push_error("Failed to create the output directory!")
-			return dir
-	
-	if dir.change_dir("TabletopClub") != OK:
-		push_error("Failed to change to the output directory!")
-		return dir
-	
-	if not dir.dir_exists(subfolder):
-		if dir.make_dir_recursive(subfolder) != OK:
-			push_error("Failed to create the '%s' subfolder!" % subfolder)
-			return dir
-	
-	if dir.change_dir(subfolder) != OK:
-		push_error("Failed to change to the '%s' subfolder!" % subfolder)
-		return dir
-	
-	return dir
-
 # Rotate the volume of a bounding box to create a new bounding box.
 func rotate_bounding_box(size: Vector3, basis: Basis) -> Vector3:
 	var corner_0 = basis * size

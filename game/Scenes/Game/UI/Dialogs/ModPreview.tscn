@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://c45svlpc24u65"]
+
+[ext_resource type="Script" uid="uid://bmxv3itqnhdxr" path="res://Scripts/ModPreview.gd" id="1_wkofp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wkofp"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.8, 0.8, 0.8, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_rbw8q"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qvpcf"]
+bg_color = Color(0, 0, 0, 0.84313726)
+corner_radius_top_left = 4
+expand_margin_left = 2.0
+
+[node name="ModPreview" type="PanelContainer" unique_id=1775566475]
+offset_right = 128.0
+offset_bottom = 160.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_wkofp")
+script = ExtResource("1_wkofp")
+
+[node name="HBoxContainer" type="VBoxContainer" parent="." unique_id=158485564]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer" unique_id=2143280224]
+texture_filter = 1
+custom_minimum_size = Vector2(192, 192)
+custom_maximum_size = Vector2(192, 192)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_rbw8q")
+stretch_mode = 4
+
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/TextureRect" unique_id=98117924]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -51.0
+offset_top = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_qvpcf")
+
+[node name="Label" type="Label" parent="HBoxContainer/TextureRect/PanelContainer" unique_id=1011332222]
+layout_mode = 2
+text = "arstarst"
+
+[node name="Label" type="Label" parent="HBoxContainer" unique_id=45065076]
+layout_mode = 2
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[connection signal="gui_input" from="." to="." method="_on_gui_input"]

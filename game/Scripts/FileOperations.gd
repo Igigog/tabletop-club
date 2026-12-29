@@ -2,6 +2,10 @@ extends Node
 
 var _ttc_dirs = []
 
+const OUTPUT_DIR: String = "user://"
+const SAVE_DIR: String = OUTPUT_DIR + "saves/"
+var _filename_regex = RegEx.create_from_string("[^a-zA-Z0-9]+")
+
 func _ready() -> void:
 	_prepare_dirs()
 	
@@ -37,6 +41,7 @@ func _prepare_dirs() -> void:
 			push_error("No path given for --base-asset-dir!")
 	
 	_ttc_dirs = [
+		OUTPUT_DIR,
 		base_asset_dir,
 		"%s/../Resources" % exec_dir, # macOS workaround.
 		"%s/TabletopClub" % downloads_dir,
@@ -53,3 +58,41 @@ func get_asset_paths() -> Array:
 	for path in get_ttc_dirs():
 		out.append("%s/assets" % path)
 	return out
+
+func get_output_subdir(subfolder: String) -> DirAccess:
+	var dir = DirAccess.open(OUTPUT_DIR)
+	if not dir.dir_exists(subfolder):
+		if dir.make_dir_recursive(subfolder) != OK:
+			print("Failed to create the '%s' subfolder!" % subfolder)
+			return null
+	
+	if dir.change_dir(subfolder) != OK:
+		print("Failed to change to the '%s' subfolder!" % subfolder)
+		return null
+	
+	return dir
+
+func import_tts_asset(tts_dir: DirAccess, file_relative_path: String, modname: String) -> Error:
+	if !tts_dir.file_exists(file_relative_path):
+		print("file [%s/%s] does not exist" % [tts_dir.get_current_dir(), file_relative_path])
+		return Error.ERR_DOES_NOT_EXIST
+
+	var mod_dir = get_output_subdir("assets/%s" % modname)
+	if mod_dir == null:
+		print("Error while creating mod subdir [%s]" % modname)
+		return Error.ERR_FILE_CANT_WRITE
+	
+	var mkdir_err = mod_dir.make_dir_recursive(file_relative_path.get_base_dir())
+	if mkdir_err != Error.OK:
+		print("Error while creating file directory [%s]" % file_relative_path)
+		return mkdir_err
+	
+	var copy_err = DirAccess.copy_absolute("%s/%s" % [tts_dir.get_current_dir(), file_relative_path], "%s/%s" % [mod_dir.get_current_dir(), file_relative_path])
+	if copy_err != Error.OK:
+		print("Error while copying asset [%s/%s] to [%s/%s]" % [tts_dir.get_current_dir(), file_relative_path, mod_dir.get_current_dir(), file_relative_path])
+		return copy_err
+		
+	return Error.OK
+	
+func get_tts_pack_dir(pack: String) -> DirAccess:
+	return get_output_subdir("assets/%s" % pack)

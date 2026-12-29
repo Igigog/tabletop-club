@@ -1116,7 +1116,7 @@ func _process(delta):
 	
 	_time_since_last_autosave += delta
 	if autosave_enabled and _time_since_last_autosave > autosave_interval:
-		var autosave_dir_path = Global.get_output_subdir("saves").get_current_dir()
+		var autosave_dir_path = FileOperations.get_output_subdir("saves").get_current_dir()
 		var autosave_path = ""
 		var oldest_file_path = ""
 		var oldest_file_time = 0
@@ -1219,7 +1219,7 @@ func _process(delta):
 func _unhandled_input(event):
 	if event.is_action_pressed("game_take_screenshot"):
 		# Create the screenshots folder if it doesn't already exist.
-		var screenshot_dir = Global.get_output_subdir("screenshots")
+		var screenshot_dir = FileOperations.get_output_subdir("screenshots")
 		
 		var dt = Time.get_datetime_dict_from_system()
 		var name = "%d-%d-%d-%d-%d-%d.png" % [dt["year"], dt["month"],
@@ -1234,7 +1234,7 @@ func _unhandled_input(event):
 			return
 	
 	elif event.is_action_pressed("game_quicksave") or event.is_action_pressed("game_quickload"):
-		var save_dir_path = Global.get_output_subdir("saves").get_current_dir()
+		var save_dir_path = FileOperations.get_output_subdir("saves").get_current_dir()
 		var quicksave_path = save_dir_path + "/quicksave.tc"
 		
 		if event.is_action_pressed("game_quicksave"):
@@ -2091,6 +2091,10 @@ func _on_GameUI_lighting_requested(lamp_color: Color, lamp_intensity: float,
 
 func _on_GameUI_load_table(path: String):
 	load_state(path)
+	
+func _on_GameUI_load_tts(path: String):
+	var tts = TtsImport.tts_mod_from_path(path)
+	_room.set_state_from_tts(tts["json"], tts["mod"])
 
 func _on_GameUI_piece_requested(piece_entry: Dictionary, position: Vector3):
 	var entry_path = piece_entry["entry_path"]

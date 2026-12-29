@@ -34,6 +34,7 @@ signal flipping_table()
 signal leaving_room()
 signal lighting_requested(lamp_color, lamp_intensity, lamp_sunlight)
 signal load_table(path)
+signal load_tts(path)
 signal piece_requested(piece_entry, position)
 signal piece_requested_in_container(piece_entry, container_name)
 signal requesting_room_details()
@@ -157,9 +158,6 @@ func _ready():
 	
 	# Make sure we emit the signal when all of the nodes are ready:
 	call_deferred("_set_rotation_amount")
-	
-	# Make the save dialog point to the default "saves" folder.
-	_save_dialog.save_dir = Global.get_output_subdir("saves").get_current_dir()
 	
 	add_notification_info(tr("Welcome to Tabletop Club!"))
 	add_notification_info(tr("To view a list of commands, type /? or /help in this chat box."))
@@ -285,9 +283,12 @@ func _on_GameMenuButton_pressed():
 func _on_GamesButton_pressed():
 	_games_dialog.popup_centered()
 
-func _on_GamesDialog_entry_requested(_pack: String, _type: String, entry: Dictionary):
+func _on_GamesDialog_entry_requested(_pack: String, type: String, entry: Dictionary):
 	_games_dialog.visible = false
-	emit_signal("load_table", entry["table_path"])
+	if type == "TTS GAMES":
+		load_tts.emit(entry["game_path"])
+		return
+	load_table.emit(entry["table_path"])
 
 func _on_GameUI_tree_exiting():
 	pass # (was error_reporter before)

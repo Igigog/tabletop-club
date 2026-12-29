@@ -150,7 +150,8 @@ status_text_multiple = "Added %d objects."
 size = Vector2i(632, 474)
 visible = false
 db_types = {
-"GAMES": "games"
+"GAMES": "games",
+"TTS GAMES": "Workshop"
 }
 status_text_multiple = "Loaded %d games."
 

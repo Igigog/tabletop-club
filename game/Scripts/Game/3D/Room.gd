@@ -101,12 +101,13 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 # transform: The initial transform of the new piece.
 # entry_path: The piece's entry path in the AssetDB.
 @rpc("any_peer", "call_local") func add_piece(name: String, transform: Transform3D,
-	entry_path: String) -> Piece:
+	entry_path: String, piece_entry: Dictionary = {}) -> Piece:
 
 	if get_tree().get_multiplayer().get_remote_sender_id() > 1:
 		return
 	
-	var piece_entry = AssetDB.search_path(entry_path)
+	if piece_entry.is_empty():
+		piece_entry = AssetDB.search_path(entry_path)
 	if piece_entry.is_empty():
 		push_error("Cannot add piece, entry not found: %s" % entry_path)
 		return
@@ -1659,12 +1660,13 @@ func push_undo_state(func_name: String) -> void:
 # Set the room's skybox.
 # skybox_entry_path: The skybox's entry path in the asset DB. If either the
 # texture path or the entry are empty, the default skybox is used.
-@rpc("any_peer", "call_local") func set_skybox(skybox_entry_path: String) -> void:
+@rpc("any_peer", "call_local") func set_skybox(skybox_entry_path: String, skybox_entry: Dictionary = {}) -> void:
 	if get_tree().get_multiplayer().has_multiplayer_peer():
 		if get_tree().get_multiplayer().get_remote_sender_id() > 1:		# 0 is local call
 			return
 	
-	var skybox_entry = AssetDB.search_path(skybox_entry_path)
+	if skybox_entry.is_empty():
+		skybox_entry = AssetDB.search_path(skybox_entry_path)
 	if skybox_entry.is_empty():
 		push_error("Cannot set skybox, entry not found: %s" % skybox_entry_path)
 		return
@@ -1706,6 +1708,21 @@ func push_undo_state(func_name: String) -> void:
 	_world_environment.environment.ambient_light_energy = skybox_entry["strength"]
 
 	_world_environment.set_meta("skybox_entry", skybox_entry)
+
+func set_state_from_tts(tts_state: Dictionary, pack: String) -> void:
+	var tts_dir: DirAccess = FileOperations.get_tts_pack_dir(pack)
+	
+	var links = TtsImport.collect_links(tts_state["ObjectStates"], {})
+	TtsImport.collect_links([tts_state], links)	# collect top-level stuff (skybox etc)
+	var files = TtsImport.find_files(links, tts_dir)
+		
+	if tts_state.get("SkyURL", "") != "":
+		var file = files[TtsImport.clean_url(tts_state.get("SkyURL"))]
+		if file != TtsImport.NOT_FOUND:
+			set_skybox("", {
+				"texture_path" = "%s/%s" % [tts_dir.get_current_dir(), file]
+			})
+	
 
 # Set the room state.
 # state: The new room state.
@@ -1826,20 +1843,10 @@ func set_state(state: Dictionary, first_name: String) -> void:
 			if Lobby.player_exists(player_id):
 				place_hidden_area(hidden_area_name, player_id, point1, point2)
 
-	if true: #first_name.is_empty():
-		# If we are using the original names, we need to forcefully remove all
-		# existing pieces, since they may use the same name.
-		for child in _pieces.get_children():
-			_pieces.remove_child(child)
-			ResourceManager.queue_free_object(child)
-		_client_hover_pieces.clear()
-	else:
-		# If the names will be replaced, then we can safely put pieces into
-		# limbo, since the new names should not clash.
-		var old_piece_name_arr = []
-		for child in _pieces.get_children():
-			old_piece_name_arr.append(child.name)
-		remove_pieces(old_piece_name_arr)
+	for child in _pieces.get_children():
+		_pieces.remove_child(child)
+		ResourceManager.queue_free_object(child)
+	_client_hover_pieces.clear()
 
 	_extract_piece_states(state, _pieces, not first_name.is_empty())
 

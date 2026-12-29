@@ -52,6 +52,7 @@ text = "Multiplayer"
 
 [node name="ImportButton" type="Button" parent="MainView/MainList" unique_id=993238926]
 layout_mode = 2
+text = "Import games"
 
 [node name="OptionsButton" type="Button" parent="MainView/MainList" unique_id=525302761]
 layout_mode = 2
@@ -289,6 +290,7 @@ layout_mode = 1
 [node name="FallingWorld" parent="." unique_id=1725115644 instance=ExtResource("1")]
 
 [node name="TTSImportDialog" parent="." unique_id=795891807 instance=ExtResource("15_7467j")]
+visible = false
 
 [connection signal="pressed" from="MainView/MainList/SingleplayerButton" to="." method="_on_SingleplayerButton_pressed"]
 [connection signal="pressed" from="MainView/MainList/MultiplayerButton" to="." method="_on_MultiplayerButton_pressed"]

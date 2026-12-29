@@ -31,7 +31,8 @@ enum {
 	ASSET_SKYBOX,
 	ASSET_TABLE,
 	ASSET_TEMPLATE,
-	ASSET_TEXTURE
+	ASSET_TEXTURE,
+	ASSET_TTSGAME
 }
 
 const ASSET_PACK_SUBFOLDERS = {
@@ -54,12 +55,14 @@ const ASSET_PACK_SUBFOLDERS = {
 	"templates": { "type": ASSET_TEMPLATE, "scene": "" },
 	"timers": { "type": ASSET_SCENE, "scene": "" },
 	"tokens/cube": { "type": ASSET_TEXTURE, "scene": "res://Pieces/Tokens/Cube.tscn" },
-	"tokens/cylinder": { "type": ASSET_TEXTURE, "scene": "res://Pieces/Tokens/Cylinder.tscn" }
+	"tokens/cylinder": { "type": ASSET_TEXTURE, "scene": "res://Pieces/Tokens/Cylinder.tscn" },
+	"Workshop": { "type": ASSET_TTSGAME, "scene": "" }
 }
 
 const VALID_AUDIO_EXTENSIONS = ["mp3", "ogg", "wav"]
 const VALID_SCENE_EXTENSIONS = ["glb", "gltf", "obj"]
 const VALID_TABLE_EXTENSIONS = ["tc"]
+const VALID_TTS_EXTENSIONS = ["json"]
 
 # List taken from:
 # https://docs.godotengine.org/en/3.2/getting_started/workflow/assets/importing_images.html
@@ -67,7 +70,7 @@ const VALID_TEXTURE_EXTENSIONS = ["bmp", "dds", "exr", "hdr", "jpeg", "jpg",
 	"png", "tga", "svg", "svgz", "webp"]
 
 # The list of extensions that require us to use the TabletopImporter.
-const EXTENSIONS_TO_IMPORT = VALID_AUDIO_EXTENSIONS + VALID_SCENE_EXTENSIONS + VALID_TEXTURE_EXTENSIONS
+const EXTENSIONS_TO_IMPORT = VALID_AUDIO_EXTENSIONS + VALID_SCENE_EXTENSIONS + VALID_TEXTURE_EXTENSIONS + VALID_TTS_EXTENSIONS
 
 const VALID_SUPPORT_EXTENSIONS = ["bin", "mtl", "txt"]
 const VALID_EXTENSIONS = EXTENSIONS_TO_IMPORT + VALID_TABLE_EXTENSIONS + VALID_SUPPORT_EXTENSIONS
@@ -253,7 +256,7 @@ func search_type(pack: String, type: String, asset: String) -> Dictionary:
 			# The array of assets should be sorted by name, so we can use
 			# binary search!
 			var array: Array = db[pack][type]
-			var index = array.bsearch_custom(asset, Callable.create(self, "_search_assets"))
+			var index = array.bsearch_custom(asset, _search_assets)
 			if index < array.size():
 				if array[index]["name"] == asset:
 					return array[index]
@@ -375,8 +378,6 @@ func _process(_delta):
 func _import_all() -> void:
 	var catalog = _catalog_assets()
 	
-	_remove_old_assets(catalog)
-	
 	var files_imported = 0
 	for pack in catalog["packs"]:
 		var pack_catalog = catalog["packs"][pack]
@@ -391,46 +392,14 @@ func _import_all() -> void:
 			_import_err_mutex.unlock()
 			
 			var config_file = ConfigFile.new()
-			var new_config_md5 = ""
 			
 			if type_catalog["config_file"]:
 				var config_file_path = type_path + "/config.cfg"
 				var err = config_file.load(config_file_path)
 				if err == OK:
 					print("Loaded: %s" % config_file_path)
-					new_config_md5 = FileAccess.get_md5(config_file_path)
 				else:
 					_log_error("Failed to load '%s' (error %d)!" % [config_file_path, err])
-			
-			var old_config_md5 = "?" # if .md5 file does not exist, will differ from new.
-			
-			var md5_file_path = "user://assets/%s/%s/config.cfg.md5" % [pack, type]
-			if FileAccess.file_exists(md5_file_path):
-				var old_config_md5_file = FileAccess.open(md5_file_path, FileAccess.READ)
-				var err = FileAccess.get_open_error()
-				if err == OK:
-					old_config_md5 = old_config_md5_file.get_line()
-					old_config_md5_file.close()
-				else:
-					_log_error("Failed to load '%s' (error %d)!" % [md5_file_path, err])
-			
-			var config_changed = (new_config_md5 != old_config_md5)
-			if config_changed:
-				# The directory holding the .md5 file might not exist yet if
-				# nothing has been imported!
-				var md5_dir_path = md5_file_path.get_base_dir()
-				if not DirAccess.dir_exists_absolute(md5_dir_path):
-					var err = DirAccess.make_dir_recursive_absolute(md5_dir_path)
-					if err != OK:
-						_log_error("Failed to create directory at '%s'!" % md5_dir_path)
-
-				var old_config_md5_file = FileAccess.open(md5_file_path, FileAccess.WRITE)
-				var err = FileAccess.get_open_error()
-				if err == OK:
-					old_config_md5_file.store_line(new_config_md5)
-					old_config_md5_file.close()
-				else:
-					_log_error("Failed to load '%s' (error %d)!" % [md5_file_path, err])
 			
 			for file in type_catalog["files"]:
 				_import_mutex.lock()
@@ -448,7 +417,7 @@ func _import_all() -> void:
 				_import_err_source = file_path
 				_import_err_mutex.unlock()
 				
-				var err = _import_asset(file_path, pack, type, config_file, config_changed)
+				var err = _import_asset(file_path, pack, type, config_file, true)
 				if err != OK:
 					_log_error("Failed to import '%s' (error %d)!" % [file_path, err])
 				
@@ -493,7 +462,7 @@ func _add_entry_to_db(pack: String, type: String, entry: Dictionary) -> void:
 		_db[pack][type] = []
 	
 	var type_arr: Array = _db[pack][type]
-	var index = type_arr.bsearch_custom(entry, Callable.create(self, "_order_assets"))
+	var index = type_arr.bsearch_custom(entry, _order_assets)
 	
 	var is_duplicate = false
 	if index < type_arr.size():
@@ -675,16 +644,10 @@ func _catalog_assets() -> Dictionary:
 						var pack_name = folder
 						
 						if packs.has(pack_name):
-							var new_pack = pack_name
-							var i = 1
-							while packs.has(new_pack):
-								new_pack = "%s (%d)" % [pack_name, i]
-								i += 1
-							print("Pack %s already exists, renaming to %s." % [pack_name, new_pack])
-							pack_name = new_pack
-						
-						packs[pack_name] = pack_catalog
-						file_count += pack_catalog["file_count"]
+							print("Pack %s already exists, ignoring." % [pack_name])
+						else:
+							packs[pack_name] = pack_catalog
+							file_count += pack_catalog["file_count"]
 					else:
 						_log_error("Failed to open '%s' (error %d)!" % [pack_path, err])
 				
@@ -759,23 +722,6 @@ func _catalog_type_dir(type_dir: DirAccess) -> Dictionary:
 		"files": files,
 		"file_count": files.size()
 	}
-
-# Get the directory of a pack's type in the user://assets directory.
-# Returns: The directory as a Directory object.
-# pack: The name of the pack.
-# type_dir: The relative path from the pack directory.
-func _get_asset_dir(pack: String, type_dir: String) -> DirAccess:
-	var dir = DirAccess.open("user://")
-	var dir_error = DirAccess.get_open_error()
-	
-	if dir_error == OK:
-		var path = "assets/" + pack + "/" + type_dir
-		dir.make_dir_recursive(path)
-		dir.change_dir(path)
-	else:
-		print("Cannot open user:// directory (error ", dir_error, ")")
-	
-	return dir
 
 # Custom sorter class for _get_file_config_value
 # Sorts by string length. Largest to smallest
@@ -854,9 +800,8 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	if ignore:
 		return OK
 	
-	var dir = _get_asset_dir(pack, type)
 	var to = from
-	var import_err = _import_file(from, to)
+	var import_err = OK
 	if not (import_err == OK or import_err == ERR_ALREADY_EXISTS):
 		return import_err
 	
@@ -920,6 +865,8 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	elif asset_type == ASSET_TEXTURE:
 		if asset_scene and VALID_TEXTURE_EXTENSIONS.has(to.get_extension()):
 			entry = { "scene_path": asset_scene, "texture_path": to }
+	elif asset_type == ASSET_TTSGAME and VALID_TTS_EXTENSIONS.has(from.get_extension()):
+		entry = { "game_path": from, "image_path": from.left(-from.get_extension().length() - 1) + ".png"}
 	
 	# The file is the wrong file type for this type of asset.
 	if entry.is_empty():
@@ -934,7 +881,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	entry["modified_by"] = _get_file_config_value(config, from.get_file(), "modified_by", "")
 	entry["url"] = _get_file_config_value(config, from.get_file(), "url", "")
 	
-	if type == "games":
+	if type == "games" or asset_type == ASSET_TTSGAME:
 		# If there is a picture that goes with the save file, use it, as it
 		# should also be imported.
 		for ext in VALID_TEXTURE_EXTENSIONS:
@@ -1076,18 +1023,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 					from.get_file(), "back_face", "")
 			
 			if not back_path.is_empty():
-				if "/" in back_path or "\\" in back_path:
-					_log_error("'%s' is invalid - back_face cannot point to another folder!" % back_path)
-				else:
-					back_path = from.get_base_dir() + "/" + back_path
-					var back_to = dir.get_current_dir() + "/" + back_path.get_file()
-					var back_err = _import_file(back_path, back_path)
-					
-					if back_err == OK or back_err == ERR_ALREADY_EXISTS:
-						entry["texture_path_1"] = back_to
-						print("Loaded back face: %s" % back_path)
-					else:
-						_log_error("Failed to import '%s' (error %d)!" % [back_path, back_err])
+				entry["texture_path_1"] = "%s/%s" % [from.get_base_dir(), back_path]
 			else:
 				entry["texture_path_1"] = ""
 		
@@ -1196,89 +1132,6 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	
 	return OK
 
-# Import a generic file.
-# Returns: An Error.
-# from: The file path of the file to import.
-# to: The path of where to copy the file to.
-func _import_file(from: String, to: String) -> int:
-	# Two unique files with the same name could end up in the same location
-	# (if the pack name is the same), so keep track of where the imported file
-	# came from - if it doesn't match, forcefully re-import the new file.
-	#var force_copy = true
-	#if FileAccess.file_exists(to + ".src"):
-	#	var src_file = FileAccess.open(to + ".src", FileAccess.READ)
-	#	var err = FileAccess.get_open_error()
-	#	if err == OK:
-	#		var src = src_file.get_line()
-	#		src_file.close()
-	#		
-	#		if src == from:
-	#			force_copy = false
-	#	else:
-	#		_log_error("Failed to open %s (error %d)" % [to + ".src", err])
-	
-	#var copy_err = Global.tabletop_importer.copy_file(from, to, force_copy)
-	#
-	#if copy_err:
-	#	return copy_err
-	#else:
-	#	if force_copy:
-	#		var src_file = FileAccess.open(to + ".src", FileAccess.WRITE)
-	#		var err = FileAccess.get_open_error()
-	#		if err == OK:
-	#			src_file.store_line(from)
-	#			src_file.close()
-	#		else:
-	#			_log_error("Failed to open %s (error %d)" % [to + ".src", err])
-	#	
-	#	# With Wavefront files, there's an annoying thing where it will only
-	#	# look for the material file relative to the current working directory.
-	#	# So, after we've copied it (the hash file should have been generated),
-	#	# we'll edit the .obj file such that the path to the .mtl file is
-	#	# an absolute path.
-	#	if to.get_extension() == "obj":
-	#		var obj_file = FileAccess.open(to, FileAccess.READ)
-	#		var open_err = FileAccess.get_open_error()
-	#		if open_err == OK:
-	#			var obj_contents = obj_file.get_as_text()
-	#			obj_file.close()
-	#			
-	#			obj_contents = obj_contents.replace("mtllib ", "mtllib " + to.get_base_dir() + "/")
-	#			
-	#			obj_file = FileAccess.open(to, FileAccess.WRITE)
-	#			open_err = FileAccess.get_open_error()
-	#			if open_err == OK:
-	#				obj_file.store_string(obj_contents)
-	#				obj_file.close()
-	#			else:
-	#				_log_error("Could not write to file at '%s'." % to)
-	#		else:
-	#			_log_error("Could not read file at '%s'." % to)
-	#	
-	#	# With .mtl material files, the "Ka" property gives a warning in Godot,
-	#	# saying that ambient light is ignored in PBR - so we'll comment out the
-	#	# property in the file.
-	#	elif to.get_extension() == "mtl":
-	#		var mtl_file = FileAccess.open(to, FileAccess.READ)
-	#		var open_err = FileAccess.get_open_error()
-	#		if open_err == OK:
-	#			var mtl_contents = mtl_file.get_as_text()
-	#			mtl_file.close()
-	#			
-	#			mtl_contents = mtl_contents.replace("Ka ", "#Ka ")
-	#			
-	#			mtl_file = FileAccess.open(to, FileAccess.WRITE)
-	#			open_err = FileAccess.get_open_error()
-	#			if open_err == OK:
-	#				mtl_file.store_string(mtl_contents)
-	#				mtl_file.close()
-	#			else:
-	#				_log_error("Could not write to file at '%s'." % to)
-	#		else:
-	#			_log_error("Could not read file at '%s'." % to)
-	
-	return OK
-
 # Import a stack configuration file.
 # pack: The name of the pack.
 # type: The type of the assets.
@@ -1347,6 +1200,9 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 	
 	var asset_type: int     = ASSET_PACK_SUBFOLDERS[type]["type"]
 	var asset_scene: String = ASSET_PACK_SUBFOLDERS[type]["scene"]
+	
+	if type == "Workshop":
+		return true
 	
 	# Figure out based on the type which keys should be in the entry - we'll
 	# check later if all of the keys were in here.
@@ -1886,150 +1742,6 @@ func _parse_tr_file(pack: String, type: String, config: ConfigFile, locale: Stri
 func _precalculate_face_value_normal(rot: Vector2) -> Vector3:
 	var quat = Quaternion.from_euler(Vector3(deg_to_rad(rot.x), 0.0, deg_to_rad(rot.y)))
 	return quat.inverse() * (Vector3.UP)
-
-# Remove unused asset files under the user:// directory, including caches and
-# metadata files.
-# catalog: The latest catalog of imported files, used to know which files not
-# to delete.
-func _remove_old_assets(catalog: Dictionary) -> void:
-	var asset_dir_path = ""
-	
-	if DirAccess.dir_exists_absolute("user://assets"):
-		var asset_dir = DirAccess.open("user://assets")
-		var err = DirAccess.get_open_error()
-		if err == OK:
-			asset_dir_path = asset_dir.get_current_dir()
-			
-			asset_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
-			var pack = asset_dir.get_next()
-			while not pack.is_empty():
-				if asset_dir.current_is_dir():
-					for type in ASSET_PACK_SUBFOLDERS:
-						_remove_old_assets_type(catalog, pack, type)
-				
-				pack = asset_dir.get_next()
-		else:
-			_log_error("Failed to open user://assets! (error %d)" % err)
-	
-	if DirAccess.dir_exists_absolute("user://.import"):
-		var import_dir = DirAccess.open("user://.import")
-		var err = DirAccess.get_open_error()
-		if err == OK:
-			# We need to simulate what the import module does to the file names so
-			# we can compare them to the actual files.
-			var safe_files = {}
-			for pack in catalog["packs"]:
-				var catalog_pack: Dictionary = catalog["packs"][pack]
-				var pack_path: String = catalog_pack["path"]
-				for type in catalog_pack["types"]:
-					var catalog_type: Dictionary = catalog_pack["types"][type]
-					for file in catalog_type["files"]:
-						var original_path = "%s/%s/%s" % [pack_path, type, file]
-						var md5_name = file + "-" + original_path.md5_text()
-						safe_files[md5_name] = 0 # Dummy value.
-						
-						var copy_path = "%s/%s/%s/%s" % [asset_dir_path, pack,
-							type, file]
-						var import_name = file + "-" + copy_path.md5_text()
-						safe_files[import_name] = 0
-			
-			import_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
-			var file = import_dir.get_next()
-			while not file.is_empty():
-				var base_name = file.get_basename()
-				if not safe_files.has(base_name):
-					err = import_dir.remove(file)
-					if err == OK:
-						print("Removed: %s" % file)
-					else:
-						_log_error("Failed to remove %s! (error: %d)" % [file, err])
-				
-				file = import_dir.get_next()
-		else:
-			_log_error("Failed to open user://.import! (error %d)" % err)
-
-# Helper function for _remove_old_assets.
-# catalog: The latest catalog of imported files.
-# pack: The pack to clean files from.
-# type: The type within the pack to clean files from.
-func _remove_old_assets_type(catalog: Dictionary, pack: String, type: String) -> void:
-	if "/" in pack or "\\" in pack:
-		_log_error("Invalid pack name!")
-		return
-	
-	if not type in ASSET_PACK_SUBFOLDERS:
-		_log_error("Invalid type!")
-		return
-	
-	var safe_files: Array = []
-	var config_cfg_exists: bool = false
-	var scene_exists: bool = false
-	
-	var catalog_packs: Dictionary = catalog["packs"]
-	if catalog_packs.has(pack):
-		var catalog_types: Dictionary = catalog_packs[pack]["types"]
-		if catalog_types.has(type):
-			safe_files = catalog_types[type]["files"]
-			config_cfg_exists = catalog_types[type]["config_file"]
-			
-			for file in safe_files:
-				if file.get_extension() in VALID_SCENE_EXTENSIONS:
-					scene_exists = true
-					break
-	
-	var type_path = "user://assets/%s/%s" % [pack, type]
-	if not DirAccess.dir_exists_absolute(type_path):
-		return
-	
-	var type_dir = DirAccess.open(type_path)
-	var err = type_dir.get_open_error()
-	if err != OK:
-		_log_error("Failed to open '%s'! (error: %d)" % [type_path, err])
-		return
-	
-	var files_to_remove = []
-	
-	type_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
-	var file = type_dir.get_next()
-	while not file.is_empty():
-		if file.get_extension() in VALID_EXTENSIONS and not file in safe_files:
-			# Check for additional files, as well as the original.
-			for suffix in ["", ".box", ".geo", ".import", ".src"]:
-				var full_file = file + suffix
-				if not type_dir.file_exists(full_file):
-					continue
-				
-				files_to_remove.append(full_file)
-		
-		# Cache files, including thumbnail caches.
-		elif file.get_extension() in ["scn", "tscn", "version"]:
-			if file.get_basename().ends_with("cache"):
-				var match_found = false
-				for file_check in safe_files:
-					var name_check = file_check.get_basename()
-					if file.begins_with(name_check):
-						match_found = true
-						break
-				
-				if not match_found:
-					files_to_remove.append(file)
-		
-		elif file == "config.cfg.md5" and not config_cfg_exists:
-			files_to_remove.append("config.cfg.md5")
-		
-		# We cannot easily check which materials belong to which models, so
-		# only remove materials if there are no models.
-		elif file.get_extension() == "material" and not scene_exists:
-			files_to_remove.append(file)
-		
-		file = type_dir.get_next()
-	
-	for goodbye in files_to_remove:
-		err = type_dir.remove(goodbye)
-		if err == OK:
-			print("Removed: %s/%s/%s" % [pack, type, goodbye])
-		else:
-			_log_error("Failed to remove %s! (error: %d)" % [goodbye, err])
 
 # Function used to binary search an array of asset entries by name.
 func _search_assets(element: Dictionary, search: String) -> bool:

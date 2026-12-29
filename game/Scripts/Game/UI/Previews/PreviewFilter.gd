@@ -38,6 +38,7 @@ const ALL_PACKS_METADATA = "@ALL_PACKS_DISPLAY"
 const ALL_TYPES_METADATA = "@ALL_TYPES_DISPLAY"
 const GENERIC_PREVIEW_TYPES = [
 	"games",
+	"Workshop",
 	"music",
 	"skyboxes",
 	"sounds",
