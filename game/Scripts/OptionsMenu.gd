@@ -588,7 +588,7 @@ func _on_MusicVolumeSlider_value_changed(_value: float):
 	_apply_audio_config(_create_config_from_current())
 
 func _on_OpenAssetsButton_pressed():
-	var asset_dir_paths = AssetDB.get_asset_paths()
+	var asset_dir_paths = FileOperations.get_asset_paths()
 	asset_dir_paths.reverse() # From most convenient to access, to least.
 	
 	for dir_path in asset_dir_paths:

@@ -80,7 +80,7 @@ func _on_importing_completed(dir_found: bool) -> void:
 		else:
 			missing_text += tr("Tabletop Club could not find an assets folder in any of the following places:")
 		missing_text += "\n\n"
-		for asset_dir in AssetDB.get_asset_paths():
+		for asset_dir in FileOperations.get_asset_paths():
 			missing_text += asset_dir + "\n"
 		missing_text += "\n"
 		if no_assets:

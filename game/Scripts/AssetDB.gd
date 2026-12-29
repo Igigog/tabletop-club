@@ -34,14 +34,6 @@ enum {
 	ASSET_TEXTURE
 }
 
-const ASSET_DIR_PREFIXES = [
-	"{BASE_ASSET_DIR}",
-	"{EXEC_DIR}/../Resources", # macOS workaround.
-	"{DOWNLOADS}/TabletopClub",
-	"{DOCUMENTS}/TabletopClub",
-	"{DESKTOP}/TabletopClub"
-]
-
 const ASSET_PACK_SUBFOLDERS = {
 	"boards": { "type": ASSET_SCENE, "scene": "" },
 	"cards": { "type": ASSET_TEXTURE, "scene": "res://Pieces/Card.tscn" },
@@ -171,52 +163,6 @@ func clear_db() -> void:
 # Clear the temporary AssetDB, and stop it from being used.
 func clear_temp_db() -> void:
 	_temp_db.clear()
-
-# Get the list of asset directory paths the game will scan.
-# Returns: The list of asset directory paths.
-func get_asset_paths() -> Array:
-	var out = []
-	var exec_dir = OS.get_executable_path().get_base_dir()
-	var downloads_dir = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
-	var documents_dir = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
-	var desktop_dir = OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)
-	if downloads_dir.is_empty():
-		downloads_dir = "."
-	if documents_dir.is_empty():
-		documents_dir = "."
-	if desktop_dir.is_empty():
-		desktop_dir = "."
-	
-	var args = OS.get_cmdline_args()
-	var base_asset_dir_index = -1
-	for index in range(args.size()):
-		if args[index] == "--base-asset-dir":
-			base_asset_dir_index = index
-			break
-	
-	var base_asset_dir: String = "."
-	if base_asset_dir_index >= 0:
-		if base_asset_dir_index < args.size() - 1:
-			var dir_path: String = args[base_asset_dir_index + 1]
-			
-			if DirAccess.dir_exists_absolute(dir_path):
-				dir_path = dir_path.trim_suffix("/")
-				dir_path = dir_path.trim_suffix("\\")
-				base_asset_dir = dir_path
-			else:
-				push_error("DirAccess '%s' does not exist!" % dir_path)
-		else:
-			push_error("No path given for --base-asset-dir!")
-	
-	for prefix in ASSET_DIR_PREFIXES:
-		var path = prefix + "/assets"
-		path = path.replace("{BASE_ASSET_DIR}", base_asset_dir)
-		path = path.replace("{EXEC_DIR}", exec_dir)
-		path = path.replace("{DOWNLOADS}", downloads_dir)
-		path = path.replace("{DOCUMENTS}", documents_dir)
-		path = path.replace("{DESKTOP}", desktop_dir)
-		out.append(path)
-	return out
 
 # Get the asset database.
 # Returns: The asset database.
@@ -701,7 +647,7 @@ func _catalog_assets() -> Dictionary:
 	var asset_dir_exists = false
 	var file_count = 0
 	var packs = {}
-	for asset_dir in get_asset_paths():
+	for asset_dir in FileOperations.get_asset_paths():
 		var dir = DirAccess.open(asset_dir)
 		var err = DirAccess.get_open_error()
 		if err == OK:

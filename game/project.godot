@@ -35,6 +35,7 @@ Lobby="*res://Scripts/Lobby.gd"
 PieceBuilder="*res://Scripts/PieceBuilder.gd"
 PieceFactory="*res://Scripts/PieceFactory.gd"
 ResourceManager="*res://Scripts/ResourceManager.gd"
+FileOperations="*uid://cr2xhnnvvwv4o"
 
 [debug]
 
