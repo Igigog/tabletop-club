@@ -22,31 +22,31 @@
 
 extends Node3D
 
-signal setting_spawn_point(position)
-signal spawning_piece_at(position)
-signal spawning_piece_in_container(container_name)
+signal setting_spawn_point(position: Vector3)
+signal spawning_piece_at(position: Vector3)
+signal spawning_piece_in_container(container_name: String)
 signal table_flipped()
 signal table_unflipped()
 signal undo_stack_empty()
 signal undo_stack_pushed()
 
-@onready var _camera_controller = $CameraController
-@onready var _fast_circle = $FastCircle
-@onready var _hand_positions = $Table/HandPositions
-@onready var _hands = $Hands
-@onready var _hidden_areas = $HiddenAreas
-@onready var _hidden_area_preview = $HiddenAreaPreview
-@onready var _pieces = $Pieces
-@onready var _spot_light = $SpotLight3D
-@onready var _sun_light = $SunLight
-@onready var _table = $Table
-@onready var _world_environment = $WorldEnvironment
+@onready var _camera_controller: CameraController = $CameraController
+@onready var _fast_circle: FastCircle = $FastCircle
+@onready var _hand_positions: Node3D = $Table/HandPositions
+@onready var _hands: Node3D = $Hands
+@onready var _hidden_areas: Node3D = $HiddenAreas
+@onready var _hidden_area_preview: HiddenArea = $HiddenAreaPreview
+@onready var _pieces: Node3D = $Pieces
+@onready var _spot_light: SpotLight3D = $SpotLight3D
+@onready var _sun_light: DirectionalLight3D = $SunLight
+@onready var _table: Node3D = $Table
+@onready var _world_environment: WorldEnvironment = $WorldEnvironment
 
-const HIDDEN_AREA_MIN_SIZE = Vector2(0.5, 0.5)
-const LIMBO_DURATION_MS = 3000
+const HIDDEN_AREA_MIN_SIZE: Vector2 = Vector2(0.5, 0.5)
+const LIMBO_DURATION_MS: int = 3000
 
-const UNDO_STACK_SIZE_LIMIT = 20
-const UNDO_STATE_EVENT_TIMEOUTS_MS = {
+const UNDO_STACK_SIZE_LIMIT: int = 20
+const UNDO_STATE_EVENT_TIMEOUTS_MS: Dictionary = {
 	"add_piece": 10000,
 	"add_piece_to_container": 10000,
 	"add_stack_filled": 10000,
@@ -63,10 +63,10 @@ const UNDO_STATE_EVENT_TIMEOUTS_MS = {
 	"set_table": 5000,
 }
 
-var _srv_allow_card_stacking = true
-var _srv_hand_setup_frames = -1
-var _srv_next_piece_name = 0
-var _srv_retrieve_pieces_from_hell = true
+var _srv_allow_card_stacking: bool = true
+var _srv_hand_setup_frames: int = -1
+var _srv_next_piece_name: int = 0
+var _srv_retrieve_pieces_from_hell: bool = true
 
 var _srv_undo_stack: Array = []
 # This allows for functions to stop the creation of undo states when calling
@@ -80,7 +80,7 @@ var _srv_undo_state_last_call_ms: Dictionary = {}
 var _client_hover_pieces: Dictionary = {}
 
 var _table_body: RigidBody3D = null
-var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
+var _paint_plane: PaintPlane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 
 # Add a hand to the game for a given player.
 # player: The ID of the player the hand should belong to.
@@ -89,7 +89,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var hand = preload("res://Scenes/Game/3D/Hand.tscn").instantiate()
+	var hand: Hand = preload("res://Scenes/Game/3D/Hand.tscn").instantiate()
 	hand.name = str(player)
 	hand.transform = transform
 
@@ -117,8 +117,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	
 	var piece: Piece = null
 	if PieceCache.should_cache(piece_entry):
-		var piece_cache = PieceCache.new(entry_path, false)
-		var maybe_piece = piece_cache.get_scene()
+		var piece_cache: PieceCache = PieceCache.new(entry_path, false)
+		var maybe_piece: RigidBody3D = piece_cache.get_scene()
 		if maybe_piece != null and maybe_piece is Piece:
 			piece = maybe_piece
 		else:
@@ -158,8 +158,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var container = _pieces.get_node(NodePath(container_name))
-	var piece     = _pieces.get_node(NodePath(piece_name))
+	var container: Node = _pieces.get_node(NodePath(container_name))
+	var piece: Node     = _pieces.get_node(NodePath(piece_name))
 
 	if not container:
 		push_error("Container " + container_name + " does not exist!")
@@ -178,7 +178,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 		return
 
 	_camera_controller.remove_piece_ref(piece)
-	for player_id in _client_hover_pieces:
+	for player_id: int in _client_hover_pieces:
 		var hovering: Array = _client_hover_pieces[player_id]
 		hovering.erase(piece_name)
 
@@ -192,7 +192,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	# If we are in multiplayer, then we'll need to put a piece into limbo with
 	# the same name, just in case an RPC is received afterwards.
 	if Lobby.get_player_count() > 1:
-		var limbo_piece = Piece.new()
+		var limbo_piece: Piece = Piece.new()
 		limbo_piece.name = piece_name
 		_pieces.add_child(limbo_piece)
 
@@ -215,8 +215,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var piece = _pieces.get_node(NodePath(piece_name))
-	var stack = _pieces.get_node(NodePath(stack_name))
+	var piece: Node = _pieces.get_node(NodePath(piece_name))
+	var stack: Node = _pieces.get_node(NodePath(stack_name))
 
 	if not piece:
 		push_error("Piece " + stack_name + " does not exist!")
@@ -237,7 +237,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	piece.transform = piece_transform
 	stack.transform = stack_transform
 
-	var piece_entry = piece.piece_entry
+	var piece_entry: Dictionary = piece.piece_entry
 	if piece.is_albedo_color_exposed():
 		piece_entry["color"] = piece.get_albedo_color()
 
@@ -260,8 +260,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var piece1 = _pieces.get_node(NodePath(piece1_name))
-	var piece2 = _pieces.get_node(NodePath(piece2_name))
+	var piece1: Node = _pieces.get_node(NodePath(piece1_name))
+	var piece2: Node = _pieces.get_node(NodePath(piece2_name))
 
 	if not piece1:
 		push_error("Stackable piece " + piece1_name + " does not exist!")
@@ -279,8 +279,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 		push_error("Piece " + piece2_name + " is not stackable!")
 		return
 
-	var sandwich_stack = (piece1.piece_entry["scene_path"] == "res://Pieces/Card.tscn")
-	var stack = add_stack_empty(name, piece2_transform, sandwich_stack)
+	var sandwich_stack: bool = (piece1.piece_entry["scene_path"] == "res://Pieces/Card.tscn")
+	var stack: Stack = add_stack_empty(name, piece2_transform, sandwich_stack)
 	
 	var new_angular_velocity: Vector3 = piece1.angular_velocity
 	if piece2.angular_velocity.length_squared() < piece1.angular_velocity.length_squared():
@@ -320,7 +320,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 		stack.srv_retrieve_from_hell = _srv_retrieve_pieces_from_hell
 	
 	if stack.effect_player_path.is_empty():
-		var effect_player = AudioStreamPlayer3D.new()
+		var effect_player : AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 		effect_player.name = "EffectPlayer"
 		effect_player.bus = "Effects"
 		effect_player.unit_size = 20
@@ -341,7 +341,7 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 @rpc("any_peer", "call_local") func add_stack_filled(name: String, transform: Transform3D,
 	stack_entry_path: String) -> void:
 	
-	var stack_entry = AssetDB.search_path(stack_entry_path)
+	var stack_entry: Dictionary = AssetDB.search_path(stack_entry_path)
 	if stack_entry.is_empty():
 		push_error("Cannot add stack, entry not found: %s" % stack_entry_path)
 		return
@@ -349,9 +349,9 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	if get_tree().get_multiplayer().is_server():
 		push_undo_state("add_stack_filled")
 
-	var sandwich_stack = (stack_entry["scene_path"] == "res://Pieces/Card.tscn")
+	var sandwich_stack: bool = (stack_entry["scene_path"] == "res://Pieces/Card.tscn")
 
-	var stack = add_stack_empty(name, transform, sandwich_stack)
+	var stack: Stack = add_stack_empty(name, transform, sandwich_stack)
 	PieceBuilder.fill_stack(stack, stack_entry)
 	stack.transform.origin.y += stack.get_size().y / 2.0
 
@@ -366,8 +366,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var stack1 = _pieces.get_node(NodePath(stack1_name))
-	var stack2 = _pieces.get_node(NodePath(stack2_name))
+	var stack1: Node = _pieces.get_node(NodePath(stack1_name))
+	var stack2: Node = _pieces.get_node(NodePath(stack2_name))
 
 	if not stack1:
 		push_error("Stack " + stack1_name + " does not exist!")
@@ -395,22 +395,22 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 	# We need to determine in which order to add the children of the first stack
 	# to the second stack.
 	# NOTE: In stacks, children are stored bottom-first.
-	var reverse = false
+	var reverse: bool = false
 
 	if stack1.transform.origin.y > stack2.transform.origin.y:
 		reverse = stack1.transform.basis.y.y < 0
 	else:
 		reverse = stack1.transform.basis.y.y > 0
 
-	var pieces = stack1.get_pieces()
+	var pieces: Array = (stack1 as Stack).get_pieces()
 	if reverse:
 		pieces.reverse()
 
-	for piece_meta in pieces:
-		var piece_entry = piece_meta["piece_entry"]
-		var flip_y = piece_meta["flip_y"]
+	for piece_meta: Dictionary in pieces:
+		var piece_entry: Dictionary = piece_meta["piece_entry"]
+		var flip_y: bool = piece_meta["flip_y"]
 
-		var piece_transform = stack1.transform
+		var piece_transform: Transform3D = stack1.transform
 		if flip_y:
 			var new_basis: Basis = piece_transform.basis
 			new_basis = new_basis.rotated(new_basis.z, PI)
@@ -429,8 +429,8 @@ var _paint_plane = preload("res://Scenes/Game/3D/PaintPlane.tscn").instantiate()
 func apply_options(config: ConfigFile) -> void:
 	_camera_controller.apply_options(config)
 
-	var radiance = Sky.RADIANCE_SIZE_128
-	var radiance_index = config.get_value("video", "skybox_radiance_detail")
+	var radiance: Sky.RadianceSize = Sky.RADIANCE_SIZE_128
+	var radiance_index: Variant = config.get_value("video", "skybox_radiance_detail")
 
 	match radiance_index:
 		0:
@@ -446,9 +446,9 @@ func apply_options(config: ConfigFile) -> void:
 
 	_world_environment.environment.sky.radiance_size = radiance
 
-	var ssao_enabled = true
-	var ssao_quality = RenderingServer.ENV_SSAO_QUALITY_LOW
-	var ssao_index = config.get_value("video", "ssao")
+	var ssao_enabled: bool = true
+	var ssao_quality: RenderingServer.EnvironmentSSAOQuality = RenderingServer.ENV_SSAO_QUALITY_LOW
+	var ssao_index: Variant = config.get_value("video", "ssao")
 
 	
 	match ssao_index:
@@ -464,9 +464,9 @@ func apply_options(config: ConfigFile) -> void:
 	_world_environment.environment.ssao_enabled = ssao_enabled
 	RenderingServer.environment_set_ssao_quality(ssao_quality, true, 0.5, 2, 50, 300)
 
-	var dof_enabled = true
-	var dof_quality = RenderingServer.DOF_BLUR_QUALITY_LOW
-	var dof_index = config.get_value("video", "depth_of_field")
+	var dof_enabled: bool = true
+	var dof_quality: RenderingServer.DOFBlurQuality = RenderingServer.DOF_BLUR_QUALITY_LOW
+	var dof_index: Variant = config.get_value("video", "depth_of_field")
 
 	match dof_index:
 		0:
@@ -479,10 +479,10 @@ func apply_options(config: ConfigFile) -> void:
 			dof_quality = RenderingServer.DOF_BLUR_QUALITY_HIGH
 
 
-	var dof_amount = 0.1 * config.get_value("video", "depth_of_field_amount")
-	var dof_distance = 15 + 85 * config.get_value("video", "depth_of_field_distance")
+	var dof_amount: float = 0.1 * config.get_value("video", "depth_of_field_amount")
+	var dof_distance: float = 15 + 85 * config.get_value("video", "depth_of_field_distance")
 
-	var camera = CameraAttributesPractical.new()
+	var camera: CameraAttributesPractical = CameraAttributesPractical.new()
 	camera.dof_blur_amount = dof_amount
 	camera.dof_blur_far_distance = dof_distance
 	camera.dof_blur_far_enabled = dof_enabled
@@ -493,14 +493,14 @@ func apply_options(config: ConfigFile) -> void:
 	camera.dof_blur_near_transition = 1.0
 	
 	_world_environment.camera_attributes = camera
-	RenderingServer.camera_attributes_set_dof_blur_quality(ssao_quality, false)
+	RenderingServer.camera_attributes_set_dof_blur_quality(dof_quality, false)
 
 # Compress the given room state.
 # Returns: A dictionary, where "data" is the compressed version of the room
 # state, and "size" is the size of the uncompressed data.
 # state: The room state to compress.
 func compress_state(state: Dictionary) -> Dictionary:
-	var bytes = var_to_bytes(state)
+	var bytes: PackedByteArray = var_to_bytes(state)
 	return {
 		"data": bytes.compress(FileAccess.COMPRESSION_FASTLZ),
 		"size": bytes.size()
@@ -518,16 +518,10 @@ func compress_state(state: Dictionary) -> Dictionary:
 	if get_tree().get_multiplayer().is_server():
 		push_undo_state("flip_table")
 
-	# Unlock all pieces after we've saved the state so that the table doesn't
-	# get blocked.
-	for piece in _pieces.get_children():
-		if piece is Piece:
-			false # piece.unlock() # TODOConverter3To4, Image no longer requires locking, `false` helps to not break one line if/else, so it can freely be removed
-
 	_table_body.freeze = false
 
-	var left = -camera_basis.x
-	var diagonal = -camera_basis.z
+	var left: Vector3 = -camera_basis.x
+	var diagonal: Vector3 = -camera_basis.z
 	diagonal.y = 0.5
 	diagonal = diagonal.normalized()
 	_table_body.apply_central_impulse(_table_body.mass * 100 * diagonal)
@@ -589,7 +583,7 @@ func get_piece_count() -> int:
 # Returns: The current skybox's entry, empty if it is using the default skybox.
 func get_skybox() -> Dictionary:
 	if _world_environment.has_meta("skybox_entry"):
-		var skybox_entry = _world_environment.get_meta("skybox_entry")
+		var skybox_entry: Dictionary = _world_environment.get_meta("skybox_entry")
 		if skybox_entry.has("texture_path"):
 			if not skybox_entry["texture_path"].is_empty():
 				return skybox_entry
@@ -601,7 +595,7 @@ func get_skybox() -> Dictionary:
 # hands: Should the hand states be included?
 # collisions: Should collision data be included?
 func get_state(hands: bool = false, collisions: bool = false) -> Dictionary:
-	var out = {}
+	var out: Dictionary = {}
 	out["version"] = ProjectSettings.get_setting("application/config/version")
 
 	out["lamp"] = {
@@ -610,18 +604,18 @@ func get_state(hands: bool = false, collisions: bool = false) -> Dictionary:
 		"sunlight": get_lamp_type()
 	}
 
-	var skybox_entry = get_skybox()
+	var skybox_entry: Dictionary = get_skybox()
 	if skybox_entry.has("entry_path"):
 		out["skybox"] = skybox_entry["entry_path"]
 
 	# If the paint image is blank (it's default state), don't bother storing
 	# any image data in the state.
-	var paint_image = _paint_plane.get_paint()
-	var paint_image_data = null
+	var paint_image: Image = _paint_plane.get_paint()
+	var paint_image_data: Variant = null
 	if not paint_image.is_invisible():
 		paint_image_data = paint_image.get_data()
 
-	var table_entry = get_table()
+	var table_entry: Dictionary = get_table()
 	if table_entry.has("entry_path"):
 		out["table"] = {
 			"entry_path": table_entry["entry_path"],
@@ -634,9 +628,9 @@ func get_state(hands: bool = false, collisions: bool = false) -> Dictionary:
 			out["table"]["transform"] = _table_body.transform
 
 	if hands:
-		var hand_dict = {}
-		for hand in _hands.get_children():
-			var hand_meta = {
+		var hand_dict: Dictionary = {}
+		for hand: Node in _hands.get_children():
+			var hand_meta: Dictionary = {
 				"transform": hand.transform
 			}
 
@@ -644,17 +638,17 @@ func get_state(hands: bool = false, collisions: bool = false) -> Dictionary:
 
 		out["hands"] = hand_dict
 
-	var hidden_area_dict = {}
-	for hidden_area in _hidden_areas.get_children():
+	var hidden_area_dict: Dictionary = {}
+	for hidden_area: Node in _hidden_areas.get_children():
 		if hidden_area is HiddenArea:
 			# Convert the transform of the hidden area to corner points so the
 			# set_state() function can re-use the function that creates the
 			# hidden area.
-			var area_origin = hidden_area.transform.origin
-			var area_scale  = hidden_area.transform.basis.get_scale()
-			var point1_v3 = area_origin - area_scale
-			var point2_v3 = area_origin + area_scale
-			var hidden_area_meta = {
+			var area_origin: Vector3 = hidden_area.transform.origin
+			var area_scale: Vector3  = hidden_area.transform.basis.get_scale()
+			var point1_v3: Vector3 = area_origin - area_scale
+			var point2_v3: Vector3 = area_origin + area_scale
+			var hidden_area_meta: Dictionary = {
 				"player_id": hidden_area.player_id,
 				"point1": Vector2(point1_v3.x, point1_v3.z),
 				"point2": Vector2(point2_v3.x, point2_v3.z)
@@ -714,7 +708,7 @@ func get_table() -> Dictionary:
 	if get_tree().get_multiplayer().is_server():
 		push_undo_state("place_hidden_area")
 	
-	var size = (point2 - point1).abs()
+	var size: Vector2 = (point2 - point1).abs()
 	if size.x < HIDDEN_AREA_MIN_SIZE.x or size.y < HIDDEN_AREA_MIN_SIZE.y:
 		return
 
@@ -734,10 +728,10 @@ func get_table() -> Dictionary:
 	
 	# Reset all of the undo timers to -1 min, so that they are guaranteed to
 	# create states after this undo.
-	for func_name in _srv_undo_state_last_call_ms:
+	for func_name: Variant in _srv_undo_state_last_call_ms:
 		_srv_undo_state_last_call_ms[func_name] = -60000
 	
-	var state_to_restore = _srv_undo_stack.pop_back()
+	var state_to_restore: Variant = _srv_undo_stack.pop_back()
 	_srv_undo_state_creation_disable()
 	rpc("set_state_compressed", compress_state(state_to_restore),
 			srv_get_next_piece_name())
@@ -766,7 +760,7 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Function '%s' has no pre-set timeout!" % func_name)
 		return
 	
-	var current_time_ms = Time.get_ticks_msec()
+	var current_time_ms: int = Time.get_ticks_msec()
 	if _srv_undo_state_last_call_ms.has(func_name):
 		var last_time_ms: int = _srv_undo_state_last_call_ms[func_name]
 		if current_time_ms - last_time_ms < UNDO_STATE_EVENT_TIMEOUTS_MS[func_name]:
@@ -787,16 +781,16 @@ func push_undo_state(func_name: String) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var node_name = str(player)
+	var node_name: String = str(player)
 	if _hands.has_node(node_name):
-		var hand = _hands.get_node(NodePath(node_name))
+		var hand: Node = _hands.get_node(NodePath(node_name))
 		_hands.remove_child(hand)
 		hand.queue_free()
 
 # Called by the server to remove a hidden area from the table.
 # area_name: The name of the hidden area to remove.
 @rpc("any_peer", "call_local") func remove_hidden_area(area_name: String) -> void:
-	var hidden_area = _hidden_areas.get_node(NodePath(area_name))
+	var hidden_area: Node = _hidden_areas.get_node(NodePath(area_name))
 
 	if not hidden_area:
 		push_error("Hidden area " + area_name + " does not exist!")
@@ -820,7 +814,7 @@ func push_undo_state(func_name: String) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var container = _pieces.get_node(NodePath(container_name))
+	var container: Node = _pieces.get_node(NodePath(container_name))
 
 	if not container:
 		push_error("Container " + container_name + " does not exist!")
@@ -840,13 +834,13 @@ func push_undo_state(func_name: String) -> void:
 	# If there is a piece with the same name (in limbo), rename it so this piece
 	# can use it's own name.
 	if _pieces.has_node(NodePath(piece_name)):
-		var node = _pieces.get_node(NodePath(piece_name))
-		var new_name = node.name + "_"
+		var node: Node = _pieces.get_node(NodePath(piece_name))
+		var new_name: String = node.name + "_"
 		while _pieces.has_node(NodePath(new_name)):
 			new_name += "_"
 		node.name = new_name
 
-	var piece = container.remove_piece(piece_name)
+	var piece: Piece = container.remove_piece(piece_name)
 	_pieces.add_child(piece)
 
 # Called by the server to remove pieces from the room.
@@ -855,7 +849,7 @@ func push_undo_state(func_name: String) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	for piece_name in piece_names:
+	for piece_name: Variant in piece_names:
 		if piece_name is not StringName and piece_name is not String:
 			push_error("Piece name is not a string!")
 			return
@@ -864,13 +858,13 @@ func push_undo_state(func_name: String) -> void:
 			push_error("Piece %s does not exist!" % piece_name)
 			return
 		
-		var piece = _pieces.get_node(NodePath(piece_name))
+		var piece: Node = _pieces.get_node(NodePath(piece_name))
 		if not piece is Piece:
 			push_error("Object %s is not a piece!" % piece_name)
 			return
 		
 		_camera_controller.remove_piece_ref(piece)
-		for player_id in _client_hover_pieces:
+		for player_id: int in _client_hover_pieces:
 			var hovering: Array = _client_hover_pieces[player_id]
 			hovering.erase(piece_name)
 		
@@ -907,9 +901,9 @@ func push_undo_state(func_name: String) -> void:
 # entry_path: The piece's entry path in the AssetDB.
 # position: The position to spawn the piece at.
 @rpc("any_peer", "call_local") func request_add_piece(entry_path: String, position: Vector3) -> String:
-	var transform = Transform3D(Basis.IDENTITY, position)
+	var transform: Transform3D = Transform3D(Basis.IDENTITY, position)
 
-	var piece_entry = AssetDB.search_path(entry_path)
+	var piece_entry: Dictionary = AssetDB.search_path(entry_path)
 	if piece_entry.is_empty():
 		push_error("Invalid add request, entry not found: %s" % entry_path)
 		return ""
@@ -919,7 +913,7 @@ func push_undo_state(func_name: String) -> void:
 		return request_add_stack_filled(transform, entry_path)
 	else:
 		# Send the call to create the piece to everyone.
-		var piece_name = srv_get_next_piece_name()
+		var piece_name: String = srv_get_next_piece_name()
 		rpc("add_piece", piece_name, transform, entry_path)
 		return piece_name
 
@@ -928,7 +922,7 @@ func push_undo_state(func_name: String) -> void:
 # container_name: The name of the container to add the piece to.
 @rpc("any_peer", "call_local") func request_add_piece_in_container(entry_path: String, container_name: String) -> void:
 	# Spawn the piece far away so the players don't see it.
-	var piece_name = request_add_piece(entry_path, Vector3(9999, 9999, 9999))
+	var piece_name: String = request_add_piece(entry_path, Vector3(9999, 9999, 9999))
 	if piece_name.is_empty():
 		return
 
@@ -938,7 +932,7 @@ func push_undo_state(func_name: String) -> void:
 # container_name: The name of the container to add the pieces to.
 # piece_names: The names of the pieces to add to the container.
 @rpc("any_peer", "call_local") func request_add_pieces_to_container(container_name: String, piece_names: Array) -> void:
-	for piece_name in piece_names:
+	for piece_name: Variant in piece_names:
 		if piece_name is String or piece_name is StringName:
 			if piece_name != container_name:
 				rpc("add_piece_to_container", container_name, piece_name)
@@ -948,19 +942,19 @@ func push_undo_state(func_name: String) -> void:
 # of stacks are also allowed.
 # hand_id: The player ID of the hand to add the cards to.
 @rpc("any_peer", "call_local") func request_add_cards_to_hand(card_names: Array, hand_id: int) -> void:
-	var hand_name = str(hand_id)
+	var hand_name: String = str(hand_id)
 	if hand_id <= 0:
 		push_error("Hand ID " + hand_name + " is invalid!")
 		return
 
-	var hand = _hands.get_node(NodePath(str(hand_id)))
+	var hand: Node = _hands.get_node(NodePath(str(hand_id)))
 	if not hand:
 		push_error("Hand " + hand_name + " does not exist!")
 		return
 
-	var cards = []
-	for card_name in card_names:
-		var piece = _pieces.get_node(NodePath(card_name))
+	var cards: Array = []
+	for card_name: String in card_names:
+		var piece: Node = _pieces.get_node(NodePath(card_name))
 
 		if not piece:
 			push_error("Piece " + card_name + " does not exist!")
@@ -973,29 +967,29 @@ func push_undo_state(func_name: String) -> void:
 		if piece is Card:
 			cards.append(piece)
 		elif piece is Stack:
-			var is_card = piece.is_card_stack()
+			var is_card: bool = piece.is_card_stack()
 
 			if not is_card:
 				push_error("Stack " + card_name + " does not contain cards!")
 				continue
 
-			var new_card_names = []
-			var last_card_name = srv_get_next_piece_name()
-			for i in range(piece.get_piece_count() - 1):
-				var new_name = request_pop_stack(card_name, 1, false, i + 1.0,
+			var new_card_names: Array = []
+			var last_card_name: String = srv_get_next_piece_name()
+			for i: int in range(piece.get_piece_count() - 1):
+				var new_name: String = request_pop_stack(card_name, 1, false, i + 1.0,
 					last_card_name)
 				new_card_names.append(new_name)
 			new_card_names.append(last_card_name)
 
-			for name in new_card_names:
+			for name: String in new_card_names:
 				var card: Card = _pieces.get_node(NodePath(name))
 				cards.append(card)
 		else:
 			push_error("Piece " + card_name + " is not a card or a stack!")
 			continue
 
-	for card in cards:
-		var success = hand.srv_add_card(card)
+	for card: Card in cards:
+		var success: bool = (hand as Hand).srv_add_card(card)
 		if not success:
 			push_error("Card " + card.name + " could not be hovered!")
 
@@ -1004,11 +998,11 @@ func push_undo_state(func_name: String) -> void:
 # card_names: The names of the cards to add to the hand. Note that the names
 # of stacks of cards are also allowed.
 @rpc("any_peer", "call_local") func request_add_cards_to_nearest_hand(card_names: Array) -> void:
-	var hand_id = 0
-	var min_dist = null
+	var hand_id: int = 0
+	var min_dist: float
 
-	for card_name in card_names:
-		var piece = _pieces.get_node(NodePath(card_name))
+	for card_name: Variant in card_names:
+		var piece: Node = _pieces.get_node(NodePath(card_name))
 
 		if not piece:
 			push_error("Piece " + card_name + " does not exist!")
@@ -1023,7 +1017,7 @@ func push_undo_state(func_name: String) -> void:
 			continue
 
 		if not piece.over_hands.is_empty():
-			var piece_dist = piece.hover_offset.length()
+			var piece_dist: float = piece.hover_offset.length()
 			if (min_dist == null) or (piece_dist < min_dist):
 				hand_id = piece.over_hands[0]
 				min_dist = piece_dist
@@ -1045,7 +1039,7 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Invalid add stack request, entry not found: %s" % stack_entry_path)
 		return ""
 	
-	var stack_name = srv_get_next_piece_name()
+	var stack_name: String = srv_get_next_piece_name()
 	rpc("add_stack_filled", stack_name, stack_transform, stack_entry_path)
 
 	return stack_name
@@ -1054,9 +1048,9 @@ func push_undo_state(func_name: String) -> void:
 # stacks.
 # piece_names: The names of the pieces to try and collect.
 @rpc("any_peer", "call_local") func request_collect_pieces(piece_names: Array) -> void:
-	var pieces = []
-	for piece_name in piece_names:
-		var piece = _pieces.get_node(NodePath(piece_name))
+	var pieces: Array[Node] = []
+	for piece_name: String in piece_names:
+		var piece: Node = _pieces.get_node(NodePath(piece_name))
 		if piece and piece is StackablePiece:
 			pieces.append(piece)
 
@@ -1065,11 +1059,11 @@ func push_undo_state(func_name: String) -> void:
 
 	push_undo_state("request_collect_pieces")
 
-	var add_to = pieces.pop_front()
+	var add_to: Node = pieces.pop_front()
 
 	while add_to:
-		for i in range(pieces.size() - 1, -1, -1):
-			var add_from = pieces[i]
+		for i: int in range(pieces.size() - 1, -1, -1):
+			var add_from: Node = pieces[i]
 
 			if add_to.matches(add_from):
 				if add_to is Stack:
@@ -1081,8 +1075,8 @@ func push_undo_state(func_name: String) -> void:
 								add_from.transform, add_to.transform)
 				else:
 					if add_from is Stack:
-						var single_height = add_to.get_size().y
-						var single_transform = add_to.transform
+						var single_height: float = add_to.get_size().y
+						var single_transform: Transform3D = add_to.transform
 						rpc("add_piece_to_stack", add_to.name, add_from.name,
 								add_to.transform, add_from.transform)
 
@@ -1091,13 +1085,13 @@ func push_undo_state(func_name: String) -> void:
 						add_to = add_from
 						
 						# Put the stack where the piece just was.
-						var height_adj = 0.5 * single_height * abs(single_transform.basis.y.y)
-						var new_origin = single_transform.origin + height_adj * Vector3.UP
-						var new_quat = single_transform.basis.get_rotation_quaternion()
+						var height_adj: float = 0.5 * single_height * abs(single_transform.basis.y.y)
+						var new_origin: Vector3 = single_transform.origin + height_adj * Vector3.UP
+						var new_quat: Quaternion = single_transform.basis.get_rotation_quaternion()
 						add_to.request_set_translation(new_origin)
 						add_to.request_set_rotation_quat(new_quat)
 					else:
-						var new_stack_name = srv_get_next_piece_name()
+						var new_stack_name: String = srv_get_next_piece_name()
 						rpc("add_stack", new_stack_name, add_from.name,
 								add_to.name, add_from.transform, add_to.transform)
 						add_to = _pieces.get_node(NodePath(new_stack_name))
@@ -1115,7 +1109,7 @@ func push_undo_state(func_name: String) -> void:
 	if n < 1:
 		return
 
-	var container = _pieces.get_node(NodePath(container_name))
+	var container: Node = _pieces.get_node(NodePath(container_name))
 
 	if not container:
 		push_error("Container " + container_name + " does not exist!")
@@ -1125,7 +1119,7 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Piece " + container_name + " is not a container!")
 		return
 
-	var names = container.get_piece_names()
+	var names: Array = container.get_piece_names()
 	if names.size() == 0:
 		return
 
@@ -1148,8 +1142,8 @@ func push_undo_state(func_name: String) -> void:
 	if release_names.is_empty():
 		return
 
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
-	var container = _pieces.get_node(NodePath(container_name))
+	var player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
+	var container: Node = _pieces.get_node(NodePath(container_name))
 
 	if not container:
 		push_error("Container " + container_name + " does not exist!")
@@ -1159,30 +1153,30 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Piece " + container_name + " is not a container!")
 		return
 
-	var hover_name_arr  = []
-	var hover_offet_arr = []
-	var init_pos = Vector3.ZERO
-	var is_init_pos_set = false
+	var hover_name_arr: Array  = []
+	var hover_offet_arr: Array = []
+	var init_pos: Vector3 = Vector3.ZERO
+	var is_init_pos_set: bool = false
 
-	for piece_name in release_names:
+	for piece_name: Variant in release_names:
 		if container.has_piece(piece_name):
 			rpc("remove_piece_from_container", container_name, piece_name)
 
 			if hover:
 				hover_name_arr.append(piece_name)
 	
-	var calc_box_pos   = Vector3.ZERO
-	var calc_box_size  = Vector3.ZERO
-	var calc_direction = 0
-	var max_y_pos = 0
+	var calc_box_pos: Vector3   = Vector3.ZERO
+	var calc_box_size: Vector3  = Vector3.ZERO
+	var calc_direction: int = 0
+	var max_y_pos: float = 0
 
-	for piece_name in hover_name_arr:
+	for piece_name: Variant in hover_name_arr:
 		var piece: Piece = _pieces.get_node(NodePath(piece_name))
 		# TODO: This was already calculated by the container, ideally we should
 		# be able to use that value.
-		var piece_size = Global.rotate_bounding_box(piece.get_size(),
+		var piece_size: Vector3 = Global.rotate_bounding_box(piece.get_size(),
 				piece.transform.basis)
-		var piece_offset = calc_box_pos
+		var piece_offset: Vector3 = calc_box_pos
 
 		if not is_init_pos_set:
 			init_pos = piece.transform.origin
@@ -1226,7 +1220,7 @@ func push_undo_state(func_name: String) -> void:
 	if n < 1:
 		return
 
-	var stack = _pieces.get_node(NodePath(stack_name))
+	var stack: Node = _pieces.get_node(NodePath(stack_name))
 
 	if not stack:
 		push_error("Piece " + stack_name + " does not exist!")
@@ -1236,15 +1230,15 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Piece " + stack_name + " is not a stack!")
 		return
 
-	var is_card_stack = stack.is_card_stack()
+	var is_card_stack: bool = stack.is_card_stack()
 
 	if not is_card_stack:
 		push_error("Stack " + stack_name + " does not contain cards!")
 		return
 
-	var last_name = ""
-	for _i in range(n):
-		for hand in _hands.get_children():
+	var last_name: String = ""
+	for _i: int in range(n):
+		for hand: Node in _hands.get_children():
 			if not last_name.is_empty():
 				request_add_cards_to_hand([last_name], hand.owner_id())
 				break
@@ -1252,7 +1246,7 @@ func push_undo_state(func_name: String) -> void:
 				if stack.get_piece_count() == 2:
 					last_name = srv_get_next_piece_name()
 
-				var card_name = request_pop_stack(stack_name, 1, false, 1.0, last_name)
+				var card_name: String = request_pop_stack(stack_name, 1, false, 1.0, last_name)
 				request_add_cards_to_hand([card_name], hand.owner_id())
 			else:
 				break
@@ -1268,9 +1262,9 @@ func push_undo_state(func_name: String) -> void:
 # init_pos: The initial hover position.
 # offset_pos: The hover position offset.
 @rpc("any_peer", "call_local") func request_hover_piece(piece_name: String, init_pos: Vector3,
-	offset_pos: Vector3, req_player_id = 0) -> bool:
+	offset_pos: Vector3, req_player_id: int = 0) -> bool:
 
-	var piece = _pieces.get_node(NodePath(piece_name))
+	var piece: Node = _pieces.get_node(NodePath(piece_name))
 
 	if not piece:
 		push_error("Piece " + piece_name + " does not exist!")
@@ -1280,8 +1274,8 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Object " + piece_name + " is not a piece!")
 		return false
 
-	var rpc_player_id = get_tree().get_multiplayer().get_remote_sender_id()
-	var player_id = req_player_id if rpc_player_id == 0 else rpc_player_id
+	var rpc_player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
+	var player_id: int = req_player_id if rpc_player_id == 0 else rpc_player_id
 
 	if piece.srv_start_hovering(player_id, init_pos, offset_pos):
 		push_undo_state("request_hover_piece")
@@ -1303,10 +1297,10 @@ func push_undo_state(func_name: String) -> void:
 		push_error("Name and offset arrays differ in size (name = %d, offset = %d)!" % [piece_names.size(), offset_pos_arr.size()])
 		return
 	
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	_client_hover_pieces[player_id] = []
 	
-	for i in range(len(piece_names)):
+	for i: int in range(len(piece_names)):
 		var piece_name: String = piece_names[i]
 		var offset_pos: Vector3 = offset_pos_arr[i]
 		if request_hover_piece(piece_name, init_pos, offset_pos, player_id):
@@ -1322,7 +1316,7 @@ func push_undo_state(func_name: String) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var piece = _pieces.get_node(NodePath(piece_name))
+	var piece: Node = _pieces.get_node(NodePath(piece_name))
 
 	if not piece:
 		push_error("Piece " + piece_name + " does not exist!")
@@ -1351,11 +1345,11 @@ func push_undo_state(func_name: String) -> void:
 # point1: One corner of the new hidden area.
 # point2: The opposite corner of the new hidden area.
 @rpc("any_peer", "call_local") func request_place_hidden_area(point1: Vector2, point2: Vector2) -> void:
-	var size = (point2 - point1).abs()
+	var size: Vector2 = (point2 - point1).abs()
 	if size.x < HIDDEN_AREA_MIN_SIZE.x or size.y < HIDDEN_AREA_MIN_SIZE.y:
 		return
 	
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	rpc("place_hidden_area", srv_get_next_piece_name(), player_id, point1, point2)
 
 # Request the server to pop the piece at the top of a stack.
@@ -1369,8 +1363,8 @@ func push_undo_state(func_name: String) -> void:
 @rpc("any_peer", "call_local") func request_pop_stack(stack_name: String, n: int, hover: bool,
 	split_dist: float, last_name: String = "") -> String:
 
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
-	var stack = _pieces.get_node(NodePath(stack_name))
+	var player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
+	var stack: Node = _pieces.get_node(NodePath(stack_name))
 
 	if not stack:
 		push_error("Stack " + stack_name + " does not exist!")
@@ -1379,6 +1373,8 @@ func push_undo_state(func_name: String) -> void:
 	if not stack is Stack:
 		push_error("Object " + stack_name + " is not a stack!")
 		return ""
+		
+	stack = stack as Stack
 
 	var new_piece: Piece = null
 
@@ -1391,34 +1387,34 @@ func push_undo_state(func_name: String) -> void:
 		# creating undo states mid-way through.
 		_srv_undo_state_creation_disable()
 
-		var unit_height = stack.get_unit_height()
-		var total_height = stack.get_total_height()
-		var removed_height = unit_height * n
+		var unit_height: float = stack.get_unit_height()
+		var total_height: float = stack.get_total_height()
+		var removed_height: float = unit_height * n
 
 		# NOTE: We normalise the basis here to reset the piece's scale, because
 		# add_piece will use the piece entry to scale the piece again.
-		var new_basis = stack.transform.basis.orthonormalized()
-		var new_origin = stack.transform.origin
+		var new_basis: Basis = stack.transform.basis.orthonormalized()
+		var new_origin: Vector3 = stack.transform.origin
 		new_origin.y += total_height / 2
 		# Get the new piece away from the stack so it doesn't collide with it
 		# again.
 		new_origin.y += split_dist + removed_height / 2
 
-		var new_name = srv_get_next_piece_name()
+		var new_name: String = srv_get_next_piece_name()
 
 		if n == 1:
-			var index = stack.pop_index()
-			var piece_meta = stack.remove_piece(index)
+			var index: int = stack.pop_index()
+			var piece_meta: Dictionary = stack.remove_piece(index)
 			stack.rpc("remove_piece", index)
 
-			var piece_entry = piece_meta["piece_entry"]
-			var piece_transform = piece_meta["transform"]
+			var piece_entry: Dictionary = piece_meta["piece_entry"]
+			var piece_transform: Transform3D = piece_meta["transform"]
 			new_basis = (stack.transform.basis * piece_transform.basis).orthonormalized()
 			rpc("add_piece", new_name, Transform3D(new_basis, new_origin),
 					piece_entry["entry_path"])
 			new_piece = _pieces.get_node(new_name)
 		else:
-			var new_transform = Transform3D(new_basis, new_origin)
+			var new_transform: Transform3D = Transform3D(new_basis, new_origin)
 
 			new_piece = add_stack_empty(new_name, new_transform, stack is StackSandwich)
 			rpc("add_stack_empty", new_name, new_transform, stack is StackSandwich)
@@ -1426,8 +1422,8 @@ func push_undo_state(func_name: String) -> void:
 			rpc("transfer_stack_contents", stack_name, new_name, stack.transform, n)
 
 		# Move the stack down to it's new location.
-		var new_stack_translation = stack.position
-		var offset = stack.transform.basis.y.normalized()
+		var new_stack_translation: Vector3 = stack.position
+		var offset: Vector3 = stack.transform.basis.y.normalized()
 		if offset.y > 0:
 			offset = -offset
 		new_stack_translation += offset * (removed_height / 2)
@@ -1439,9 +1435,9 @@ func push_undo_state(func_name: String) -> void:
 			if last_name.is_empty():
 				last_name = srv_get_next_piece_name()
 
-			var piece_meta = stack.remove_piece(0)
-			var piece_entry = piece_meta["piece_entry"]
-			var piece_transform = piece_meta["transform"]
+			var piece_meta: Dictionary = stack.remove_piece(0)
+			var piece_entry: Dictionary = piece_meta["piece_entry"]
+			var piece_transform: Transform3D = piece_meta["transform"]
 			rpc("remove_pieces", [stack_name])
 
 			new_basis = (stack.transform.basis * piece_transform.basis).orthonormalized()
@@ -1473,7 +1469,7 @@ func push_undo_state(func_name: String) -> void:
 # Request the server to remove a hidden area.
 # area_name: The name of the hidden area to remove.
 @rpc("any_peer", "call_local") func request_remove_hidden_area(area_name: String) -> void:
-	var hidden_area = _hidden_areas.get_node(NodePath(area_name))
+	var hidden_area: Node = _hidden_areas.get_node(NodePath(area_name))
 
 	if not hidden_area:
 		push_error("Hidden area " + area_name + " does not exist!")
@@ -1488,7 +1484,7 @@ func push_undo_state(func_name: String) -> void:
 # Request the server to remove a set of pieces from the table.
 # piece_names: The names of the pieces to remove.
 @rpc("any_peer", "call_local") func request_remove_pieces(piece_names: Array) -> void:
-	for piece_name in piece_names:
+	for piece_name: Variant in piece_names:
 		if not piece_name is String and not piece_name is StringName:
 			push_error("Piece name in array is not a string!")
 			return
@@ -1497,7 +1493,7 @@ func push_undo_state(func_name: String) -> void:
 			push_error("Piece with name %s does not exist!" % piece_name)
 			return
 		
-		var piece = _pieces.get_node(NodePath(piece_name))
+		var piece: Node = _pieces.get_node(NodePath(piece_name))
 		if not piece is Piece:
 			push_error("Object %s is not a piece!" % piece_name)
 			return
@@ -1545,7 +1541,7 @@ func push_undo_state(func_name: String) -> void:
 # collect_stacks: Do we want to collect other stacks? If false, it only collects
 # individual pieces.
 @rpc("any_peer", "call_local") func request_stack_collect_all(stack_name: String, collect_stacks: bool) -> void:
-	var stack = _pieces.get_node(NodePath(stack_name))
+	var stack: Node = _pieces.get_node(NodePath(stack_name))
 
 	if not stack:
 		push_error("Stack " + stack_name + " does not exist!")
@@ -1557,7 +1553,7 @@ func push_undo_state(func_name: String) -> void:
 
 	push_undo_state("request_stack_collect_all")
 
-	for piece in get_pieces():
+	for piece: Variant in get_pieces():
 		if piece is StackablePiece and piece.name != stack_name:
 			if stack.matches(piece):
 				if piece is Stack:
@@ -1593,10 +1589,10 @@ func push_undo_state(func_name: String) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var piece_names = _client_hover_pieces.get(player_id, [])
+	var piece_names: Array = _client_hover_pieces.get(player_id, [])
 	
-	for piece_name in piece_names:
-		var piece = _pieces.get_node(NodePath(piece_name))
+	for piece_name: Variant in piece_names:
+		var piece: Node = _pieces.get_node(NodePath(piece_name))
 
 		if not piece:
 			push_error("Piece " + piece_name + " does not exist!")
@@ -1674,7 +1670,7 @@ func push_undo_state(func_name: String) -> void:
 	# Changing the skybox can take a long time if the radiance size is big, so
 	# avoid doing it if the skybox being set is the same as the current skybox.
 	if _world_environment.has_meta("skybox_entry"):
-		var current_entry = _world_environment.get_meta("skybox_entry")
+		var current_entry: Dictionary = _world_environment.get_meta("skybox_entry")
 		if current_entry.hash() == skybox_entry.hash():
 			return
 
@@ -1685,16 +1681,16 @@ func push_undo_state(func_name: String) -> void:
 
 	# Free the current skybox before we create a new one, just so we don't use
 	# as much memory as we need to.
-	var radiance = _world_environment.environment.sky.radiance_size
+	var radiance: Sky.RadianceSize = _world_environment.environment.sky.radiance_size
 	_world_environment.environment.sky = null
 
 	var skybox: Sky = null
 	if not skybox_entry.is_empty():
 		if skybox_entry.has("texture_path"):
-			var texture_path = skybox_entry["texture_path"]
+			var texture_path: String = skybox_entry["texture_path"]
 			if not texture_path.is_empty():
 				skybox = Sky.new()
-				var mat = PanoramaSkyMaterial.new()
+				var mat: PanoramaSkyMaterial = PanoramaSkyMaterial.new()
 				mat.panorama = ImageTexture.create_from_image(Image.load_from_file(texture_path))
 				skybox.sky_material = mat
 	
@@ -1712,12 +1708,12 @@ func push_undo_state(func_name: String) -> void:
 func set_state_from_tts(tts_state: Dictionary, pack: String) -> void:
 	var tts_dir: DirAccess = FileOperations.get_tts_pack_dir(pack)
 	
-	var links = TtsImport.collect_links(tts_state["ObjectStates"], {})
+	var links: Dictionary = TtsImport.collect_links(tts_state["ObjectStates"], {})
 	TtsImport.collect_links([tts_state], links)	# collect top-level stuff (skybox etc)
-	var files = TtsImport.find_files(links, tts_dir)
+	var files: Dictionary = TtsImport.find_files(links, tts_dir)
 		
 	if tts_state.get("SkyURL", "") != "":
-		var file = files[TtsImport.clean_url(tts_state.get("SkyURL"))]
+		var file: Variant = files[TtsImport.clean_url(tts_state.get("SkyURL"))]
 		if file != TtsImport.NOT_FOUND:
 			set_skybox("", {
 				"texture_path" = "%s/%s" % [tts_dir.get_current_dir(), file]
@@ -1745,7 +1741,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		_srv_undo_state_creation_disable()
 
 	if state.has("lamp"):
-		var lamp_meta = state["lamp"]
+		var lamp_meta: Dictionary = state["lamp"]
 		set_lamp_color(lamp_meta["color"])
 		set_lamp_intensity(lamp_meta["intensity"])
 		set_lamp_type(lamp_meta["sunlight"])
@@ -1754,7 +1750,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		set_skybox(state["skybox"])
 
 	if state.has("table"):
-		var table_meta = state["table"]
+		var table_meta: Dictionary = state["table"]
 
 		set_table(table_meta["entry_path"])
 
@@ -1769,23 +1765,23 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		if get_tree().get_multiplayer().is_server():
 			srv_set_retrieve_pieces_from_hell(table_meta["is_rigid"])
 
-		var paint_image_data = table_meta["paint_image_data"]
+		var paint_image_data: Variant = table_meta["paint_image_data"]
 		if paint_image_data == null:
 			_paint_plane.clear_paint()
 		else:
-			var paint_image_size = _paint_plane.get_paint_size()
-			var paint_image = Image.create_from_data(paint_image_size.x, paint_image_size.y,
+			var paint_image_size: Vector2 = _paint_plane.get_paint_size()
+			var paint_image: Image = Image.create_from_data(paint_image_size.x, paint_image_size.y,
 				false, _paint_plane.PAINT_FORMAT, paint_image_data)
 			_paint_plane.set_paint(paint_image)
 
 	if state.has("hands"):
-		for hand in _hands.get_children():
+		for hand: Node in _hands.get_children():
 			_hands.remove_child(hand)
 			hand.queue_free()
 
-		for hand_id in state["hands"]:
-			var hand_name = str(hand_id)
-			var hand_meta = state["hands"][hand_id]
+		for hand_id: Variant in state["hands"]:
+			var hand_name: String = str(hand_id)
+			var hand_meta: Dictionary = state["hands"][hand_id]
 
 			if not hand_meta.has("transform"):
 				push_error("Hand " + hand_name + " in new state has no transform!")
@@ -1798,19 +1794,19 @@ func set_state(state: Dictionary, first_name: String) -> void:
 			add_hand(hand_id, hand_meta["transform"])
 
 	if state.has("hidden_areas"):
-		for hidden_area in _hidden_areas.get_children():
+		for hidden_area: Node in _hidden_areas.get_children():
 			_hidden_areas.remove_child(hidden_area)
 			hidden_area.queue_free()
 
-		for hidden_area_name in state["hidden_areas"]:
+		for hidden_area_name: Variant in state["hidden_areas"]:
 			# Make sure the server doesn't duplicate names! We need to do this
 			# because hidden areas use the same naming system as pieces do.
 			if get_tree().get_multiplayer().is_server():
-				var name_int = int(hidden_area_name)
+				var name_int: int = int(hidden_area_name)
 				if name_int >= _srv_next_piece_name:
 					_srv_next_piece_name = name_int + 1
 
-			var hidden_area_meta = state["hidden_areas"][hidden_area_name]
+			var hidden_area_meta: Dictionary = state["hidden_areas"][hidden_area_name]
 
 			if not hidden_area_meta.has("player_id"):
 				push_error("Hidden area " + hidden_area_name + " in new state has no player ID!")
@@ -1836,14 +1832,14 @@ func set_state(state: Dictionary, first_name: String) -> void:
 				push_error("Hidden area" + hidden_area_name + " point 2 is not a Vector2!")
 				return
 
-			var player_id = hidden_area_meta["player_id"]
-			var point1 = hidden_area_meta["point1"]
-			var point2 = hidden_area_meta["point2"]
+			var player_id: int = hidden_area_meta["player_id"]
+			var point1: Vector2 = hidden_area_meta["point1"]
+			var point2: Vector2 = hidden_area_meta["point2"]
 			
 			if Lobby.player_exists(player_id):
 				place_hidden_area(hidden_area_name, player_id, point1, point2)
 
-	for child in _pieces.get_children():
+	for child: Node in _pieces.get_children():
 		_pieces.remove_child(child)
 		ResourceManager.queue_free_object(child)
 	_client_hover_pieces.clear()
@@ -1882,11 +1878,11 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		push_error("Compressed state size information is not an integer!")
 		return
 	
-	var data = compressed_state["data"]
-	var size = compressed_state["size"]
+	var data: PackedByteArray = compressed_state["data"]
+	var size: int = compressed_state["size"]
 	
-	var bytes = data.decompress(size, FileAccess.COMPRESSION_FASTLZ)
-	var state = bytes_to_var(bytes)
+	var bytes: PackedByteArray = data.decompress(size, FileAccess.COMPRESSION_FASTLZ)
+	var state: Variant = bytes_to_var(bytes)
 	if state is Dictionary:
 		set_state(state, first_name)
 	else:
@@ -1899,7 +1895,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		if get_tree().get_multiplayer().get_remote_sender_id() > 1: # 0 is local call
 			return
 	
-	var table_entry = AssetDB.search_path(table_entry_path)
+	var table_entry: Dictionary = AssetDB.search_path(table_entry_path)
 	if table_entry.is_empty():
 		push_error("Cannot set table, entry not found: %s" % table_entry_path)
 		return
@@ -1909,7 +1905,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		# so avoid doing it if the table being set is the same as the one
 		# already in the room.
 		if _table_body.has_meta("table_entry"):
-			var current_entry = _table_body.get_meta("table_entry")
+			var current_entry: Dictionary = _table_body.get_meta("table_entry")
 			if current_entry.hash() == table_entry.hash():
 				return
 
@@ -1922,7 +1918,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		ResourceManager.queue_free_object(_table_body)
 		_table_body = null
 
-	for hand_pos in _hand_positions.get_children():
+	for hand_pos: Node in _hand_positions.get_children():
 		_hand_positions.remove_child(hand_pos)
 		hand_pos.queue_free()
 
@@ -1930,8 +1926,8 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		if table_entry.has("scene_path"):
 			if not table_entry["scene_path"].is_empty():
 				if PieceCache.should_cache(table_entry):
-					var table_cache = PieceCache.new(table_entry_path, false)
-					var maybe_table = table_cache.get_scene()
+					var table_cache: PieceCache = PieceCache.new(table_entry_path, false)
+					var maybe_table: RigidBody3D = table_cache.get_scene()
 					if maybe_table != null and not maybe_table is Piece:
 						_table_body = maybe_table
 					else:
@@ -1945,15 +1941,15 @@ func set_state(state: Dictionary, first_name: String) -> void:
 				_table_body.name = "TableBody"
 				_table.add_child(_table_body)
 				
-				var size = Piece.get_node_aabb(_table_body).size
-				var side_length = 3.0 * max(size.x, size.z)
+				var size: Vector3 = Piece.get_node_aabb(_table_body).size
+				var side_length: float = 3.0 * max(size.x, size.z)
 				_fast_circle.scale = Vector3(side_length, 1.0, side_length)
 
-				for hand_meta in table_entry["hands"]:
+				for hand_meta: Dictionary in table_entry["hands"]:
 					var pos: Vector3 = hand_meta["pos"]
 					var dir: float = deg_to_rad(hand_meta["dir"])
 
-					var hand = Node3D.new()
+					var hand: Node3D = Node3D.new()
 					hand.transform = hand.transform.rotated(Vector3.UP, dir)
 					hand.transform.origin = pos
 
@@ -1967,7 +1963,7 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		_table_body.add_child(_paint_plane)
 		_paint_plane.global_transform.origin = Vector3(0.0, 0.001, 0.0)
 	# The table, being a RigidBody, should not have it's own scale.
-	var paint_plane_size = table_entry["paint_plane"]
+	var paint_plane_size: Vector2 = table_entry["paint_plane"]
 	_paint_plane.scale = Vector3(paint_plane_size.x, 1.0, paint_plane_size.y)
 	_paint_plane.clear_paint()
 
@@ -1983,12 +1979,12 @@ func set_state(state: Dictionary, first_name: String) -> void:
 # which case the function returns the identity transform.
 # Returns: The next hand transform.
 func srv_get_next_hand_transform() -> Transform3D:
-	var potential = []
+	var potential: Array = []
 
-	for position in _hand_positions.get_children():
+	for position: Node in _hand_positions.get_children():
 		potential.append(position.transform)
 
-	for hand in _hands.get_children():
+	for hand: Node in _hands.get_children():
 		if potential.has(hand.transform):
 			potential.erase(hand.transform)
 
@@ -2000,7 +1996,7 @@ func srv_get_next_hand_transform() -> Transform3D:
 # Get the next piece name.
 # Returns: The next piece name.
 func srv_get_next_piece_name() -> String:
-	var next_name = str(_srv_next_piece_name)
+	var next_name: String = str(_srv_next_piece_name)
 	_srv_next_piece_name += 1
 	return next_name
 
@@ -2009,34 +2005,34 @@ func srv_get_next_piece_name() -> String:
 func srv_set_retrieve_pieces_from_hell(retrieve: bool) -> void:
 	_srv_retrieve_pieces_from_hell = retrieve
 
-	for piece in _pieces.get_children():
+	for piece: Node in _pieces.get_children():
 		if piece is Piece:
 			piece.srv_retrieve_from_hell = retrieve
 
 # Stop a player from currently hovering any pieces.
 # player: The player to stop from hovering.
 func srv_stop_player_hovering(player: int) -> void:
-	for piece in _pieces.get_children():
+	for piece: Node in _pieces.get_children():
 		if piece.hover_player == player:
 			piece.rpc_id(1, "request_stop_hovering")
 
 # Update the transforms of the hands to match the table entry's hand positions.
 func srv_update_hand_transforms() -> void:
-	var hand_index = 0
-	for hand in _hands.get_children():
-		var hand_player = int(hand.name)
+	var hand_index: int = 0
+	for hand: Node in _hands.get_children():
+		var hand_player: int = int(hand.name)
 		if hand_index < _hand_positions.get_child_count():
-			var hand_transform = _hand_positions.get_child(hand_index).transform
+			var hand_transform: Transform3D = _hand_positions.get_child(hand_index).transform
 			hand.rpc("update_transform", hand_transform)
 		else:
 			rpc("remove_hand", hand_player)
 
 		hand_index += 1
 
-	var player_ids = Lobby.get_player_list()
-	var next_transform = srv_get_next_hand_transform()
+	var player_ids: Array = Lobby.get_player_list()
+	var next_transform: Transform3D = srv_get_next_hand_transform()
 	while (not player_ids.is_empty()) and next_transform != Transform3D.IDENTITY:
-		var player_id = player_ids.pop_front()
+		var player_id: int = player_ids.pop_front()
 		if not _hands.has_node(NodePath(str(player_id))):
 			rpc("add_hand", player_id, next_transform)
 
@@ -2057,8 +2053,8 @@ func start_sending_cursor_position() -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 
-	var stack1 = _pieces.get_node(NodePath(stack1_name))
-	var stack2 = _pieces.get_node(NodePath(stack2_name))
+	var stack1: Node = _pieces.get_node(NodePath(stack1_name))
+	var stack2: Node = _pieces.get_node(NodePath(stack2_name))
 
 	if not stack1:
 		push_error("Stack " + stack1_name + " does not exist!")
@@ -2079,35 +2075,37 @@ func start_sending_cursor_position() -> void:
 	n = int(min(n, stack1.get_piece_count()))
 	if n < 1:
 		return
+		
+	stack1 = stack1 as Stack
 	
 	stack1.transform = stack1_transform
 
-	var contents = []
-	for _i in range(n):
-		var index = stack1.pop_index()
+	var contents: Array = []
+	for _i: int in range(n):
+		var index: int = stack1.pop_index()
 		contents.push_back(stack1.remove_piece(index))
 
-	var stack_facing_up = stack1.transform.basis.y.y > 0.0
-	var add_to = Stack.STACK_TOP if stack_facing_up else Stack.STACK_BOTTOM
+	var stack_facing_up: float = stack1.transform.basis.y.y > 0.0
+	var add_to: int = Stack.STACK_TOP if stack_facing_up else Stack.STACK_BOTTOM
 
 	while not contents.is_empty():
-		var piece_meta = contents.pop_back()
-		var piece_entry = piece_meta["piece_entry"]
-		var piece_transform = piece_meta["transform"]
+		var piece_meta: Dictionary = contents.pop_back()
+		var piece_entry: Dictionary = piece_meta["piece_entry"]
+		var piece_transform: Dictionary = piece_meta["transform"]
 		piece_transform.basis = stack1.transform.basis * piece_transform.basis
 		stack2.add_piece(piece_entry, piece_transform, add_to)
 
-func _ready():
+func _ready() -> void:
 	_srv_undo_state_creation_disable()
 
 	Lobby.player_added.connect(_on_Lobby_player_added)
 	
-	var skybox = AssetDB.random_asset("TabletopClub", "skyboxes", true)
+	var skybox: Dictionary = AssetDB.random_asset("TabletopClub", "skyboxes", true)
 	if not skybox.is_empty():
 		# TODO: Consider setting this directly?
 		set_skybox(skybox["entry_path"])
 
-	var table = AssetDB.random_asset("TabletopClub", "tables", true)
+	var table: Dictionary = AssetDB.random_asset("TabletopClub", "tables", true)
 	if not table.is_empty():
 		set_table(table["entry_path"])
 	
@@ -2115,7 +2113,7 @@ func _ready():
 
 	_srv_undo_state_creation_enable()
 
-func _physics_process(_delta):
+func _physics_process(_delta: float) -> void:
 	if not get_tree().get_multiplayer().has_multiplayer_peer():
 		return
 
@@ -2128,13 +2126,13 @@ func _physics_process(_delta):
 			_srv_hand_setup_frames -= 1
 
 			if _srv_hand_setup_frames == 0:
-				for piece in _pieces.get_children():
+				for piece: Node in _pieces.get_children():
 					if piece is Card:
 						if piece.over_hands.size() == 1:
-							var hand_name = str(piece.over_hands[0])
+							var hand_name: String = str(piece.over_hands[0])
 							if _hands.has_node(NodePath(hand_name)):
-								var hand = _hands.get_node(NodePath(hand_name))
-								var ok = hand.srv_add_card(piece)
+								var hand: Hand = _hands.get_node(NodePath(hand_name))
+								var ok: bool = hand.srv_add_card(piece)
 								if not ok:
 									push_error("Failed to add card %s to the hand of player %s!" %
 										[piece.name, hand_name])
@@ -2152,11 +2150,11 @@ func _append_piece_states(state: Dictionary, pieces: Array, collisions: bool) ->
 	state["stacks"] = {}
 	state["timers"] = {}
 
-	for piece in pieces:
+	for piece: Node in pieces:
 		if piece.is_in_group("limbo"):
 			continue
 		
-		var piece_meta = {
+		var piece_meta: Dictionary = {
 			"entry_path": piece.piece_entry["entry_path"],
 			"is_locked": piece.is_locked(),
 			"transform": piece.transform,
@@ -2165,14 +2163,14 @@ func _append_piece_states(state: Dictionary, pieces: Array, collisions: bool) ->
 		}
 
 		if piece.is_albedo_color_exposed():
-			var color = piece.get_albedo_color()
+			var color: Color = piece.get_albedo_color()
 			if piece.piece_entry["color"] != color:
 				piece_meta["color"] = color
 
 		if piece is PieceContainer:
-			var child_pieces = {}
+			var child_pieces: Dictionary = {}
 			if piece.has_node("Pieces"):
-				var children = piece.get_node("Pieces").get_children()
+				var children: Array = piece.get_node("Pieces").get_children()
 				_append_piece_states(child_pieces, children, collisions)
 
 			piece_meta["pieces"] = child_pieces
@@ -2184,9 +2182,9 @@ func _append_piece_states(state: Dictionary, pieces: Array, collisions: bool) ->
 			# added.
 			piece_meta.erase("entry_path")
 
-			var child_pieces = []
-			for child_piece in piece.get_pieces():
-				var child_piece_meta = {
+			var child_pieces: Array = []
+			for child_piece: Node in piece.get_pieces():
+				var child_piece_meta: Dictionary = {
 					"flip_y": child_piece["flip_y"],
 					"entry_path": child_piece["piece_entry"]["entry_path"]
 				}
@@ -2243,12 +2241,12 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 	if not state.has(type_key):
 		return
 
-	for old_piece_name in state[type_key]:
-		var piece_meta = state[type_key][old_piece_name]
+	for old_piece_name: Variant in state[type_key]:
+		var piece_meta: Dictionary = state[type_key][old_piece_name]
 
 		# Make sure the server doesn't duplicate piece names!
 		if not new_names and get_tree().get_multiplayer().is_server():
-			var name_int = int(old_piece_name)
+			var name_int: int = int(old_piece_name)
 			if name_int >= _srv_next_piece_name:
 				_srv_next_piece_name = name_int + 1
 
@@ -2279,7 +2277,7 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 				push_error("Piece " + type_key + "/" + old_piece_name + " entry path is not a string!")
 				return
 
-		var new_piece_name = old_piece_name
+		var new_piece_name: Variant = old_piece_name
 		if new_names:
 			# All clients will use this function (even though it starts with
 			# srv_) to make sure they generate the same names as the server.
@@ -2289,7 +2287,7 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 		if parent.has_node(NodePath(new_piece_name)):
 			push_warning("Piece %s already exists in parent %s, yeeting." %
 					[new_piece_name, parent.name])
-			var sus_imposter = parent.get_node(new_piece_name)
+			var sus_imposter: Node = parent.get_node(new_piece_name)
 			parent.remove_child(sus_imposter)
 			ResourceManager.queue_free_object(sus_imposter)
 
@@ -2304,9 +2302,9 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 				push_error("Piece " + type_key + "/" + old_piece_name + " element meta has no entry path!")
 				return
 			var entry_path: String = element_meta["entry_path"]
-			var piece_entry = AssetDB.search_path(entry_path)
+			var piece_entry: Dictionary = AssetDB.search_path(entry_path)
 			if not piece_entry.is_empty():
-				var sandwich_stack = (piece_entry["scene_path"] == "res://Pieces/Card.tscn")
+				var sandwich_stack: bool = (piece_entry["scene_path"] == "res://Pieces/Card.tscn")
 				piece = add_stack_empty(new_piece_name, piece_meta["transform"], sandwich_stack)
 			else:
 				push_error("Cannot add stack, first entry not found: %s" % entry_path)
@@ -2328,7 +2326,7 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 				push_error("Piece " + type_key + "/" + old_piece_name + " color is not a color!")
 				return
 
-			var color = piece_meta["color"]
+			var color: Color = piece_meta["color"]
 			if piece.is_albedo_color_exposed():
 				piece.set_albedo_color_client(color)
 				
@@ -2361,7 +2359,7 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 					piece.set_collisions_on(piece_meta["is_collisions_on"])
 
 		elif type_key == "stacks":
-			for stack_piece_meta in piece_meta["pieces"]:
+			for stack_piece_meta: Variant in piece_meta["pieces"]:
 
 				if not stack_piece_meta is Dictionary:
 					push_error("Stack piece is not a dictionary!")
@@ -2383,12 +2381,12 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 					push_error("Stack piece entry path is not a string!")
 					return
 
-				var stack_piece_entry_path = stack_piece_meta["entry_path"]
-				var stack_piece_entry = AssetDB.search_path(stack_piece_entry_path)
+				var stack_piece_entry_path: String = stack_piece_meta["entry_path"]
+				var stack_piece_entry: Dictionary = AssetDB.search_path(stack_piece_entry_path)
 				if not stack_piece_entry.is_empty():
 					# Add it to the stack at the top (since we're going through the
 					# list in order from bottom to top).
-					var flip = Stack.FLIP_NO
+					var flip: int = Stack.FLIP_NO
 					if stack_piece_meta["flip_y"]:
 						flip = Stack.FLIP_YES
 
@@ -2507,11 +2505,11 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 # force: If true, clean all pieces. If false, only clean pieces that have been
 # in limbo for a certain amount of time.
 func _limbo_clean_pieces(force: bool) -> void:
-	for piece in get_tree().get_nodes_in_group("limbo"):
+	for piece: Node in get_tree().get_nodes_in_group("limbo"):
 		var entered_limbo: int = 0
 		if piece.has_meta("entered_limbo"):
 			entered_limbo = piece.get_meta("entered_limbo")
-		var duration_in_limbo = Time.get_ticks_msec() - entered_limbo
+		var duration_in_limbo: int = Time.get_ticks_msec() - entered_limbo
 		if force or duration_in_limbo > LIMBO_DURATION_MS:
 			_pieces.remove_child(piece)
 			ResourceManager.queue_free_object(piece)
@@ -2521,24 +2519,24 @@ func _limbo_clean_pieces(force: bool) -> void:
 # state: The state to modify.
 # offset: How much to offset the piece's positions by.
 func _modify_piece_states(state: Dictionary, offset: Vector3) -> void:
-	for type in state:
-		var type_dict = state[type]
+	for type: Variant in state:
+		var type_dict: Variant = state[type]
 		if type_dict is Dictionary:
-			var names = type_dict.keys()
-			for name in names:
-				var piece_meta = type_dict[name]
+			var names: Array = type_dict.keys()
+			for name: Variant in names:
+				var piece_meta: Dictionary = type_dict[name]
 
 				# If the piece is a container, we need to also modify the
 				# container's contents.
 				if type == "containers":
 					if piece_meta.has("pieces"):
-						var pieces = piece_meta["pieces"]
+						var pieces: Variant = piece_meta["pieces"]
 						if pieces is Dictionary:
 							_modify_piece_states(pieces, Vector3.ZERO)
 
 				# Offset the position.
 				if piece_meta.has("transform"):
-					var piece_transform = piece_meta["transform"]
+					var piece_transform: Variant = piece_meta["transform"]
 					if piece_transform is Transform3D:
 						piece_transform.origin += offset
 						piece_meta["transform"] = piece_transform
@@ -2548,10 +2546,10 @@ func _modify_piece_states(state: Dictionary, offset: Vector3) -> void:
 # point1: One corner.
 # point2: The opposite corner.
 func _set_hidden_area_transform(hidden_area: HiddenArea, point1: Vector2, point2: Vector2) -> void:
-	var min_point = Vector2(min(point1.x, point2.x), min(point1.y, point2.y))
-	var max_point = Vector2(max(point1.x, point2.x), max(point1.y, point2.y))
-	var avg_point = 0.5 * (min_point + max_point)
-	var point_dif = max_point - min_point
+	var min_point: Vector2 = Vector2(min(point1.x, point2.x), min(point1.y, point2.y))
+	var max_point: Vector2 = Vector2(max(point1.x, point2.x), max(point1.y, point2.y))
+	var avg_point: Vector2 = 0.5 * (min_point + max_point)
+	var point_dif: Vector2 = max_point - min_point
 
 	hidden_area.transform.origin.x = avg_point.x
 	hidden_area.transform.origin.z = avg_point.y
@@ -2581,18 +2579,18 @@ func _srv_update_bandwidth_throttle() -> void:
 	# PhysicsServer.get_process_info, but it has not been implemented with the
 	# Bullet physics engine.
 	# See: https://github.com/godotengine/godot/issues/59279
-	var physics_frames_per_update = floor(1.0 + _pieces.get_child_count() / Global.SRV_PIECE_UPDATE_TRANSMIT_LIMIT)
+	var physics_frames_per_update: float = floor(1.0 + _pieces.get_child_count() / Global.SRV_PIECE_UPDATE_TRANSMIT_LIMIT)
 	if Global.srv_num_physics_frames_per_state_update != physics_frames_per_update:
 		Global.srv_num_physics_frames_per_state_update = physics_frames_per_update
 		print("State update rate set to %.2fHz." % (60 / physics_frames_per_update))
 
 func _on_container_absorbing_hovered(container: PieceContainer, player_id: int) -> void:
 	if get_tree().get_multiplayer().is_server():
-		var names = []
+		var names: Array = []
 		var main: Piece = null
 
 		# TODO: Optimize this by using groups?
-		for piece in _pieces.get_children():
+		for piece: Node in _pieces.get_children():
 			if piece is Piece:
 				if piece.hover_player == player_id:
 					names.append(piece.name)
@@ -2604,11 +2602,11 @@ func _on_container_absorbing_hovered(container: PieceContainer, player_id: int) 
 			# piece the player is hovering, then it's possible that another
 			# piece bumped into the container by accident, so only add the
 			# pieces is the main piece is close to the container.
-			var distance = (container.transform.origin - main.transform.origin).length()
-			var container_radius = container.get_radius()
-			var piece_radius = main.get_radius()
+			var distance: float = (container.transform.origin - main.transform.origin).length()
+			var container_radius: float = container.get_radius()
+			var piece_radius: float = main.get_radius()
 
-			var space = distance - container_radius - piece_radius
+			var space: float = distance - container_radius - piece_radius
 			if space > 15.0:
 				return
 
@@ -2642,16 +2640,16 @@ func _on_stack_requested(piece1: StackablePiece, piece2: StackablePiece) -> void
 				piece1.transform, piece2.transform)
 
 # Called by the server when the undo stack is empty.
-@rpc("any_peer", "call_local") func _on_undo_stack_empty():
+@rpc("any_peer", "call_local") func _on_undo_stack_empty() -> void:
 	emit_signal("undo_stack_empty")
 
 # Called by the server when the undo stack is pushed to.
-@rpc("any_peer", "call_local") func _on_undo_stack_pushed():
+@rpc("any_peer", "call_local") func _on_undo_stack_pushed() -> void:
 	emit_signal("undo_stack_pushed")
 
-func _on_CameraController_adding_cards_to_hand(cards: Array, id: int):
-	var names = []
-	for card in cards:
+func _on_CameraController_adding_cards_to_hand(cards: Array, id: int) -> void:
+	var names: Array = []
+	for card: Card in cards:
 		if card.get("over_hands") != null:
 			names.append(card.name)
 
@@ -2660,59 +2658,59 @@ func _on_CameraController_adding_cards_to_hand(cards: Array, id: int):
 	else:
 		rpc_id(1, "request_add_cards_to_nearest_hand", names)
 
-func _on_CameraController_adding_pieces_to_container(container: PieceContainer, pieces: Array):
-	var piece_names = []
-	for piece in pieces:
+func _on_CameraController_adding_pieces_to_container(container: PieceContainer, pieces: Array) -> void:
+	var piece_names: Array = []
+	for piece: Variant in pieces:
 		if piece != container:
 			piece_names.append(piece.name)
 	rpc_id(1, "request_add_pieces_to_container", container.name, piece_names)
 
-func _on_CameraController_clipboard_paste(position: Vector3):
+func _on_CameraController_clipboard_paste(position: Vector3) -> void:
 	# If we are the server, then duplicate the clipboard contents, as the
 	# request will modify the contents by reference otherwise.
-	var clipboard = _camera_controller.clipboard_contents
+	var clipboard: Dictionary = _camera_controller.clipboard_contents
 	if get_tree().get_multiplayer().is_server():
 		clipboard = clipboard.duplicate(true)
 
-	var offset = position - _camera_controller.clipboard_yank_position
+	var offset: Vector3 = position - _camera_controller.clipboard_yank_position
 
 	rpc_id(1, "request_paste_clipboard", clipboard, offset)
 
-func _on_CameraController_clipboard_yank(pieces: Array):
+func _on_CameraController_clipboard_yank(pieces: Array) -> void:
 	_append_piece_states(_camera_controller.clipboard_contents, pieces, false)
 
-func _on_CameraController_collect_pieces_requested(pieces: Array):
-	var names = []
-	for piece in pieces:
+func _on_CameraController_collect_pieces_requested(pieces: Array) -> void:
+	var names: Array = []
+	for piece: Node in pieces:
 		if piece is StackablePiece:
 			names.append(piece.name)
 	rpc_id(1, "request_collect_pieces", names)
 
-func _on_CameraController_container_release_random_requested(container: PieceContainer, n: int):
+func _on_CameraController_container_release_random_requested(container: PieceContainer, n: int) -> void:
 	rpc_id(1, "request_container_release_random", container.name, n, true)
 
-func _on_CameraController_container_release_these_requested(container: PieceContainer, names: Array):
-	var good_names = []
-	for check_name in names:
+func _on_CameraController_container_release_these_requested(container: PieceContainer, names: Array) -> void:
+	var good_names: Array = []
+	for check_name: Variant in names:
 		if check_name is String:
 			if container.has_piece(check_name):
 				good_names.append(check_name)
 	rpc_id(1, "request_container_release_these", container.name, good_names, true)
 
-func _on_CameraController_dealing_cards(stack: Stack, n: int):
+func _on_CameraController_dealing_cards(stack: Stack, n: int) -> void:
 	rpc_id(1, "request_deal_cards", stack.name, n)
 
-func _on_CameraController_erasing(pos1: Vector3, pos2: Vector3, size: float):
+func _on_CameraController_erasing(pos1: Vector3, pos2: Vector3, size: float) -> void:
 	_paint_plane.rpc_id(1, "request_push_paint_queue", pos1, pos2,
 		Color.TRANSPARENT, size)
 
-func _on_CameraController_hover_piece_requested(piece: Piece, offset: Vector3):
+func _on_CameraController_hover_piece_requested(piece: Piece, offset: Vector3) -> void:
 	rpc_id(1, "request_hover_piece", piece.name,
 		_camera_controller.get_hover_position(), offset)
 
-func _on_CameraController_hover_pieces_requested(pieces: Array, offsets: Array):
-	var names = []
-	for piece in pieces:
+func _on_CameraController_hover_pieces_requested(pieces: Array, offsets: Array) -> void:
+	var names: Array = []
+	for piece: Node in pieces:
 		if piece is Piece:
 			names.append(piece.name)
 	
@@ -2723,100 +2721,100 @@ func _on_CameraController_hover_pieces_requested(pieces: Array, offsets: Array):
 	rpc_id(1, "request_hover_pieces", names,
 		_camera_controller.get_hover_position(), offsets)
 
-func _on_CameraController_painting(pos1: Vector3, pos2: Vector3, color: Color, size: float):
+func _on_CameraController_painting(pos1: Vector3, pos2: Vector3, color: Color, size: float) -> void:
 	_paint_plane.rpc_id(1, "request_push_paint_queue", pos1, pos2,
 		color, size)
 
-func _on_CameraController_placing_hidden_area(point1: Vector2, point2: Vector2):
-	var size = (point2 - point1).abs()
+func _on_CameraController_placing_hidden_area(point1: Vector2, point2: Vector2) -> void:
+	var size: Vector2 = (point2 - point1).abs()
 	if size.x < HIDDEN_AREA_MIN_SIZE.x or size.y < HIDDEN_AREA_MIN_SIZE.y:
 		return
 	
 	rpc_id(1, "request_place_hidden_area", point1, point2)
 
-func _on_CameraController_pop_stack_requested(stack: Stack, n: int):
+func _on_CameraController_pop_stack_requested(stack: Stack, n: int) -> void:
 	rpc_id(1, "request_pop_stack", stack.name, n, true, 1.0)
 
-func _on_CameraController_removing_hidden_area(hidden_area: HiddenArea):
+func _on_CameraController_removing_hidden_area(hidden_area: HiddenArea) -> void:
 	if _hidden_areas.is_ancestor_of(hidden_area):
 		rpc_id(1, "request_remove_hidden_area", hidden_area.name)
 
-func _on_CameraController_removing_pieces(pieces: Array):
-	var piece_names = []
-	for piece in pieces:
+func _on_CameraController_removing_pieces(pieces: Array) -> void:
+	var piece_names: Array = []
+	for piece: Node in pieces:
 		if piece is Piece:
 			piece_names.append(piece.name)
 	rpc_id(1, "request_remove_pieces", piece_names)
 
-func _on_CameraController_selecting_all_pieces():
-	var pieces = _pieces.get_children()
+func _on_CameraController_selecting_all_pieces() -> void:
+	var pieces: Array[Node] = _pieces.get_children()
 	_camera_controller.append_selected_pieces(pieces)
 
-func _on_CameraController_setting_hidden_area_preview_points(point1: Vector2, point2: Vector2):
+func _on_CameraController_setting_hidden_area_preview_points(point1: Vector2, point2: Vector2) -> void:
 	_set_hidden_area_transform(_hidden_area_preview, point1, point2)
 
-func _on_CameraController_setting_hidden_area_preview_visible(is_visible: bool):
+func _on_CameraController_setting_hidden_area_preview_visible(is_visible: bool) -> void:
 	_hidden_area_preview.visible = is_visible
 	_hidden_area_preview.collision_layer = 1 if is_visible else 2
 
-func _on_CameraController_setting_hover_position_multiple(position: Vector3):
+func _on_CameraController_setting_hover_position_multiple(position: Vector3) -> void:
 	rpc_id(1, "set_hover_position_multiple", position)
 
-func _on_CameraController_setting_spawn_point(position: Vector3):
+func _on_CameraController_setting_spawn_point(position: Vector3) -> void:
 	emit_signal("setting_spawn_point", position)
 
-func _on_CameraController_spawning_fast_circle():
+func _on_CameraController_spawning_fast_circle() -> void:
 	if not _fast_circle.is_processing():
 		rpc_id(1, "request_spawn_fast_circle")
 
-func _on_CameraController_spawning_piece_at(position: Vector3):
+func _on_CameraController_spawning_piece_at(position: Vector3) -> void:
 	emit_signal("spawning_piece_at", position)
 
-func _on_CameraController_spawning_piece_in_container(container_name: String):
+func _on_CameraController_spawning_piece_in_container(container_name: String) -> void:
 	emit_signal("spawning_piece_in_container", container_name)
 
-func _on_CameraController_stack_collect_all_requested(stack: Stack, collect_stacks: bool):
+func _on_CameraController_stack_collect_all_requested(stack: Stack, collect_stacks: bool) -> void:
 	rpc_id(1, "request_stack_collect_all", stack.name, collect_stacks)
 
-func _on_GameUI_clear_paint():
+func _on_GameUI_clear_paint() -> void:
 	if not _paint_plane.is_inside_tree():
 		return
 	
 	_paint_plane.rpc_id(1, "request_clear_paint")
 
-func _on_GameUI_clear_pieces():
-	var piece_names = []
-	for piece in _pieces.get_children():
+func _on_GameUI_clear_pieces() -> void:
+	var piece_names: Array = []
+	for piece: Node in _pieces.get_children():
 		if piece is Piece:
 			piece_names.append(piece.name)
 	rpc_id(1, "request_remove_pieces", piece_names)
 	
-	for hidden_area in _hidden_areas.get_children():
+	for hidden_area: Node in _hidden_areas.get_children():
 		if hidden_area is HiddenArea:
 			rpc_id(1, "request_remove_hidden_area", hidden_area.name)
 
-func _on_GameUI_rotation_amount_updated(rotation_amount: float):
+func _on_GameUI_rotation_amount_updated(rotation_amount: float) -> void:
 	_camera_controller.set_piece_rotation_amount(rotation_amount)
 
-func _on_GameUI_undo_state():
+func _on_GameUI_undo_state() -> void:
 	rpc_id(1, "pop_undo_state")
 
-func _on_LimboCleanTimer_timeout():
+func _on_LimboCleanTimer_timeout() -> void:
 	call_deferred("_limbo_clean_pieces", false)
 
-func _on_Lobby_player_added(incoming_id: int):
+func _on_Lobby_player_added(incoming_id: int) -> void:
 	if get_tree().get_multiplayer().is_server() and incoming_id != 1:
 		# Players joining the game will need to be aware of any hovering pieces.
-		for piece in _pieces.get_children():
+		for piece: Node in _pieces.get_children():
 			if piece is Piece:
 				if piece.hover_player > 0:
 					piece.rpc_id(incoming_id, "start_hovering", piece.hover_player,
 							piece.hover_position, piece.hover_offset)
 
-		for player_id in _client_hover_pieces:
+		for player_id: int in _client_hover_pieces:
 			rpc_id(incoming_id, "set_client_hover_pieces", player_id,
 					_client_hover_pieces[player_id])
 
-func _on_Room_tree_exiting():
+func _on_Room_tree_exiting() -> void:
 	if not _paint_plane.get_parent():
 		_paint_plane.free()

@@ -28,8 +28,8 @@ extends VBoxContainer
 
 class_name ObjectPreviewGrid
 
-signal preview_clicked(preview, event)
-signal requesting_objects(start, length)
+signal preview_clicked(preview: ObjectPreview, event: InputEvent)
+signal requesting_objects(start: int, length: int)
 
 @export var columns: int = 1: get = get_columns, set = set_columns # (int, 1, 10)
 @export var rows: int = 1: get = get_rows, set = set_rows # (int, 1, 10)
@@ -48,7 +48,7 @@ var _page_label: Label
 var _next_button: Button
 var _last_button: Button
 
-var _object_preview = preload("res://Scenes/Game/UI/Previews/ObjectPreview.tscn")
+var _object_preview: PackedScene = preload("res://Scenes/Game/UI/Previews/ObjectPreview.tscn")
 
 # Get the number of columns in the grid.
 # Returns: The number of columns being displayed.
@@ -86,10 +86,10 @@ func provide_objects(objects: Array, after: int) -> void:
 	if is_inside_tree():
 		get_tree().call_group("preview_selected", "set_selected", false)
 	
-	for i in range(get_preview_count()):
+	for i: int in range(get_preview_count()):
 		var preview: ObjectPreview = _preview_container.get_child(i)
 		if i < objects.size():
-			var piece = objects[i]
+			var piece: Variant = objects[i]
 			if piece is Piece:
 				if not piece.is_inside_tree():
 					preview.set_piece(piece)
@@ -148,9 +148,9 @@ func set_rows(num_rows: int) -> void:
 	
 	_setup_previews()
 
-func _init():
+func _init() -> void:
 	# If we're in the editor, make sure there are no children when we start.
-	for child in get_children():
+	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
 	
@@ -167,7 +167,7 @@ func _init():
 	_preview_container.size_flags_vertical = SIZE_EXPAND_FILL
 	add_child(_preview_container)
 	
-	var hbox = HBoxContainer.new()
+	var hbox: HBoxContainer = HBoxContainer.new()
 	hbox.size_flags_horizontal = SIZE_EXPAND_FILL
 	add_child(hbox)
 	
@@ -206,11 +206,11 @@ func _request_objects(start: int) -> void:
 
 # Setup the previews in the grid container.
 func _setup_previews() -> void:
-	var current_children = _preview_container.get_child_count()
-	var target_children = get_preview_count()
+	var current_children: int = _preview_container.get_child_count()
+	var target_children: int = get_preview_count()
 	
 	while current_children < target_children:
-		var preview = _object_preview.instantiate()
+		var preview: ObjectPreview = _object_preview.instantiate()
 		if not Engine.is_editor_hint():
 			preview.allow_multiple_select = true
 		preview.gui_input.connect(_on_preview_clicked.bind(preview))
@@ -219,26 +219,26 @@ func _setup_previews() -> void:
 		current_children += 1
 	
 	while current_children > target_children:
-		var child = _preview_container.get_child(current_children - 1)
+		var child: Node = _preview_container.get_child(current_children - 1)
 		_preview_container.remove_child(child)
 		child.queue_free()
 		
 		current_children -= 1
 
-func _on_first_button_pressed():
+func _on_first_button_pressed() -> void:
 	_request_objects(0)
 
-func _on_previous_button_pressed():
+func _on_previous_button_pressed() -> void:
 	_request_objects(int(max(0, _start - get_preview_count())))
 
-func _on_next_button_pressed():
-	var max_start = _page_last * get_preview_count()
+func _on_next_button_pressed() -> void:
+	var max_start: int = _page_last * get_preview_count()
 	_request_objects(int(min(_start + get_preview_count(), max_start)))
 
-func _on_last_button_pressed():
+func _on_last_button_pressed() -> void:
 	_request_objects(_page_last * get_preview_count())
 
-func _on_preview_clicked(event: InputEvent, preview: ObjectPreview):
+func _on_preview_clicked(event: InputEvent, preview: ObjectPreview) -> void:
 	if event is InputEventMouseButton:
 		# Forward the signal outside the grid.
 		emit_signal("preview_clicked", preview, event)

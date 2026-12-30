@@ -32,9 +32,7 @@ enum {
 	MODE_SINGLEPLAYER
 }
 
-const LOADING_BLOCK_TIME = 20
-
-var error_reporter = null
+const LOADING_BLOCK_TIME: int = 20
 
 var system_locale: String = ""
 
@@ -42,7 +40,7 @@ var censoring_profanity: bool = true: set = set_censoring_profanity
 
 # Throttle the piece state transmissions if there are many active physics
 # objects.
-const SRV_PIECE_UPDATE_TRANSMIT_LIMIT = 20
+const SRV_PIECE_UPDATE_TRANSMIT_LIMIT: int = 20
 var srv_num_physics_frames_per_state_update: int = 1
 
 # Do not send state updates to players if they are not ready.
@@ -51,7 +49,7 @@ var srv_state_update_blacklist: Array = []
 var _current_scene: Node = null
 var _loaded_scene: String = ""
 var _loader_args: Dictionary = {}
-var _wait_frames = 0
+var _wait_frames: int = 0
 
 var _profanity_list: Array = []
 
@@ -59,28 +57,28 @@ var _profanity_list: Array = []
 # Returns: A (hopefully) profanity-less string.
 # string: The string to censor.
 func censor_profanity(string: String) -> String:
-	var lower_string = string.to_lower()
+	var lower_string: String = string.to_lower()
 	
 	# We are assuming the profanity list is in alphabetical order, and thus
 	# prefixes will come first.
-	for i in range(_profanity_list.size() - 1, -1, -1):
-		var profanity = _profanity_list[i].to_lower()
-		var j = 0
+	for i: int in range(_profanity_list.size() - 1, -1, -1):
+		var profanity: String = _profanity_list[i].to_lower()
+		var j: int = 0
 		while j >= 0:
 			j = lower_string.rfind(profanity)
 			if j >= 0:
-				var censor = false
+				var censor: bool = false
 				if lower_string.length() == profanity.length():
 					censor = true
 				elif j == 0:
 					# Most control and punctuation characters are below 65.
-					if lower_string.ord_at(profanity.length()) < 65:
+					if lower_string.unicode_at(profanity.length()) < 65:
 						censor = true
 				elif j == lower_string.length() - profanity.length():
-					if lower_string.ord_at(j - 1) < 65:
+					if lower_string.unicode_at(j - 1) < 65:
 						censor = true
 				else:
-					if lower_string.ord_at(j - 1) < 65 and lower_string.ord_at(j + profanity.length()) < 65:
+					if lower_string.unicode_at(j - 1) < 65 and lower_string.unicode_at(j + profanity.length()) < 65:
 						censor = true
 				
 				if censor:
@@ -92,21 +90,21 @@ func censor_profanity(string: String) -> String:
 
 # Rotate the volume of a bounding box to create a new bounding box.
 func rotate_bounding_box(size: Vector3, basis: Basis) -> Vector3:
-	var corner_0 = basis * size
-	var corner_x = (corner_0 - 2 * size.x * basis.x).abs()
-	var corner_y = (corner_0 - 2 * size.y * basis.y).abs()
-	var corner_z = (corner_0 - 2 * size.z * basis.z).abs()
+	var corner_0: Vector3 = basis * size
+	var corner_x: Vector3 = (corner_0 - 2 * size.x * basis.x).abs()
+	var corner_y: Vector3 = (corner_0 - 2 * size.y * basis.y).abs()
+	var corner_z: Vector3 = (corner_0 - 2 * size.z * basis.z).abs()
 	corner_0 = corner_0.abs()
 	
-	var max_x = max(corner_0.x, corner_x.x)
+	var max_x: float = max(corner_0.x, corner_x.x)
 	max_x = max(max_x, corner_y.x)
 	max_x = max(max_x, corner_z.x)
 	
-	var max_y = max(corner_0.y, corner_x.y)
+	var max_y: float = max(corner_0.y, corner_x.y)
 	max_y = max(max_y, corner_y.y)
 	max_y = max(max_y, corner_z.y)
 	
-	var max_z = max(corner_0.z, corner_x.z)
+	var max_z: float = max(corner_0.z, corner_x.z)
 	max_z = max(max_z, corner_y.z)
 	max_z = max(max_z, corner_z.z)
 	
@@ -115,11 +113,11 @@ func rotate_bounding_box(size: Vector3, basis: Basis) -> Vector3:
 # Set whether the game will censor profanity in player-generated text.
 # censor: If the game will censor profanity.
 func set_censoring_profanity(censor: bool) -> void:
-	var emit_after = (censor != censoring_profanity)
+	var emit_after: bool = (censor != censoring_profanity)
 	censoring_profanity = censor
 	
 	if emit_after:
-		emit_signal("censor_changed")
+		censor_changed.emit()
 
 # Start the game as a client.
 # room_code: The room code to connect to.
@@ -161,8 +159,8 @@ func start_main_menu_with_error(error: String) -> void:
 		"error": error
 	})
 
-func _ready():
-	var root = get_tree().get_root()
+func _ready() -> void:
+	var root: Node = get_tree().get_root()
 	_current_scene = root.get_child(root.get_child_count() - 1)
 	
 	set_process(false)
@@ -172,18 +170,18 @@ func _ready():
 	
 	_profanity_list = preload("res://Text/Profanity.tres").text.split("\n", false)
 
-func _process(_delta):
+func _process(_delta: float) -> void:
 	if _wait_frames > 0:
 		_wait_frames -= 1
 		return
 	
-	var time = Time.get_ticks_msec()
+	var time: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() < time + LOADING_BLOCK_TIME:
-		var progress = []
-		var err = ResourceLoader.load_threaded_get_status(_loaded_scene, progress)
+		var progress: Array[float] = []
+		var err: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_loaded_scene, progress)
 		
 		if err == ResourceLoader.THREAD_LOAD_LOADED:
-			var scene = ResourceLoader.load_threaded_get(_loaded_scene)
+			var scene: Resource = ResourceLoader.load_threaded_get(_loaded_scene)
 			call_deferred("_set_scene", scene.instantiate(), _loader_args)
 			
 			set_process(false)
@@ -218,7 +216,7 @@ func _goto_scene(path: String, args: Dictionary) -> void:
 	
 	# Load the loading scene so the player can see the progress in loading the
 	# new scene.
-	var loading_scene = preload("res://Scenes/Loading.tscn").instantiate()
+	var loading_scene: Node = preload("res://Scenes/Loading.tscn").instantiate()
 	call_deferred("_set_scene", loading_scene, { "mode": MODE_NONE })
 	
 	set_process(true)
@@ -270,7 +268,7 @@ func _set_scene(scene: Node, args: Dictionary) -> void:
 			push_error("Invalid mode " + str(args["mode"]) + "!")
 			return
 	
-	var root = get_tree().get_root()
+	var root: Node = get_tree().get_root()
 	
 	# Free the current scene - this should not be done during the main loop!
 	root.remove_child(_current_scene)

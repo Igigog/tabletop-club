@@ -24,7 +24,7 @@ extends Button
 
 class_name BindButton
 
-signal rebinding_action(action)
+signal rebinding_action(action: String)
 
 @export var action: String
 var input_event: InputEvent = null
@@ -42,10 +42,10 @@ func get_button_input_event() -> InputEvent:
 func update_text() -> void:
 	text = BindManager.get_input_event_text(get_button_input_event())
 
-func _ready():
+func _ready() -> void:
 	pressed.connect(_on_pressed)
 	
 	update_text()
 
 func _on_pressed() -> void:
-	emit_signal("rebinding_action", action)
+	rebinding_action.emit(action)

@@ -22,15 +22,15 @@
 
 extends Control
 
-@onready var _animation_player = $CenterContainer/GodotLogo/AnimationPlayer
+@onready var _animation_player: AnimationPlayer = $CenterContainer/GodotLogo/AnimationPlayer
 
-func _ready():
+func _ready() -> void:
 	# TODO: Try to load all of the options without needing the OptionsMenu scene
 	# hidden in the splash screen.
 	var locale: String = ""
 	var skip_splash_screen: bool = false
 	
-	var options_file = ConfigFile.new()
+	var options_file: ConfigFile = ConfigFile.new()
 	if options_file.load("user://options.cfg") == OK:
 		locale = options_file.get_value("general", "language", "")
 		skip_splash_screen = options_file.get_value("general",
@@ -45,11 +45,11 @@ func _ready():
 	else:
 		_animation_player.play("FadeInAndOut")
 
-func _unhandled_input(event: InputEvent):
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or \
 		event is InputEventScreenTouch or \
 		event is InputEventKey:
 			Global.start_importing_assets()
 
-func _on_AnimationPlayer_animation_finished(_anim_name: String):
+func _on_AnimationPlayer_animation_finished(_anim_name: String) -> void:
 	Global.start_importing_assets()

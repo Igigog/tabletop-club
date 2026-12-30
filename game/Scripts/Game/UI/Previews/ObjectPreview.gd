@@ -24,25 +24,25 @@ extends Preview
 
 class_name ObjectPreview
 
-@onready var _camera = $PreviewContainer/SubViewportContainer/SubViewport/Camera3D
-@onready var _label = $LabelContainer/Label
-@onready var _label_container = $LabelContainer
-@onready var _stack_icon = $PreviewContainer/StackIcon
-@onready var _viewport = $PreviewContainer/SubViewportContainer/SubViewport
+@onready var _camera: Camera3D = $PreviewContainer/SubViewportContainer/SubViewport/Camera3D
+@onready var _label: Label = $LabelContainer/Label
+@onready var _label_container: ScrollContainer = $LabelContainer
+@onready var _stack_icon: TextureRect = $PreviewContainer/StackIcon
+@onready var _viewport: SubViewport = $PreviewContainer/SubViewportContainer/SubViewport
 
-const LABEL_WAIT_TIME = 3.0
-const LABEL_MOVE_DELAY = 0.0625
-const REVOLUTIONS_PER_SECOND = 0.25
-const TOOLTIP_MAX_LENGTH = 80
-const TOOLTIP_MAX_LINES = 4
-const X_ROTATION = PI / 4
+const LABEL_WAIT_TIME: float = 3.0
+const LABEL_MOVE_DELAY: float = 0.0625
+const REVOLUTIONS_PER_SECOND: float = 0.25
+const TOOLTIP_MAX_LENGTH: int = 80
+const TOOLTIP_MAX_LINES: int = 4
+const X_ROTATION: float = PI / 4
 
 var _piece: Piece = null
 
-var _label_direction_moving = 1
-var _label_time_since_move = 0.0
-var _label_time_waiting = 0.0
-var _piece_factory_order = -1
+var _label_direction_moving: int = 1
+var _label_time_since_move: float = 0.0
+var _label_time_waiting: float = 0.0
+var _piece_factory_order: int = -1
 var _piece_to_add: Piece = null
 
 # Get the name of the piece node this preview is displaying.
@@ -63,18 +63,18 @@ func set_piece(piece: Piece) -> void:
 # piece_entry: The entry used to populate the details.
 func set_piece_details(piece_entry: Dictionary) -> void:
 	_entry = piece_entry
-	var locale = TranslationServer.get_locale()
+	var locale: String = TranslationServer.get_locale()
 	
-	var display_name = ""
-	var name_locale = "name_%s" % locale
+	var display_name: String = ""
+	var name_locale: String = "name_%s" % locale
 	if piece_entry.has(name_locale):
 		display_name = piece_entry[name_locale]
 	else:
 		display_name = piece_entry["name"]
 	
-	var tooltip_text = display_name
+	var tooltip_text: String = display_name
 	
-	var desc_locale = "desc_%s" % locale
+	var desc_locale: String = "desc_%s" % locale
 	if piece_entry.has(desc_locale):
 		tooltip_text += "\n" + _truncate_string(piece_entry[desc_locale])
 	elif not piece_entry["desc"].is_empty():
@@ -113,7 +113,7 @@ func set_piece_display(piece: Piece) -> void:
 		ResourceManager.queue_free_object(_piece_to_add)
 	_piece_to_add = piece
 
-func _ready():
+func _ready() -> void:
 	# We connect the signal here because we don't want the editor to connect
 	# the signal when this is inside an ObjectPreviewGrid (which is an editor
 	# script).
@@ -122,7 +122,7 @@ func _ready():
 	
 	PieceFactory.finished.connect(_on_PieceFactory_finished)
 
-func _process(delta):
+func _process(delta: float) -> void:
 	# Only add a piece to the display if we're not waiting to remove a piece.
 	if _piece_to_add and not RenderingServer.frame_post_draw.is_connected(_on_frame_post_draw):
 		# If the previous piece has been fully removed, we're safe to add the
@@ -145,8 +145,8 @@ func _process(delta):
 			_viewport.add_child(_piece)
 			
 			# Adjust the camera's position so it can see the entire piece.
-			var scale = _piece.get_size()
-			var piece_height = scale.y
+			var scale: Vector3 = _piece.get_size()
+			var piece_height: float = scale.y
 			
 			if _piece is Card:
 				piece_height = 0
@@ -154,15 +154,15 @@ func _process(delta):
 				if _piece.is_card_stack():
 					piece_height = 0
 			
-			var piece_radius = max(scale.x, scale.z) / 2
+			var piece_radius: float = max(scale.x, scale.z) / 2
 			
-			var x_cos = cos(X_ROTATION)
-			var x_sin = sin(X_ROTATION)
-			var display_height = 2 * piece_radius * x_sin + piece_height * x_cos
-			var display_radius = piece_radius * x_cos + 0.5 * piece_height * x_sin
+			var x_cos: float = cos(X_ROTATION)
+			var x_sin: float = sin(X_ROTATION)
+			var display_height: float = 2 * piece_radius * x_sin + piece_height * x_cos
+			var display_radius: float = piece_radius * x_cos + 0.5 * piece_height * x_sin
 			
-			var theta = deg_to_rad(_camera.fov)
-			var dist = 1 + display_radius + (display_height / (2 * tan(theta / 2)))
+			var theta: float = deg_to_rad(_camera.fov)
+			var dist: float = 1 + display_radius + (display_height / (2 * tan(theta / 2)))
 			_camera.position.z = dist
 			
 			_viewport.disable_3d = false
@@ -174,7 +174,7 @@ func _process(delta):
 			_clear_gui(false)
 
 	if _piece:
-		var delta_theta = 2 * PI * REVOLUTIONS_PER_SECOND * delta
+		var delta_theta: float = 2 * PI * REVOLUTIONS_PER_SECOND * delta
 		_piece.rotate_object_local(Vector3.UP, delta_theta)
 	
 	if not _label.text.is_empty() and _label_container.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
@@ -185,7 +185,7 @@ func _process(delta):
 			while _label_time_since_move > LABEL_MOVE_DELAY:
 				_label_time_since_move -= LABEL_MOVE_DELAY
 				
-				var old_scroll = _label_container.scroll_horizontal
+				var old_scroll: int = _label_container.scroll_horizontal
 				_label_container.scroll_horizontal += _label_direction_moving
 				if _label_container.scroll_horizontal == old_scroll:
 					# The scroll has reached an endpoint.
@@ -224,7 +224,7 @@ func _remove_piece() -> void:
 	# There should only ever be at most one child piece, but since we only
 	# use a reference to one piece, _piece, remove all child pieces just in
 	# case one escapes the _piece reference.
-	for child in _viewport.get_children():
+	for child: Node in _viewport.get_children():
 		if child is RigidBody3D:
 			# Removing the piece from the scene tree early sometimes causes
 			# errors when the _physics_process notification fires, and it is
@@ -256,8 +256,8 @@ func _set_selected_gui(selected: bool) -> void:
 # Returns: The truncated string.
 # string: The string to truncate to a reasonable length.
 func _truncate_string(string: String) -> String:
-	var num_lines = 1
-	var index = 0
+	var num_lines: int = 1
+	var index: int = 0
 	
 	while index < string.length():
 		if index >= TOOLTIP_MAX_LENGTH:
@@ -275,18 +275,18 @@ func _truncate_string(string: String) -> String:
 	else:
 		return string.substr(0, index) + "…"
 
-func _on_frame_post_draw():
+func _on_frame_post_draw() -> void:
 	_remove_piece()
 	RenderingServer.frame_post_draw.disconnect(_on_frame_post_draw)
 
-func _on_PieceFactory_finished(order: int, piece: Piece):
+func _on_PieceFactory_finished(order: int, piece: Piece) -> void:
 	if order == _piece_factory_order:
 		set_piece_display(piece)
 		PieceFactory.accept(order)
 		
 		_piece_factory_order = -1
 
-func _on_tree_exiting():
+func _on_tree_exiting() -> void:
 	PieceFactory.finished.disconnect(_on_PieceFactory_finished)
 	
 	if _piece_to_add != null:

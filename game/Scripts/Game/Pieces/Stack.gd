@@ -53,8 +53,8 @@ enum {
 # This should only be useful for stacks of cards.
 var over_hands: Array = []
 
-var _collision_unit_height = 0
-var _mesh_unit_height = 0
+var _collision_unit_height: float = 0
+var _mesh_unit_height: float = 0
 
 # Add a piece to the stack.
 # piece_entry: The piece entry of the piece to add.
@@ -64,7 +64,7 @@ var _mesh_unit_height = 0
 func add_piece(piece_entry: Dictionary, piece_transform: Transform3D,
 	on: int = STACK_AUTO, flip: int = FLIP_AUTO) -> void:
 	
-	var on_top = false
+	var on_top: bool = false
 	match on:
 		STACK_AUTO:
 			if transform.origin.y < piece_transform.origin.y:
@@ -78,9 +78,9 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform3D,
 		_:
 			push_error("Invalid stack option %d!" % on)
 			return
-	var pos = get_piece_count() if on_top else 0
+	var pos: int = get_piece_count() if on_top else 0
 	
-	var flip_y = false
+	var flip_y: bool = false
 	match flip:
 		FLIP_AUTO:
 			flip_y = is_piece_flipped(piece_transform)
@@ -92,24 +92,24 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform3D,
 			push_error("Invalid flip option %d!" % flip)
 			return
 	
-	var collision_shape = get_collision_shape()
+	var collision_shape: CollisionShape3D = get_collision_shape()
 	if is_empty():
 		self.piece_entry = piece_entry
 		
 		var new_shape: Shape3D = null
-		var piece_instance = PieceBuilder.build_piece(piece_entry, false)
+		var piece_instance: Piece = PieceBuilder.build_piece(piece_entry, false)
 		
-		var piece_collision_shapes = piece_instance.get_collision_shapes()
+		var piece_collision_shapes: Array[CollisionShape3D] = piece_instance.get_collision_shapes()
 		if piece_collision_shapes.size() != 1:
 			push_error("Piece must have only and only one collision shape!")
 			return
-		var piece_collision_shape = piece_collision_shapes[0]
+		var piece_collision_shape: CollisionShape3D = piece_collision_shapes[0]
 		
-		var piece_mesh_instances = piece_instance.get_mesh_instances()
+		var piece_mesh_instances: Array[MeshInstance3D] = piece_instance.get_mesh_instances()
 		if piece_mesh_instances.size() != 1:
 			push_error("Piece must have one and only one mesh instance!")
 			return
-		var piece_mesh_instance = piece_mesh_instances[0]
+		var piece_mesh_instance: MeshInstance3D = piece_mesh_instances[0]
 		
 		if piece_collision_shape.shape is BoxShape3D:
 			new_shape = BoxShape3D.new()
@@ -135,13 +135,13 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform3D,
 			
 			_mesh_unit_height = piece_collision_shape.scale.y * piece_mesh_instance.scale.y
 			
-			var outline_mesh_instance = get_outline_mesh_instance()
+			var outline_mesh_instance: MeshInstance3D = get_outline_mesh_instance()
 			if new_shape is BoxShape3D:
-				var cube_mesh = BoxMesh.new()
+				var cube_mesh: BoxMesh = BoxMesh.new()
 				cube_mesh.size = Vector3.ONE
 				outline_mesh_instance.mesh = cube_mesh
 			elif new_shape is CylinderShape3D:
-				var cylinder_mesh = CylinderMesh.new()
+				var cylinder_mesh: CylinderMesh = CylinderMesh.new()
 				cylinder_mesh.bottom_radius = 0.5
 				cylinder_mesh.top_radius = 0.5
 				cylinder_mesh.height = 1.0
@@ -156,9 +156,9 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform3D,
 		
 		piece_instance.free()
 	else:
-		var current_height = get_total_height()
-		var new_height = _mesh_unit_height * get_piece_count()
-		var extra_height = max(new_height - current_height, 0)
+		var current_height: float = get_total_height()
+		var new_height: float = _mesh_unit_height * get_piece_count()
+		var extra_height: float = max(new_height - current_height, 0)
 		
 		if collision_shape.shape is BoxShape3D:
 			collision_shape.shape.extents.y += (extra_height / 2)
@@ -189,7 +189,7 @@ func is_empty() -> bool:
 # Get the collision shape of the stack.
 # Returns: The stack's collision shape.
 func get_collision_shape() -> CollisionShape3D:
-	var node = get_node(NodePath(collision_shape_path))
+	var node: Node = get_node(NodePath(collision_shape_path))
 	if node is CollisionShape3D:
 		return node
 	
@@ -198,7 +198,7 @@ func get_collision_shape() -> CollisionShape3D:
 # Get the outline mesh instance of the stack.
 # Returns: The stack's outline mesh instance.
 func get_outline_mesh_instance() -> MeshInstance3D:
-	var node = get_node(NodePath(outline_mesh_path))
+	var node: Node = get_node(NodePath(outline_mesh_path))
 	if node is MeshInstance3D:
 		return node
 	
@@ -212,19 +212,19 @@ func get_piece_count() -> int:
 # Get the current list of pieces in the stack.
 # Returns: An array of dictionaries for every piece, containing "piece_entry"
 # and "flip_y" elements.
-func get_pieces() -> Array:
+func get_pieces() -> Array[Dictionary]:
 	return []
 
 # Get the size of the stack.
 # Returns: A Vector3 representing the size of the stack in all three axes.
 func get_size() -> Vector3:
-	var collision_scale = get_collision_shape().scale
+	var collision_scale: Vector3 = get_collision_shape().scale
 	return Vector3(collision_scale.x, get_total_height(), collision_scale.z)
 
 # Get the height of the collision shape.
 # Returns: The height of the collision shape.
 func get_total_height() -> float:
-	var shape = get_collision_shape().shape
+	var shape: Shape3D = get_collision_shape().shape
 	
 	if shape is BoxShape3D:
 		return 2.0 * shape.extents.y
@@ -272,7 +272,7 @@ func is_piece_flipped(piece_transform: Transform3D) -> bool:
 # an empty dictionary if the stack is empty.
 # from: Where to pop the stack from.
 func pop_piece(from: int = STACK_AUTO) -> Dictionary:
-	var pos = pop_index(from)
+	var pos: int = pop_index(from)
 	if pos < 0:
 		return {}
 	
@@ -308,12 +308,12 @@ func pop_index(from: int = STACK_AUTO) -> int:
 		push_error("Cannot remove index %d from the stack!" % index)
 		return {}
 	
-	var current_height = get_total_height()
-	var new_height = _mesh_unit_height * (get_piece_count() - 1)
+	var current_height: float = get_total_height()
+	var new_height: float = _mesh_unit_height * (get_piece_count() - 1)
 	new_height = max(new_height, _collision_unit_height)
-	var height_lost = max(current_height - new_height, 0)
+	var height_lost: float = max(current_height - new_height, 0)
 	
-	var collision_shape = get_collision_shape()
+	var collision_shape: CollisionShape3D = get_collision_shape()
 	if collision_shape.shape is BoxShape3D:
 		collision_shape.shape.extents.y -= (height_lost / 2)
 	elif collision_shape.shape is CylinderShape3D:
@@ -334,7 +334,7 @@ func pop_index(from: int = STACK_AUTO) -> int:
 		if chip_remove_sounds != null:
 			play_effect(chip_remove_sounds.random_stream())
 	
-	var piece_meta = _remove_piece_at_pos(index)
+	var piece_meta: Dictionary = _remove_piece_at_pos(index)
 	mass -= piece_meta["piece_entry"]["mass"]
 	
 	return piece_meta
@@ -351,8 +351,8 @@ func pop_index(from: int = STACK_AUTO) -> int:
 
 # Request the server to shuffle the stack.
 @rpc("any_peer", "call_local") func request_shuffle() -> void:
-	var order = []
-	for i in range(get_piece_count()):
+	var order: Array[int] = []
+	for i: int in range(get_piece_count()):
 		order.append(i)
 	
 	randomize()
@@ -363,19 +363,19 @@ func pop_index(from: int = STACK_AUTO) -> int:
 # Request the server to sort the stack by a given key in the item's entries.
 # key: The key whose values to sort.
 @rpc("any_peer", "call_local") func request_sort(key: String) -> void:
-	var index = 0
-	var items = []
-	var num_numbers = 0
-	var num_strings = 0
-	for piece_meta in get_pieces():
-		var piece_entry = piece_meta["piece_entry"]
-		var piece_name = piece_entry["name"]
+	var index: int = 0
+	var items: Array[Dictionary] = []
+	var num_numbers: int = 0
+	var num_strings: int = 0
+	for piece_meta: Dictionary in get_pieces():
+		var piece_entry: Dictionary = piece_meta["piece_entry"]
+		var piece_name: String = piece_entry["name"]
 		
 		if not piece_entry.has(key):
 			push_error("Cannot sort stack, entry of piece %s has no key %s!" % [piece_name, key])
 			return
 		
-		var value = piece_entry[key]
+		var value: Variant = piece_entry[key]
 		if value == null:
 			push_error("Cannot sort stack, value of piece %s is null!" % piece_name)
 			return
@@ -396,15 +396,15 @@ func pop_index(from: int = STACK_AUTO) -> int:
 	
 	if num_numbers > 0 and num_strings > 0:
 		push_warning("Stack values are a mixture of numbers and strings, converting values to strings.")
-		for item in items:
+		for item: Dictionary in items:
 			if not item["value"] is String:
 				item["value"] = str(item["value"])
 	
-	var items2 = items.duplicate()
+	var items2: Array[Dictionary] = items.duplicate()
 	_merge_sort(items, items2, 0, items.size())
 	
-	var order = []
-	for item in items:
+	var order: Array[int] = []
+	for item: Dictionary in items:
 		order.push_back(item["index"])
 	
 	rpc("set_piece_order", order)
@@ -423,8 +423,8 @@ func pop_index(from: int = STACK_AUTO) -> int:
 			play_effect(chip_shuffle_sounds.random_stream())
 
 # Add the outline material to the outline mesh instance.
-func setup_outline_material():
-	var outline_shader = preload("res://Shaders/OutlineShader.gdshader")
+func setup_outline_material() -> void:
+	var outline_shader: Shader = preload("res://Shaders/OutlineShader.gdshader")
 	
 	_outline_material = ShaderMaterial.new()
 	_outline_material.shader = outline_shader
@@ -432,11 +432,11 @@ func setup_outline_material():
 	
 	get_outline_mesh_instance().set_surface_override_material(0, _outline_material)
 
-func _ready():
+func _ready() -> void:
 	super._ready()
 	_expose_albedo_color = false
 
-func _physics_process(_delta):
+func _physics_process(_delta: float) -> void:
 	# If the stack is being shaken, then get the server to send a list of
 	# shuffled names to each client (including itself).
 	if get_tree().get_multiplayer().is_server() and is_being_shaked():
@@ -465,16 +465,16 @@ func _merge_sort(array: Array, copy: Array, begin: int, end: int) -> void:
 	if end - begin <= 1:
 		return
 	
-	var middle = int(float(begin + end) / 2)
+	var middle: int = int(float(begin + end) / 2)
 	
 	_merge_sort(copy, array, begin, middle)
 	_merge_sort(copy, array, middle, end)
 	
-	var i = begin
-	var j = middle
+	var i: int = begin
+	var j: int = middle
 	
-	for k in range(begin, end):
-		var increment_i = false
+	for k: int in range(begin, end):
+		var increment_i: bool = false
 		if i < middle:
 			if j >= end:
 				increment_i = true
@@ -482,7 +482,7 @@ func _merge_sort(array: Array, copy: Array, begin: int, end: int) -> void:
 				# If the values are the same, fall back on the name for sorting.
 				# This way, if there are lots of pieces with the same value, they
 				# should not be a subset of pieces that are effectively random.
-				var less_than_or_equal = true
+				var less_than_or_equal: bool = true
 				if copy[i]["value"] == copy[j]["value"]:
 					less_than_or_equal = (copy[i]["name"] <= copy[j]["name"])
 				else:

@@ -33,7 +33,7 @@ func cache() -> void:
 		push_error("Internal entry path is empty!")
 		return
 	
-	var piece_entry = AssetDB.search_path(_entry_path)
+	var piece_entry: Dictionary = AssetDB.search_path(_entry_path)
 	if piece_entry.is_empty():
 		push_error("Entry path '%s' does not exist in the AssetDB!" % _entry_path)
 		return
@@ -56,17 +56,17 @@ func cache() -> void:
 	# Set the name of the root node to the name of the piece.
 	piece.name = _entry_path.get_file()
 	
-	var packed_scene = PackedScene.new()
+	var packed_scene: PackedScene = PackedScene.new()
 	packed_scene.pack(piece)
 	ResourceSaver.save(packed_scene, _cache_path() + "." + _scene_ext())
 	
 	ResourceManager.free_object(piece)
 	
 	if ProjectSettings.has_setting("application/config/version"):
-		var version_path = _cache_path() + ".version"
+		var version_path: String = _cache_path() + ".version"
 		
-		var version_file = FileAccess.open(version_path, FileAccess.WRITE)
-		var err = FileAccess.get_open_error()
+		var version_file: FileAccess = FileAccess.open(version_path, FileAccess.WRITE)
+		var err: Error = FileAccess.get_open_error()
 		if err == OK:
 			version_file.store_line(ProjectSettings.get_setting("application/config/version"))
 			version_file.close()
@@ -80,21 +80,21 @@ func exists() -> bool:
 		push_error("Internal entry path is empty!")
 		return false
 	
-	var scene_path = _cache_path() + "." + _scene_ext()
+	var scene_path: String = _cache_path() + "." + _scene_ext()
 	
 	if not FileAccess.file_exists(scene_path):
 		return false
 	
 	if ProjectSettings.has_setting("application/config/version"):
-		var version_path = _cache_path() + ".version"
+		var version_path: String = _cache_path() + ".version"
 		if not FileAccess.file_exists(version_path):
 			return false
 		
-		var file = FileAccess.open(version_path, FileAccess.READ)
+		var file: FileAccess = FileAccess.open(version_path, FileAccess.READ)
 		if FileAccess.get_open_error() != OK:
 			return false
 		
-		var piece_version = file.get_line()
+		var piece_version: String = file.get_line()
 		file.close()
 		
 		if piece_version != ProjectSettings.get_setting("application/config/version"):
@@ -108,7 +108,7 @@ func get_scene() -> RigidBody3D:
 	if not exists():
 		return null
 	
-	var scene_path = _cache_path() + "." + _scene_ext()
+	var scene_path: String = _cache_path() + "." + _scene_ext()
 	var packed_scene: PackedScene = ResourceManager.load_res(scene_path)
 	if not packed_scene.can_instantiate():
 		push_error("Cache '%s' has no nodes!" % scene_path)
@@ -135,7 +135,7 @@ static func should_cache(piece_entry: Dictionary) -> bool:
 
 # entry_path: The entry path of the cached piece we want to access.
 # thumbnail: If true, access the thumbnail version of the given piece.
-func _init(entry_path: String, thumbnail: bool = false):
+func _init(entry_path: String, thumbnail: bool = false) -> void:
 	if not AssetDB.search_path(entry_path).is_empty():
 		_entry_path = entry_path
 		_is_thumbnail = thumbnail
@@ -144,7 +144,7 @@ func _init(entry_path: String, thumbnail: bool = false):
 
 # Get the base path for all cache files for this piece.
 func _cache_path() -> String:
-	var extension = "tmb_cache" if _is_thumbnail else "cache"
+	var extension: String = "tmb_cache" if _is_thumbnail else "cache"
 	return "user://assets/%s.%s" % [_entry_path, extension]
 
 func _scene_ext() -> String:

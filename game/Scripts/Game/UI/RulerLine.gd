@@ -21,9 +21,10 @@
 # SOFTWARE.
 
 extends Control
+class_name RulerLine
 
-@onready var _label = $Label
-@onready var _texture = $Texture2D
+@onready var _label: Label = $Label
+@onready var _texture: TextureRect = $Texture2D
 
 var is_metric: bool = true
 var point1: Vector3
@@ -46,34 +47,34 @@ func set_label_visible(is_visible: bool) -> void:
 # Update the position and scale of the ruler on the screen.
 # camera: The camera being used.
 func update_ruler(camera: Camera3D) -> void:
-	var line_behind_camera = camera.is_position_behind(point1) or camera.is_position_behind(point2)
+	var line_behind_camera: bool = camera.is_position_behind(point1) or camera.is_position_behind(point2)
 	if _make_label_visible:
 		_label.visible = not line_behind_camera
 	else:
 		_label.visible = false
 	
 	if not line_behind_camera:
-		var point1_2d = camera.unproject_position(point1)
-		var point2_2d = camera.unproject_position(point2)
-		var line = point2_2d - point1_2d
+		var point1_2d: Vector2 = camera.unproject_position(point1)
+		var point2_2d: Vector2 = camera.unproject_position(point2)
+		var line: Vector2 = point2_2d - point1_2d
 		_texture.position = point1_2d
 		_texture.size.x = line.length()
 		if line.x != 0:
-			var angle = atan(line.y / line.x)
+			var angle: float = atan(line.y / line.x)
 			if line.x < 0:
 				angle += PI
 			_texture.rotation = angle
 		
 		if _label.visible:
 			_label.position = point2_2d
-			var measure_cm = (point2 - point1).length() * scaling_factor
+			var measure_cm: float = (point2 - point1).length() * scaling_factor
 			
 			if is_metric:
-				var measure_m = measure_cm / 100.0
+				var measure_m: float = measure_cm / 100.0
 				_label.text = "%.1f cm\n%.2f m" % [measure_cm, measure_m]
 			else:
-				var measure_in = 0.3937008 * measure_cm
-				var measure_ft = measure_in / 12.0
+				var measure_in: float = 0.3937008 * measure_cm
+				var measure_ft: float = measure_in / 12.0
 				_label.text = "%.1f in\n%.2f ft" % [measure_in, measure_ft]
 	else:
 		_texture.size.x = 0

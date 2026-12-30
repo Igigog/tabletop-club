@@ -24,7 +24,7 @@ extends SpeakerPiece
 
 class_name TimerPiece
 
-signal mode_changed(new_mode)
+signal mode_changed(new_mode: int)
 signal timer_paused()
 signal timer_resumed()
 
@@ -34,12 +34,12 @@ enum {
 	MODE_SYSTEM_TIME
 }
 
-const SYNC_INTERVAL = 5.0
+const SYNC_INTERVAL: float = 5.0
 
-var _last_sync = 0.0
-var _mode = MODE_SYSTEM_TIME
-var _paused = false
-var _time = 0.0
+var _last_sync: float = 0.0
+var _mode: int = MODE_SYSTEM_TIME
+var _paused: bool = false
+var _time: float = 0.0
 
 # Get the mode the timer is in.
 # Returns: The mode the timer is in. See the MODE_* enum for possible values.
@@ -63,11 +63,11 @@ func get_time_string() -> String:
 			return _time_to_hms(_time)
 		
 		MODE_SYSTEM_TIME:
-			var time_dict = Time.get_time_dict_from_system()
+			var time_dict: Dictionary = Time.get_time_dict_from_system()
 			
-			var hour   = time_dict["hour"]
-			var minute = time_dict["minute"]
-			var second = time_dict["second"]
+			var hour: int   = time_dict["hour"]
+			var minute: int = time_dict["minute"]
+			var second: int = time_dict["second"]
 			return "%02d:%02d:%02d" % [hour, minute, second]
 		
 		_:
@@ -113,7 +113,7 @@ func is_timer_paused() -> bool:
 
 # Request the server to sync the internal timer.
 @rpc("any_peer", "call_local") func request_sync_timer() -> void:
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	if player_id > 1:
 		rpc_id(player_id, "request_sync_timer_accepted", get_time())
 
@@ -142,7 +142,7 @@ func set_mode(timer_mode: int) -> void:
 	
 	_mode = timer_mode
 	
-	emit_signal("mode_changed", _mode)
+	mode_changed.emit(_mode)
 
 # Set the internal timer time.
 # time: The new internal time.
@@ -177,7 +177,7 @@ func set_time(time: float) -> void:
 	
 	set_mode(MODE_SYSTEM_TIME)
 
-func _process(delta):
+func _process(delta: float) -> void:
 	if not _paused:
 		if _mode == MODE_COUNTDOWN:
 			_time -= delta
@@ -202,11 +202,11 @@ func _process(delta):
 # Return: The time value as a H:M:S string.
 # time: The time value in seconds.
 func _time_to_hms(time: float) -> String:
-	var time_int = int(time)
+	var time_int: int = int(time)
 	
-	var hour = time_int / 3600
+	var hour: int = time_int / 3600
 	time_int %= 3600
-	var minute = time_int / 60
-	var second = time_int % 60
+	var minute: int = time_int / 60
+	var second: int = time_int % 60
 	
 	return "%02d:%02d:%02d" % [hour, minute, second]

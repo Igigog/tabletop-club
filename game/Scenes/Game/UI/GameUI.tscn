@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://d2owdia5eqkkr" path="res://Scripts/Game/UI/GameUI.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://4gklpo834vnj" path="res://Scenes/Game/UI/Dialogs/PreviewDialog.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://doetybvryp5ux" path="res://Scenes/OptionsMenu.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/UI/ChatBox.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://df2vbfe0apfn0" path="res://Scenes/Game/UI/ChatBox.tscn" id="4"]
 [ext_resource type="Script" uid="uid://b16mf3yv5dj26" path="res://Scripts/Game/UI/Dialogs/SaveDialog.gd" id="5"]
 [ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline-Large.tres" id="6"]
 [ext_resource type="PackedScene" uid="uid://dvo3jcvaluahj" path="res://Scenes/Game/UI/Dialogs/RoomDialog.tscn" id="7"]

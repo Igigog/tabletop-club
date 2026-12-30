@@ -24,7 +24,7 @@ extends Control
 
 class_name Preview
 
-signal clicked(preview, event)
+signal clicked(preview: Preview, event: InputEvent)
 
 @export var allow_multiple_select: bool = false
 @export var selectable: bool = true
@@ -85,7 +85,7 @@ func set_selected_single() -> void:
 	
 	set_selected(true)
 
-func _ready():
+func _ready() -> void:
 	gui_input.connect(_on_gui_input)
 	visibility_changed.connect(_on_visibility_changed)
 
@@ -103,7 +103,7 @@ func _set_entry_gui(_new_entry: Dictionary) -> void:
 func _set_selected_gui(_selected: bool) -> void:
 	pass
 
-func _on_gui_input(event):
+func _on_gui_input(event: InputEvent) -> void:
 	# Completely ignore any events if the preview isn't displaying anything.
 	if _entry.is_empty():
 		return
@@ -113,11 +113,11 @@ func _on_gui_input(event):
 		
 		# If the preview has been clicked, register it as selected.
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			var ctrl = event.is_command_or_control_pressed()
+			var ctrl: bool = event.is_command_or_control_pressed()
 			if allow_multiple_select and ctrl:
 				set_selected(not is_selected())
 			else:
 				set_selected_single()
 
-func _on_visibility_changed():
+func _on_visibility_changed() -> void:
 	set_selected(false)

@@ -22,12 +22,12 @@
 
 extends Node
 
-signal player_added(id)
-signal player_modified(id)
-signal player_removed(id) # NOTE: Info is deleted after this signal is resolved.
+signal player_added(id: int)
+signal player_modified(id: int)
+signal player_removed(id: int) # NOTE: Info is deleted after this signal is resolved.
 signal players_synced()
 
-var _players = {}
+var _players: Dictionary = {}
 
 # Called by the server when a player has added themselves to the lobby.
 # id: The ID of the player.
@@ -49,19 +49,19 @@ func clear_players() -> void:
 # Returns: The player's name in BBCode.
 # id: The ID of the player.
 func get_name_bb_code(id: int) -> String:
-	var player = Lobby.get_player(id)
+	var player: Dictionary = Lobby.get_player(id)
 	return get_name_bb_code_custom(player)
 
 # Get the BBCode representation of a player with custom data.
 # Returns: The player's name in BBCode.
 # player: The custom player data.
 func get_name_bb_code_custom(player: Dictionary) -> String:
-	var player_color = "ffffff"
+	var player_color: String = "ffffff"
 	if player.has("color"):
 		player_color = player["color"].to_html(false)
-	var code = "[color=#" + player_color + "]"
+	var code: String = "[color=#" + player_color + "]"
 	
-	var player_name = tr("<No Name>")
+	var player_name: String = tr("<No Name>")
 	if player.has("name"):
 		player_name = player["name"]
 	# Security!
@@ -102,8 +102,8 @@ func get_player_list() -> Array:
 		return
 	
 	if _players.has(id):
-		var old = _players[id]
-		var dict = _create_player_dict(name, color)
+		var old: Dictionary = _players[id]
+		var dict: Dictionary = _create_player_dict(name, color)
 		_players[id] = dict
 		
 		if hash(old) != hash(dict):
@@ -129,24 +129,24 @@ func player_exists(id: int) -> bool:
 # name: Your name.
 # color: Your color.
 @rpc("any_peer", "call_local") func request_add_self(name: String, color: Color) -> void:
-	var id = get_tree().get_multiplayer().get_remote_sender_id()
+	var id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	rpc("add_self", id, name, color)
 
 # Request the server to modify your network properties.
 # name: Your new name.
 # color: Your new color.
 @rpc("any_peer", "call_local") func request_modify_self(name: String, color: Color) -> void:
-	var id = get_tree().get_multiplayer().get_remote_sender_id()
+	var id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	rpc("modify_self", id, name, color)
 
 # Request the server to remove you from the network lobby.
 @rpc("any_peer", "call_local") func request_remove_self() -> void:
-	var id = get_tree().get_multiplayer().get_remote_sender_id()
+	var id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	rpc("remove_self", id)
 
 # Request the server to send you it's list of players.
 @rpc("any_peer", "call_local") func request_sync_players() -> void:
-	var id = get_tree().get_multiplayer().get_remote_sender_id()
+	var id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	rpc_id(id, "request_sync_players_accepted", _players)
 
 # Called by the server to let you know of it's list of players.
@@ -156,12 +156,12 @@ func player_exists(id: int) -> bool:
 		return
 	
 	_players = {}
-	for id in players.keys():
+	for id: int in players.keys():
 		var name: String = players[id]["name"]
 		var color: Color = players[id]["color"]
 		add_self(id, name, color)
 	
-	emit_signal("players_synced")
+	players_synced.emit()
 
 # Create a player dictionary to be added to the list of players.
 # Returns: The player dictionary.

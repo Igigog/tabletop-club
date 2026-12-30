@@ -1,62 +1,51 @@
-[gd_scene load_steps=5 format=2]
+[gd_scene format=3 uid="uid://df2vbfe0apfn0"]
 
-[ext_resource path="res://Scripts/Game/UI/ChatBox.gd" type="Script" id=1]
-[ext_resource path="res://Fonts/Cabin/Cabin-Bold.tres" type="FontFile" id=2]
-[ext_resource path="res://Fonts/Cabin/Cabin-Italic.tres" type="FontFile" id=3]
-[ext_resource path="res://Fonts/Cabin/Cabin-Regular.tres" type="FontFile" id=4]
+[ext_resource type="Script" uid="uid://dfweul1qkcsj7" path="res://Scripts/Game/UI/ChatBox.gd" id="1"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Cabin-Bold.tres" id="2"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Cabin-Italic.tres" id="3"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Cabin-Regular.tres" id="4"]
 
-[node name="ChatBox" type="HBoxContainer"]
+[node name="ChatBox" type="HBoxContainer" unique_id=1167760697]
+custom_minimum_size = Vector2(300, 160)
 offset_right = 300.0
 offset_bottom = 160.0
-custom_minimum_size = Vector2( 300, 160 )
-script = ExtResource( 1 )
-__meta__ = {
-"_editor_description_": "The chat box is used in multiplayer games so players can communicate to each other via text."
-}
+script = ExtResource("1")
 
-[node name="ToggleButton" type="Button" parent="."]
-offset_right = 12.0
-offset_bottom = 160.0
+[node name="ToggleButton" type="Button" parent="." unique_id=1749886530]
+layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
-offset_left = 16.0
-offset_right = 300.0
-offset_bottom = 160.0
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1136720207]
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ChatBackground" type="ColorRect" parent="VBoxContainer"]
-offset_right = 284.0
-offset_bottom = 126.0
+[node name="ChatBackground" type="ColorRect" parent="VBoxContainer" unique_id=3309300]
+layout_mode = 2
 size_flags_vertical = 3
-color = Color( 0, 0, 0, 0.392157 )
+color = Color(0, 0, 0, 0.392157)
 
-[node name="ChatText" type="RichTextLabel" parent="VBoxContainer/ChatBackground"]
+[node name="ChatText" type="RichTextLabel" parent="VBoxContainer/ChatBackground" unique_id=2125450853]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 focus_mode = 2
-theme_override_fonts/italics_font = ExtResource( 3 )
-theme_override_fonts/bold_font = ExtResource( 2 )
-theme_override_fonts/normal_font = ExtResource( 4 )
+theme_override_fonts/normal_font = ExtResource("4")
+theme_override_fonts/bold_font = ExtResource("2")
+theme_override_fonts/italics_font = ExtResource("3")
 bbcode_enabled = true
 scroll_following = true
 selection_enabled = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
-offset_top = 130.0
-offset_right = 284.0
-offset_bottom = 160.0
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=385937038]
+layout_mode = 2
 
-[node name="MessageEdit" type="LineEdit" parent="VBoxContainer/HBoxContainer"]
-offset_right = 233.0
-offset_bottom = 30.0
+[node name="MessageEdit" type="LineEdit" parent="VBoxContainer/HBoxContainer" unique_id=114224023]
+layout_mode = 2
 size_flags_horizontal = 3
-max_length = 1000
 placeholder_text = "Type a message here..."
+max_length = 1000
 
-[node name="SendButton" type="Button" parent="VBoxContainer/HBoxContainer"]
-offset_left = 237.0
-offset_right = 284.0
-offset_bottom = 30.0
+[node name="SendButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=956876198]
+layout_mode = 2
 text = "Send"
 
 [connection signal="pressed" from="ToggleButton" to="." method="_on_ToggleButton_pressed"]

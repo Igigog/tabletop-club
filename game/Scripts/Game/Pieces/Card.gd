@@ -25,7 +25,7 @@ extends StackablePiece
 class_name Card
 
 # Used by hands so they know to release the card.
-signal card_exiting_tree(card)
+signal card_exiting_tree(card: Card)
 
 var over_hands: Array = []
 
@@ -40,14 +40,14 @@ func is_collisions_on() -> bool:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var mask = 4
+	var mask: int = 4
 	if on:
 		mask = 1
 	collision_mask = mask
 
-func _ready():
+func _ready() -> void:
 	super._ready()
 	tree_exiting.connect(_on_tree_exiting)
 
-func _on_tree_exiting():
+func _on_tree_exiting() -> void:
 	card_exiting_tree.emit(self)

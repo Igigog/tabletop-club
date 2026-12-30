@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cnp3e5184e318" path="res://Scenes/Game/CameraController.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/Game/3D/HiddenArea.tscn" id="2"]
 [ext_resource type="Script" uid="uid://bmd5obihv012v" path="res://Scripts/Game/3D/Room.gd" id="3"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/3D/FastCircle.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://xv3fu3sj45pd" path="res://Scenes/Game/3D/FastCircle.tscn" id="4"]
 
 [sub_resource type="Sky" id="1"]
 

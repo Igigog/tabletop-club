@@ -30,5 +30,5 @@ class_name OptionsTab
 # For translation purposes.
 @export var text: String = ""
 
-func _ready():
+func _ready() -> void:
 	name = text

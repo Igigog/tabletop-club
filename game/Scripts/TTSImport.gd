@@ -1,14 +1,14 @@
 extends Node
 
-var _filename_regex = RegEx.create_from_string("[^a-zA-Z0-9]+")
+var _filename_regex: RegEx = RegEx.create_from_string("[^a-zA-Z0-9]+")
 
-const TYPE_IMG = StringName("Images")
-const TYPE_MESH = StringName("Models")
-const NOT_FOUND = StringName("NotFound")
+const TYPE_IMG: StringName = StringName("Images")
+const TYPE_MESH: StringName = StringName("Models")
+const NOT_FOUND: StringName = StringName("NotFound")
 
 
-func collect_links(objects: Array, out: Dictionary) -> Dictionary:
-	for object in objects:
+func collect_links(objects: Array[Dictionary], out: Dictionary) -> Dictionary:
+	for object: Dictionary in objects:
 		if object.get("TableURL", "") != "":
 			out[clean_url(object["TableURL"])] = TYPE_IMG
 		if object.get("SkyURL", "") != "":
@@ -30,7 +30,7 @@ func collect_links(objects: Array, out: Dictionary) -> Dictionary:
 		
 		if object.has("CustomDeck"):
 			var deck: Dictionary = object["CustomDeck"]
-			for key in deck:
+			for key: Variant in deck:
 				var deck_obj: Dictionary = deck[key]
 				if deck_obj.get("FaceURL", "") != "":
 					out[clean_url(deck_obj["FaceURL"])] = TYPE_IMG
@@ -43,18 +43,18 @@ func collect_links(objects: Array, out: Dictionary) -> Dictionary:
 	return out
 	
 func find_files(links: Dictionary, tts_dir: DirAccess) -> Dictionary:
-	var out = {}
-	for link in links:
-		var type = links[link]
+	var out: Dictionary = {}
+	for link: String in links:
+		var type: StringName = links[link]
 		if type == TYPE_IMG:
-			for format in ["png", "jpg"]:
+			for format: String in ["png", "jpg"]:
 				if tts_dir.file_exists("Images/%s.%s" % [link, format]):
 					out[link] = "Images/%s.%s" % [link, format]
 				if tts_dir.file_exists("Images/%s.%s" % [link.replace("httpcloud3steamusercontentcom", "httpssteamusercontentaakamaihdnet"), format]):
 					out[link] = "Images/%s.%s" % [link.replace("httpcloud3steamusercontentcom", "httpssteamusercontentaakamaihdnet"), format]
 		
 		if type == TYPE_MESH:
-			for format in ["obj"]:
+			for format: String in ["obj"]:
 				if tts_dir.file_exists("Models/%s.%s" % [link, format]):
 					out[link] = "Models/%s.%s" % [link, format]
 				if tts_dir.file_exists("Models/%s.%s" % [link.replace("httpcloud3steamusercontentcom", "httpssteamusercontentaakamaihdnet"), format]):

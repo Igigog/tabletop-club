@@ -26,7 +26,7 @@ class_name StackSandwich
 
 @export var sandwich_path: NodePath
 
-var _pieces = []
+var _pieces: Array[Dictionary] = []
 
 # Get the number of pieces in the stack.
 # Returns: The number of pieces in the stack.
@@ -42,7 +42,7 @@ func get_pieces() -> Array:
 # Get the sandwich mesh.
 # Return: The sandwich mesh.
 func get_sandwich() -> MeshInstance3D:
-	var node = get_node(NodePath(sandwich_path))
+	var node: Node = get_node(NodePath(sandwich_path))
 	if node is MeshInstance3D:
 		return node
 	
@@ -58,7 +58,7 @@ func get_sandwich() -> MeshInstance3D:
 	# Play sound effects.
 	super.orient_pieces(up)
 
-	for i in range(get_piece_count()):
+	for i: int in range(get_piece_count()):
 		_pieces[i]["flip_y"] = not up
 	
 	call_deferred("_set_sandwich_display")
@@ -72,9 +72,9 @@ func get_sandwich() -> MeshInstance3D:
 	# Play sound effects.
 	super.set_piece_order(order)
 
-	var new_list = []
+	var new_list: Array[Dictionary] = []
 	
-	for index in order:
+	for index: int in order:
 		new_list.append(_pieces[index])
 	
 	_pieces = new_list
@@ -97,10 +97,10 @@ func _add_piece_at_pos(piece_entry: Dictionary, pos: int, flip_y: bool) -> void:
 # an empty dictionary if the stack is empty.
 # pos: The position to remove the piece from.
 func _remove_piece_at_pos(pos: int) -> Dictionary:
-	var out = _pieces[pos]
+	var out: Dictionary = _pieces[pos]
 	_pieces.remove_at(pos)
 	
-	var piece_transform = Transform3D.IDENTITY
+	var piece_transform: Transform3D = Transform3D.IDENTITY
 	if out["flip_y"]:
 		piece_transform = piece_transform.rotated(Vector3.BACK, PI)
 	out["transform"] = piece_transform
@@ -114,14 +114,14 @@ func _set_sandwich_display() -> void:
 	if _pieces.is_empty():
 		return
 	
-	var sandwich = get_sandwich()
+	var sandwich: MeshInstance3D = get_sandwich()
 	sandwich.scale.y = _mesh_unit_height * get_piece_count()
 	
-	var front_meta = _pieces[get_piece_count() - 1]
-	var front_entry = front_meta["piece_entry"]
-	var front_flip = front_meta["flip_y"]
+	var front_meta: Dictionary = _pieces[get_piece_count() - 1]
+	var front_entry: Dictionary = front_meta["piece_entry"]
+	var front_flip: bool = front_meta["flip_y"]
 	
-	var front_key = "texture_path"
+	var front_key: String = "texture_path"
 	if front_flip:
 		front_key += "_1"
 	var front_path: String = front_entry[front_key]
@@ -131,16 +131,16 @@ func _set_sandwich_display() -> void:
 	else:
 		front_texture = preload("res://Images/BlackTexture.png")
 	
-	var front_material = StandardMaterial3D.new()
+	var front_material: StandardMaterial3D = StandardMaterial3D.new()
 	front_material.albedo_color = front_entry["color"]
 	front_material.albedo_texture = front_texture
 	sandwich.set_surface_override_material(0, front_material)
 	
-	var back_meta = _pieces[0]
-	var back_entry = back_meta["piece_entry"]
-	var back_flip = back_meta["flip_y"]
+	var back_meta: Dictionary = _pieces[0]
+	var back_entry: Dictionary = back_meta["piece_entry"]
+	var back_flip: bool = back_meta["flip_y"]
 	
-	var back_key = "texture_path"
+	var back_key: String = "texture_path"
 	if not back_flip:
 		back_key += "_1"
 	var back_path: String = back_entry[back_key]
@@ -150,7 +150,7 @@ func _set_sandwich_display() -> void:
 	else:
 		back_texture = preload("res://Images/BlackTexture.png")
 	
-	var back_material = StandardMaterial3D.new()
+	var back_material: StandardMaterial3D = StandardMaterial3D.new()
 	back_material.albedo_color = back_entry["color"]
 	back_material.albedo_texture = back_texture
 	sandwich.set_surface_override_material(1, back_material)

@@ -28,7 +28,7 @@ class_name Dice
 # See: https://github.com/godotengine/godot/pull/44879
 @export var shake_sounds: Resource
 
-var _rng = RandomNumberGenerator.new()
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 # Get the value of the face that is currently pointed upwards.
 # Returns: The top face's value, the empty string if no values are configured.
@@ -37,25 +37,25 @@ func get_face_value() -> String:
 	if face_values.is_empty():
 		return ""
 	
-	var max_dot = -1.0
+	var max_dot: float = -1.0
 	var closest_value: String = "0"
-	for value in face_values:
+	for value: String in face_values:
 		var normals: Array = face_values[value]
-		for normal in normals:
-			var dot = (transform.basis * normal).dot(Vector3.UP)
+		for normal: Vector3 in normals:
+			var dot: float = (transform.basis * normal).dot(Vector3.UP)
 			if dot > max_dot:
 				max_dot = dot
 				closest_value = value
 	
 	return closest_value
 
-func _ready():
+func _ready() -> void:
 	_rng.randomize()
 
-func _physics_process(_delta):
+func _physics_process(_delta: float) -> void:
 	if is_being_shaked():
 		if get_tree().get_multiplayer().is_server():
-			var new_angles = 2 * PI * Vector3(_rng.randf(), _rng.randf(), _rng.randf())
+			var new_angles: Vector3 = 2 * PI * Vector3(_rng.randf(), _rng.randf(), _rng.randf())
 			srv_set_hover_rotation(Quaternion.from_euler(new_angles))
 		
 		if shake_sounds != null:

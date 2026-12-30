@@ -26,37 +26,37 @@
 
 extends Node
 
-@onready var _connecting_popup = $ConnectingPopup
-@onready var _connecting_popup_label = $ConnectingPopup/Label
-@onready var _download_assets_confirm_dialog = $DownloadAssetsConfirmDialog
-@onready var _download_assets_error_dialog = $DownloadAssetsErrorDialog
-@onready var _download_assets_progress_dialog = $DownloadAssetsProgressDialog
-@onready var _download_lock_dialog = $DownloadLockDialog
-@onready var _download_progress_bar = $DownloadAssetsProgressDialog/VBoxContainer/DownloadProgressBar
-@onready var _download_progress_label = $DownloadAssetsProgressDialog/VBoxContainer/DownloadProgressLabel
-@onready var _import_progress_bar = $DownloadAssetsProgressDialog/VBoxContainer/ImportProgressBar
-@onready var _import_progress_label = $DownloadAssetsProgressDialog/VBoxContainer/ImportProgressLabel
-@onready var _master_server = $MasterServer
-@onready var _missing_assets_dialog = $MissingAssetsDialog
-@onready var _missing_db_label = $MissingAssetsDialog/VBoxContainer/MissingDBLabel
-@onready var _missing_db_summary_label = $MissingAssetsDialog/VBoxContainer/MissingDBSummaryLabel
-@onready var _missing_fs_label = $MissingAssetsDialog/VBoxContainer/MissingFSLabel
-@onready var _missing_fs_summary_label = $MissingAssetsDialog/VBoxContainer/MissingFSSummaryLabel
-@onready var _room = $Room
-@onready var _table_state_error_dialog = $TableStateErrorDialog
-@onready var _table_state_version_dialog = $TableStateVersionDialog
-@onready var _ui = $GameUI
-@onready var _verify_progress_bar = $DownloadAssetsProgressDialog/VBoxContainer/VerifyProgressBar
-@onready var _verify_progress_label = $DownloadAssetsProgressDialog/VBoxContainer/VerifyProgressLabel
+@onready var _connecting_popup: PopupPanel = $ConnectingPopup
+@onready var _connecting_popup_label: Label = $ConnectingPopup/Label
+@onready var _download_assets_confirm_dialog: ConfirmationDialog = $DownloadAssetsConfirmDialog
+@onready var _download_assets_error_dialog: AcceptDialog = $DownloadAssetsErrorDialog
+@onready var _download_assets_progress_dialog: Window = $DownloadAssetsProgressDialog
+@onready var _download_lock_dialog: AcceptDialog = $DownloadLockDialog
+@onready var _download_progress_bar: ProgressBar = $DownloadAssetsProgressDialog/VBoxContainer/DownloadProgressBar
+@onready var _download_progress_label: Label = $DownloadAssetsProgressDialog/VBoxContainer/DownloadProgressLabel
+@onready var _import_progress_bar: ProgressBar = $DownloadAssetsProgressDialog/VBoxContainer/ImportProgressBar
+@onready var _import_progress_label: Label = $DownloadAssetsProgressDialog/VBoxContainer/ImportProgressLabel
+@onready var _master_server: Node = $MasterServer
+@onready var _missing_assets_dialog: Window = $MissingAssetsDialog
+@onready var _missing_db_label: RichTextLabel = $MissingAssetsDialog/VBoxContainer/MissingDBLabel
+@onready var _missing_db_summary_label: Label = $MissingAssetsDialog/VBoxContainer/MissingDBSummaryLabel
+@onready var _missing_fs_label: RichTextLabel = $MissingAssetsDialog/VBoxContainer/MissingFSLabel
+@onready var _missing_fs_summary_label: Label = $MissingAssetsDialog/VBoxContainer/MissingFSSummaryLabel
+@onready var _room: Node3D = $Room
+@onready var _table_state_error_dialog: AcceptDialog = $TableStateErrorDialog
+@onready var _table_state_version_dialog: ConfirmationDialog = $TableStateVersionDialog
+@onready var _ui: Control = $GameUI
+@onready var _verify_progress_bar: ProgressBar = $DownloadAssetsProgressDialog/VBoxContainer/VerifyProgressBar
+@onready var _verify_progress_label: Label = $DownloadAssetsProgressDialog/VBoxContainer/VerifyProgressLabel
 
 @export var autosave_enabled: bool = true
 @export var autosave_interval: int = 300
 @export var autosave_count: int = 10
 
-var _rtc = WebRTCMultiplayerPeer.new()
-var _established_connection_with = []
-var _is_room_sealed = false
-var _master_connect_wait_frames = 0
+var _rtc: WebRTCMultiplayerPeer = WebRTCMultiplayerPeer.new()
+var _established_connection_with: Array[int] = []
+var _is_room_sealed: bool = false
+var _master_connect_wait_frames: int = 0
 
 var _player_name: String
 var _player_color: Color
@@ -81,9 +81,9 @@ var _srv_schema_fs: Dictionary = {}
 var _srv_skip_sync: bool = false
 var _srv_waiting_for: Array = []
 
-const TRANSFER_CHUNK_SIZE   = 50000 # 50Kb
-const TRANSFER_CHUNK_DELAY  = 0.1 # 100ms, up to 500Kb/s.
-const TRANSFER_MAX_COMMANDS = 5 # Up to 250Kb of RAM.
+const TRANSFER_CHUNK_SIZE: int   = 50000 # 50Kb
+const TRANSFER_CHUNK_DELAY: float  = 0.1 # 100ms, up to 500Kb/s.
+const TRANSFER_MAX_COMMANDS: int = 5 # Up to 250Kb of RAM.
 # We don't have access to WebRTCDataChannel.get_buffered_amount(), so we can't
 # tell how much data is in the channel. So we need to give a guess as to how
 # long it will take for the outgoing packets to flush, while trying to
@@ -111,7 +111,7 @@ func apply_options(config: ConfigFile) -> void:
 	_ui.apply_options(config)
 	
 	autosave_enabled = true
-	var autosave_interval_id = config.get_value("general", "autosave_interval")
+	var autosave_interval_id: Variant = config.get_value("general", "autosave_interval")
 	
 	match autosave_interval_id:
 		0:
@@ -152,15 +152,15 @@ func apply_options(config: ConfigFile) -> void:
 	
 	print("Received asset schemas from the host, comparing...")
 	
-	var client_schema_db = _create_schema_db()
-	var client_schema_fs = _create_schema_fs()
+	var client_schema_db: Dictionary = _create_schema_db()
+	var client_schema_fs: Dictionary = _create_schema_fs()
 	
-	var db_extra = {}
-	var db_need = {}
-	var db_num_extra = 0
-	var db_num_missing = 0
-	var db_num_modified = 0
-	for pack in server_schema_db:
+	var db_extra: Dictionary = {}
+	var db_need: Dictionary = {}
+	var db_num_extra: int = 0
+	var db_num_missing: int = 0
+	var db_num_modified: int = 0
+	for pack: Variant in server_schema_db:
 		if not pack is String:
 			push_error("Key in server DB schema is not a string!")
 			return
@@ -169,8 +169,8 @@ func apply_options(config: ConfigFile) -> void:
 			push_error("Pack name '%s' in server DB schema is invalid!" % pack)
 			return
 		
-		var have_pack = client_schema_db.has(pack)
-		for type in server_schema_db[pack]:
+		var have_pack: bool = client_schema_db.has(pack)
+		for type: Variant in server_schema_db[pack]:
 			if not type is String:
 				push_error("Key in pack %s in server DB schema is not a string!" % pack)
 				return
@@ -179,26 +179,26 @@ func apply_options(config: ConfigFile) -> void:
 				push_error("Type name '%s' in pack %s in server DB schema is invalid!" % [type, pack])
 				return
 			
-			var server_type_arr = server_schema_db[pack][type]
+			var server_type_arr: Variant = server_schema_db[pack][type]
 			if not server_type_arr is Array:
 				push_error("%s/%s in server DB schema is not an array!" % [pack, type])
 				return
 			
-			var have_type = false
+			var have_type: bool = false
 			if have_pack:
 				have_type = client_schema_db[pack].has(type)
 			
-			var need_arr = []
-			var extra_arr = []
-			var client_type_arr = []
+			var need_arr: Array = []
+			var extra_arr: Array = []
+			var client_type_arr: Array = []
 			if have_type:
 				client_type_arr = client_schema_db[pack][type]
 			
-			var client_ptr = 0
-			var last_name = ""
-			var registered_names = []
-			for server_ptr in range(server_type_arr.size()):
-				var server_meta = server_type_arr[server_ptr]
+			var client_ptr: int = 0
+			var last_name: String = ""
+			var registered_names: Array = []
+			for server_ptr: int in range(server_type_arr.size()):
+				var server_meta: Variant = server_type_arr[server_ptr]
 				if not server_meta is Dictionary:
 					push_error("%s/%s/%d in server DB schema is not a dictionary!" % [pack, type, server_ptr])
 					return
@@ -242,9 +242,9 @@ func apply_options(config: ConfigFile) -> void:
 					return
 				registered_names.append(server_meta["name"])
 				
-				var found_match = false
+				var found_match: bool = false
 				while (not found_match) and client_ptr < client_type_arr.size():
-					var client_meta = client_type_arr[client_ptr]
+					var client_meta: Dictionary = client_type_arr[client_ptr]
 					if client_meta["name"] == server_meta["name"]:
 						found_match = true
 						if client_meta["hash"] != server_meta["hash"]:
@@ -279,22 +279,22 @@ func apply_options(config: ConfigFile) -> void:
 					db_need[pack] = {}
 				db_need[pack][type] = need_arr
 	
-	for pack in client_schema_db:
+	for pack: Variant in client_schema_db:
 		if not pack in server_schema_db:
-			var extra_pack = {}
+			var extra_pack: Dictionary = {}
 			
-			for type in client_schema_db[pack]:
-				var extra_type = []
-				for i in range(client_schema_db[pack][type].size()):
+			for type: Variant in client_schema_db[pack]:
+				var extra_type: Array = []
+				for i: int in range(client_schema_db[pack][type].size()):
 					extra_type.append(i)
 				extra_pack[type] = extra_type
 			
 			db_extra[pack] = extra_pack
 	
-	var fs_need = {}
-	var fs_num_missing = 0
-	var fs_num_modified = 0
-	for pack in server_schema_fs:
+	var fs_need: Dictionary = {}
+	var fs_num_missing: int = 0
+	var fs_num_modified: int = 0
+	for pack: Variant in server_schema_fs:
 		if not pack is String:
 			push_error("Key in server FS schema is not a string!")
 			return
@@ -303,8 +303,8 @@ func apply_options(config: ConfigFile) -> void:
 			push_error("Pack name '%s' in server FS schema is invalid!" % pack)
 			return
 		
-		var have_pack = client_schema_fs.has(pack)
-		for type in server_schema_fs[pack]:
+		var have_pack: bool = client_schema_fs.has(pack)
+		for type: Variant in server_schema_fs[pack]:
 			if not type is String:
 				push_error("Key in pack %s in server FS schema is not a string!" % pack)
 				return
@@ -313,21 +313,21 @@ func apply_options(config: ConfigFile) -> void:
 				push_error("Type name '%s' in pack %s in server FS schema is invalid!" % [type, pack])
 				return
 			
-			var server_type_dict = server_schema_fs[pack][type]
+			var server_type_dict: Variant = server_schema_fs[pack][type]
 			if not server_type_dict is Dictionary:
 				push_error("%s/%s in server FS schema is not a dictionary!" % [pack, type])
 				return
 			
-			var have_type = false
+			var have_type: bool = false
 			if have_pack:
 				have_type = client_schema_fs[pack].has(type)
 			
-			var need_arr = []
-			var client_type_dict = {}
+			var need_arr: Array = []
+			var client_type_dict: Dictionary = {}
 			if have_type:
 				client_type_dict = client_schema_fs[pack][type]
 			
-			for server_name in server_type_dict:
+			for server_name: Variant in server_type_dict:
 				if not server_name is String:
 					push_error("File name in server FS schema is not a string!")
 					return
@@ -336,12 +336,12 @@ func apply_options(config: ConfigFile) -> void:
 					push_error("File name '%s' in server FS schema is invalid!" % server_name)
 					return
 				
-				var server_ext = server_name.get_extension()
+				var server_ext: String = server_name.get_extension()
 				if not server_ext in AssetDB.VALID_EXTENSIONS:
 					push_error("File extension '%s' in '%s' in server FS schema is invalid!" % [server_ext, server_name])
 					return
 				
-				var server_meta = server_type_dict[server_name]
+				var server_meta: Variant = server_type_dict[server_name]
 				if not server_meta is Dictionary:
 					push_error("Value of %s/%s/%s in server FS schema is not a dictionary!" % [pack, type, server_name])
 					return
@@ -354,7 +354,7 @@ func apply_options(config: ConfigFile) -> void:
 					push_error("%s/%s/%s meta in server FS schema does not contain an md5!" % [pack, type, server_name])
 					return
 				
-				var server_md5 = server_meta["md5"]
+				var server_md5: Variant = server_meta["md5"]
 				if not server_md5 is String:
 					push_error("%s/%s/%s MD5 in server FS schema is not a string!" % [pack, type, server_name])
 					return
@@ -367,7 +367,7 @@ func apply_options(config: ConfigFile) -> void:
 					push_error("%s/%s/%s meta in server FS schema does not contain a size!" % [pack, type, server_name])
 					return
 				
-				var server_size = server_meta["size"]
+				var server_size: Variant = server_meta["size"]
 				if not server_size is int:
 					push_error("%s/%s/%s size in server FS schema is not an integer!" % [pack, type, server_name])
 					return
@@ -396,21 +396,21 @@ func apply_options(config: ConfigFile) -> void:
 	print("# Modified entries: %d" % db_num_modified)
 	_missing_db_summary_label.text = _missing_db_summary_label.text % [db_num_missing, db_num_modified]
 	print("- Entries that the host is missing:")
-	for pack in db_extra:
-		for type in db_extra[pack]:
-			for index in db_extra[pack][type]:
-				var asset = client_schema_db[pack][type][index]["name"]
-				var path = "%s/%s/%s" % [pack, type, asset]
+	for pack: Variant in db_extra:
+		for type: Variant in db_extra[pack]:
+			for index: Variant in db_extra[pack][type]:
+				var asset: Variant = client_schema_db[pack][type][index]["name"]
+				var path: String = "%s/%s/%s" % [pack, type, asset]
 				if _missing_db_label.text.length() > 0:
 					_missing_db_label.text += "\n"
 				_missing_db_label.text += "+ " + path
 				print(path)
 	print("- Entries that we need from the host:")
-	for pack in db_need:
-		for type in db_need[pack]:
-			for index in db_need[pack][type]:
-				var asset = server_schema_db[pack][type][index]["name"]
-				var path = "%s/%s/%s" % [pack, type, asset]
+	for pack: Variant in db_need:
+		for type: Variant in db_need[pack]:
+			for index: Variant in db_need[pack][type]:
+				var asset: Variant = server_schema_db[pack][type][index]["name"]
+				var path: String = "%s/%s/%s" % [pack, type, asset]
 				if _missing_db_label.text.length() > 0:
 					_missing_db_label.text += "\n"
 				_missing_db_label.text += "- " + path
@@ -420,13 +420,13 @@ func apply_options(config: ConfigFile) -> void:
 	print("# Missing files: %d" % fs_num_missing)
 	print("# Modified files: %d" % fs_num_modified)
 	print("- Files that we need from the host:")
-	var total_size_need = 0
+	var total_size_need: int = 0
 	_transfer_num_expected_rpcs = 0
-	for pack in fs_need:
-		for type in fs_need[pack]:
-			for asset in fs_need[pack][type]:
-				var path = "%s/%s/%s" % [pack, type, asset]
-				var size = server_schema_fs[pack][type][asset]["size"]
+	for pack: Variant in fs_need:
+		for type: Variant in fs_need[pack]:
+			for asset: Variant in fs_need[pack][type]:
+				var path: String = "%s/%s/%s" % [pack, type, asset]
+				var size: int = server_schema_fs[pack][type][asset]["size"]
 				total_size_need += size
 				if size == 0:
 					_transfer_num_expected_rpcs += 1
@@ -444,16 +444,16 @@ func apply_options(config: ConfigFile) -> void:
 			fs_num_missing, fs_num_modified, String.humanize_size(total_size_need)]
 	
 	print("Temporarily removing entries that the host does not have...")
-	for pack in db_extra:
-		for type in db_extra[pack]:
+	for pack: String in db_extra:
+		for type: String in db_extra[pack]:
 			# Do not remove templates, since otherwise our own notebook pages
 			# may not work.
 			if type == "templates":
 				continue
 			
-			var type_arr = db_extra[pack][type]
-			for index_arr in range(type_arr.size() - 1, -1, -1):
-				var index_asset = type_arr[index_arr]
+			var type_arr: Array = db_extra[pack][type]
+			for index_arr: int in range(type_arr.size() - 1, -1, -1):
+				var index_asset: int = type_arr[index_arr]
 				AssetDB.temp_remove_entry(pack, type, index_asset)
 	
 	if not db_extra.is_empty():
@@ -474,27 +474,27 @@ func apply_options(config: ConfigFile) -> void:
 	# Store as much information as possible about what we expect from the
 	# server so that we can verify everything that comes in later.
 	_cln_expect_db.clear()
-	for pack in db_need:
-		var pack_dict = {}
+	for pack: Variant in db_need:
+		var pack_dict: Dictionary = {}
 		
-		for type in db_need[pack]:
-			var type_arr = []
+		for type: Variant in db_need[pack]:
+			var type_arr: Array = []
 			
-			for index in db_need[pack][type]:
+			for index: Variant in db_need[pack][type]:
 				type_arr.append(server_schema_db[pack][type][index])
 			
 			pack_dict[type] = type_arr
 		_cln_expect_db[pack] = pack_dict
 	
 	_cln_expect_fs.clear()
-	for pack in fs_need:
-		var pack_dict = {}
+	for pack: Variant in fs_need:
+		var pack_dict: Dictionary = {}
 		
-		for type in fs_need[pack]:
-			var type_dict = {}
+		for type: Variant in fs_need[pack]:
+			var type_dict: Dictionary = {}
 			
-			for asset in fs_need[pack][type]:
-				var meta = server_schema_fs[pack][type][asset]
+			for asset: Variant in fs_need[pack][type]:
+				var meta: Variant = server_schema_fs[pack][type][asset]
 				type_dict[asset] = meta
 			
 			pack_dict[type] = type_dict
@@ -513,7 +513,7 @@ func apply_options(config: ConfigFile) -> void:
 		return
 	
 	_transfer_mutex.lock()
-	var num_expected_rpcs = _transfer_num_expected_rpcs
+	var num_expected_rpcs: int = _transfer_num_expected_rpcs
 	_transfer_mutex.unlock()
 	
 	if num_expected_rpcs <= 0:
@@ -537,7 +537,7 @@ func apply_options(config: ConfigFile) -> void:
 		return
 	
 	var size_remaining: int = _cln_expect_fs[pack][type][asset]["size"]
-	var chunk_expected_size = min(size_remaining, TRANSFER_CHUNK_SIZE)
+	var chunk_expected_size: int = min(size_remaining, TRANSFER_CHUNK_SIZE)
 	if chunk.size() != chunk_expected_size:
 		push_warning("Chunk size should be %d, got %d, ignoring." % [chunk_expected_size, chunk.size()])
 		return
@@ -546,7 +546,7 @@ func apply_options(config: ConfigFile) -> void:
 	_cln_expect_fs[pack][type][asset]["size"] -= chunk.size()
 	
 	_download_progress_label.text = tr("Downloading %s ...") % asset
-	var progress = 100
+	var progress: float = 100
 	if _progress_total_rpcs > 0:
 		progress = 100 * (1.0 - (float(num_expected_rpcs - 1) / _progress_total_rpcs))
 	_download_progress_bar.value = progress
@@ -575,7 +575,7 @@ func apply_options(config: ConfigFile) -> void:
 		push_warning("Received DB entries from the server when we weren't expecting any, ignoring.")
 		return
 	
-	for pack in missing_entries:
+	for pack: Variant in missing_entries:
 		if not pack is String:
 			_popup_download_error("Pack in server DB is not a string!")
 			return
@@ -584,12 +584,12 @@ func apply_options(config: ConfigFile) -> void:
 			_popup_download_error("Pack string in server DB is not a valid name!")
 			return
 		
-		var pack_dict = missing_entries[pack]
+		var pack_dict: Variant = missing_entries[pack]
 		if not pack_dict is Dictionary:
 			_popup_download_error("Value of pack '%s' in server DB is not a dictionary!" % pack)
 			return
 		
-		for type in pack_dict:
+		for type: Variant in pack_dict:
 			if not type is String:
 				_popup_download_error("Type in pack '%s' in server DB is not a string!" % pack)
 				return
@@ -598,24 +598,24 @@ func apply_options(config: ConfigFile) -> void:
 				_popup_download_error("Type '%s' in pack '%s' in server DB is not a valid type!" % [type, pack])
 				return
 			
-			var type_arr = pack_dict[type]
+			var type_arr: Variant = pack_dict[type]
 			if not type_arr is Array:
 				_popup_download_error("Type '%s' value in pack '%s' in server DB is not an array!" % [type, pack])
 				return
 			
 			# We need to add stack entries last, after the entries they rely on
 			# have been added!
-			var stack_entries = []
+			var stack_entries: Array = []
 			
-			for entry in type_arr:
+			for entry: Variant in type_arr:
 				if not entry is Dictionary:
 					_popup_download_error("Entry in '%s/%s' in server DB is not a dictionary!" % [pack, type])
 					return
 				
-				var entry_name = ""
-				var has_desc = false
+				var entry_name: String = ""
+				var has_desc: bool = false
 				
-				for key in entry:
+				for key: Variant in entry:
 					if not key is String:
 						_popup_download_error("Key in entry in '%s/%s' in server DB is not a string!" % [pack, type])
 						return
@@ -624,7 +624,7 @@ func apply_options(config: ConfigFile) -> void:
 						_popup_download_error("Key in entry in '%s/%s' in server DB is not a valid name!" % [pack, type])
 						return
 					
-					var value = entry[key]
+					var value: Variant = entry[key]
 					if not _is_only_data(value):
 						_popup_download_error("Value of key '%s' in '%s/%s' in server DB is not pure data!" % [key, pack, type])
 						return
@@ -655,11 +655,11 @@ func apply_options(config: ConfigFile) -> void:
 					_popup_download_error("Entry in '%s/%s' in server DB does not have a description!" % [pack, type])
 					return
 				
-				var entry_hash = _cross_platform_hash(entry)
-				var entry_index = -1
+				var entry_hash: int = _cross_platform_hash(entry)
+				var entry_index: int = -1
 				
-				for index in range(_cln_expect_db[pack][type].size()):
-					var test_entry = _cln_expect_db[pack][type][index]
+				for index: int in range(_cln_expect_db[pack][type].size()):
+					var test_entry: Dictionary = _cln_expect_db[pack][type][index]
 					if entry_name == test_entry["name"]:
 						if entry_hash == test_entry["hash"]:
 							entry_index = index
@@ -676,12 +676,12 @@ func apply_options(config: ConfigFile) -> void:
 				
 				_cln_expect_db[pack][type].remove_at(entry_index)
 			
-			for stack_entry in stack_entries:
+			for stack_entry: Variant in stack_entries:
 				AssetDB.temp_add_entry(pack, type, stack_entry)
 	
-	var num_missing_db = 0
-	for pack in _cln_expect_db:
-		for type in _cln_expect_db[pack]:
+	var num_missing_db: int = 0
+	for pack: Variant in _cln_expect_db:
+		for type: Variant in _cln_expect_db[pack]:
 			num_missing_db += _cln_expect_db[pack][type].size()
 	
 	if num_missing_db > 0:
@@ -707,19 +707,19 @@ func apply_options(config: ConfigFile) -> void:
 	_download_progress_label.text = tr("Download completed!")
 	
 	# We'll use the same thread to import the new assets.
-	var instructions = []
-	var num_files = 0
-	for pack in _cln_expect_fs:
-		for type in _cln_expect_fs[pack]:
-			for asset in _cln_expect_fs[pack][type]:
-				var meta = _cln_expect_fs[pack][type][asset]
-				var file_expected_md5 = meta["md5"]
-				var remaining_size = meta["size"]
+	var instructions: Array = []
+	var num_files: int = 0
+	for pack: Variant in _cln_expect_fs:
+		for type: Variant in _cln_expect_fs[pack]:
+			for asset: Variant in _cln_expect_fs[pack][type]:
+				var meta: Dictionary = _cln_expect_fs[pack][type][asset]
+				var file_expected_md5: Variant = meta["md5"]
+				var remaining_size: Variant = meta["size"]
 				
 				num_files += 1
 				
-				var act_file_path = "user://assets/%s/%s/%s" % [pack, type, asset]
-				var tmp_file_path = "user://tmp/%s.%s.bin" % [asset, act_file_path.md5_text()]
+				var act_file_path: String = "user://assets/%s/%s/%s" % [pack, type, asset]
+				var tmp_file_path: String = "user://tmp/%s.%s.bin" % [asset, act_file_path.md5_text()]
 				
 				if remaining_size != 0:
 					push_warning("Remaining size of %s/%s/%s is %d, not 0 - ignoring." % [pack, type, asset, remaining_size])
@@ -729,7 +729,7 @@ func apply_options(config: ConfigFile) -> void:
 					push_warning("MD5 of %s/%s/%s does not match what the server told us - ignoring." % [pack, type, asset])
 					continue
 				
-				var instruction = {
+				var instruction: Dictionary = {
 					"pack": pack,
 					"type": type,
 					"asset": asset
@@ -759,9 +759,9 @@ func apply_options(config: ConfigFile) -> void:
 # called either right after the client joins, or after they have downloaded the
 # missing assets.
 @rpc("any_peer", "call_local") func request_sync_state() -> void:
-	var client_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var client_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	if client_id in _srv_expect_sync:
-		var compressed_state = _room.get_state_compressed(true, true)
+		var compressed_state: Dictionary = _room.get_state_compressed(true, true)
 		_room.rpc_id(client_id, "set_state_compressed", compressed_state, "")
 		
 		_srv_expect_sync.erase(client_id)
@@ -776,16 +776,16 @@ func apply_options(config: ConfigFile) -> void:
 @rpc("any_peer", "call_local") func respond_with_schema_results(client_db_need: Dictionary,
 	client_fs_need: Dictionary) -> void:
 	
-	var client_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var client_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	if not client_id in _srv_waiting_for:
 		push_warning("Got response from ID %d when we weren't expecting one!" % client_id)
 		return
 	
 	_srv_waiting_for.erase(client_id)
 	
-	var asset_db = AssetDB.get_db()
-	var db_provide = {}
-	for pack in client_db_need:
+	var asset_db: Dictionary = AssetDB.get_db()
+	var db_provide: Dictionary = {}
+	for pack: Variant in client_db_need:
 		if not pack is String:
 			push_error("Pack in client DB is not a string!")
 			return
@@ -798,13 +798,13 @@ func apply_options(config: ConfigFile) -> void:
 			push_error("Pack '%s' in client DB does not exist in the AssetDB!" % pack)
 			return
 		
-		var pack_dict = client_db_need[pack]
+		var pack_dict: Variant = client_db_need[pack]
 		if not pack_dict is Dictionary:
 			push_error("Value under pack '%s' in client DB is not a dictionary!" % pack)
 			return
 		
-		var pack_provide = {}
-		for type in pack_dict:
+		var pack_provide: Dictionary = {}
+		for type: Variant in pack_dict:
 			if not type is String:
 				push_error("Type under pack '%s' in client DB is not a string!" % pack)
 				return
@@ -817,15 +817,15 @@ func apply_options(config: ConfigFile) -> void:
 				push_error("Type '%s' under pack '%s' in client DB is not in the AssetDB!" % [type, pack])
 				return
 			
-			var index_arr = pack_dict[type]
+			var index_arr: Variant = pack_dict[type]
 			if not index_arr is Array:
 				push_error("Value in '%s/%s' in client DB is not an array!" % [pack, type])
 				return
 			
-			var asset_db_type = asset_db[pack][type]
-			var indicies_registered = []
-			var type_provide = []
-			for index in index_arr:
+			var asset_db_type: Variant = asset_db[pack][type]
+			var indicies_registered: Array = []
+			var type_provide: Array = []
+			for index: Variant in index_arr:
 				if not index is int:
 					push_error("Index in '%s/%s' in client DB is not an integer!" % [pack, type])
 					return
@@ -839,14 +839,14 @@ func apply_options(config: ConfigFile) -> void:
 					return
 				
 				indicies_registered.append(index)
-				var entry = asset_db_type[index].duplicate()
+				var entry: Variant = asset_db_type[index].duplicate()
 				
 				# In order for the hash of the entry to match what we sent to
 				# the client earlier, we need to remove any translations in the
 				# entry.
-				var tr_keys = ["name", "desc"]
-				for key in entry:
-					for tr_key in tr_keys:
+				var tr_keys: Array[String] = ["name", "desc"]
+				for key: String in entry:
+					for tr_key: String in tr_keys:
 						if key.begins_with(tr_key):
 							if key != tr_key:
 								entry.erase(key)
@@ -855,8 +855,8 @@ func apply_options(config: ConfigFile) -> void:
 			pack_provide[type] = type_provide
 		db_provide[pack] = pack_provide
 	
-	var fs_provide = {}
-	for pack in client_fs_need:
+	var fs_provide: Dictionary = {}
+	for pack: Variant in client_fs_need:
 		if not pack is String:
 			push_error("Pack in client FS is not a string!")
 			return
@@ -869,13 +869,13 @@ func apply_options(config: ConfigFile) -> void:
 			push_error("Pack '%s' in client FS does not exist in the AssetDB!" % pack)
 			return
 		
-		var pack_dict = client_fs_need[pack]
+		var pack_dict: Variant = client_fs_need[pack]
 		if not pack_dict is Dictionary:
 			push_error("Value under pack '%s' in client FS is not a dictionary!" % pack)
 			return
 		
-		var pack_provide = {}
-		for type in pack_dict:
+		var pack_provide: Dictionary = {}
+		for type: Variant in pack_dict:
 			if not type is String:
 				push_error("Type under pack '%s' in client FS is not a string!" % pack)
 				return
@@ -888,13 +888,13 @@ func apply_options(config: ConfigFile) -> void:
 				push_error("Type '%s' under pack '%s' in client FS is not in the AssetDB!" % [type, pack])
 				return
 			
-			var name_arr = pack_dict[type]
+			var name_arr: Variant = pack_dict[type]
 			if not name_arr is Array:
 				push_error("Value in '%s/%s' in client DB is not an array!" % [pack, type])
 				return
 			
-			var type_provide = []
-			for file_name in name_arr:
+			var type_provide: Array = []
+			for file_name: Variant in name_arr:
 				if not file_name is String:
 					push_error("Name in '%s/%s' in client DB is not a string!" % [pack, type])
 					return
@@ -903,7 +903,7 @@ func apply_options(config: ConfigFile) -> void:
 					push_error("Name '%s' in '%s/%s' in client DB is invalid!" % [file_name, pack, type])
 					return
 				
-				var file_path = "user://assets/%s/%s/%s" % [pack, type, file_name]
+				var file_path: String = "user://assets/%s/%s/%s" % [pack, type, file_name]
 				if not FileAccess.file_exists(file_path):
 					push_error("File '%s' in client DB does not exist!" % file_path)
 					return
@@ -929,8 +929,8 @@ func apply_options(config: ConfigFile) -> void:
 			var peer: Dictionary = _rtc.get_peer(client_id)
 			var data_channel: WebRTCDataChannel = peer["channels"][0]
 			
-			var transfer_thread = Thread.new()
-			transfer_thread.start(Callable.create(self, "_transfer_asset_files").bind({
+			var transfer_thread: Thread = Thread.new()
+			transfer_thread.start(_transfer_asset_files.bind({
 				"client_id": client_id,
 				"data_channel": data_channel,
 				"provide": fs_provide
@@ -944,8 +944,8 @@ func start_host() -> void:
 	_srv_schema_db = _create_schema_db()
 	_srv_schema_fs = _create_schema_fs()
 	
-	var db_size = var_to_bytes(_srv_schema_db).size()
-	var fs_size = var_to_bytes(_srv_schema_fs).size()
+	var db_size: int = var_to_bytes(_srv_schema_db).size()
+	var fs_size: int = var_to_bytes(_srv_schema_fs).size()
 	
 	# TODO: May want to consider compressing the schemas before sending them,
 	# this would also have to be done for other dictionaries sent, e.g. the
@@ -981,7 +981,7 @@ func stop() -> void:
 
 # Clled by the client if they want the server to stop sending them asset chunks.
 @rpc("any_peer", "call_local") func stop_sending_asset_chunks() -> void:
-	var client_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var client_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	
 	if not client_id in _srv_file_transfer_threads:
 		push_warning("Client %d asked us to stop sending asset chunks, when we don't have a thread for them - ignoring." % client_id)
@@ -992,7 +992,7 @@ func stop() -> void:
 		return
 	
 	_transfer_mutex.lock()
-	var has_stopped = _transfer_clients_stopping.has(client_id)
+	var has_stopped: bool = _transfer_clients_stopping.has(client_id)
 	_transfer_mutex.unlock()
 	
 	if has_stopped:
@@ -1006,15 +1006,15 @@ func stop() -> void:
 # Load a table state from the given file path.
 # path: The file path of the state to load.
 func load_state(path: String) -> void:
-	var file = _open_table_state_file(path, FileAccess.READ)
+	var file: FileAccess = _open_table_state_file(path, FileAccess.READ)
 	if file:
-		var state = file.get_var()
+		var state: Variant = file.get_var()
 		file.close()
 		
 		if state is Dictionary:
-			var our_version = ProjectSettings.get_setting("application/config/version")
+			var our_version: Variant = ProjectSettings.get_setting("application/config/version")
 			if state.has("version") and state["version"] == our_version:
-				var compressed_state = _room.compress_state(state)
+				var compressed_state: Dictionary = _room.compress_state(state)
 				_room.rpc_id(1, "request_load_table_state", compressed_state)
 			else:
 				_state_version_save = state
@@ -1030,12 +1030,12 @@ func load_state(path: String) -> void:
 # path: The path to save the screenshot.
 # size_factor: Resize the screenshot by the given size factor.
 func save_screenshot(path: String, size_factor: float = 1.0) -> int:
-	var image = get_viewport().get_texture().get_image()
+	var image: Image = get_viewport().get_texture().get_image()
 	image.flip_y()
 	
 	if size_factor != 1.0:
-		var new_width = int(image.get_width() * size_factor)
-		var new_height = int(image.get_height() * size_factor)
+		var new_width: int = int(image.get_width() * size_factor)
+		var new_height: int = int(image.get_height() * size_factor)
 		image.resize(new_width, new_height, Image.INTERPOLATE_BILINEAR)
 	
 	return image.save_png(path)
@@ -1044,7 +1044,7 @@ func save_screenshot(path: String, size_factor: float = 1.0) -> int:
 # state: The state to save.
 # path: The file path to save the state to.
 func save_state(state: Dictionary, path: String) -> void:
-	var file = _open_table_state_file(path, FileAccess.WRITE)
+	var file: FileAccess = _open_table_state_file(path, FileAccess.WRITE)
 	if file:
 		file.store_var(state)
 		file.close()
@@ -1064,13 +1064,13 @@ func save_state(state: Dictionary, path: String) -> void:
 	
 	# Should always be the case, but if not, well... good luck, I guess :P
 	if ProjectSettings.has_setting("application/config/version"):
-		var client_version = ProjectSettings.get_setting("application/config/version")
+		var client_version: Variant = ProjectSettings.get_setting("application/config/version")
 		
 		if client_version != server_version:
 			Global.start_main_menu_with_error(tr("Client version (%s) does not match server version (%s)!" % [
 					client_version, server_version]))
 
-func _ready():
+func _ready() -> void:
 	_master_server.connected.connect(_on_connected)
 	_master_server.disconnected.connect(_on_disconnected)
 	
@@ -1091,15 +1091,15 @@ func _ready():
 	
 	Lobby.clear_players()
 
-func _process(delta):
+func _process(delta: float) -> void:
 	if _master_connect_wait_frames > 0:
 		_master_connect_wait_frames -= 1
 		
 		if _master_connect_wait_frames == 0:
 			_master_server.connect_to_server()
 	
-	var current_peers = _rtc.get_peers()
-	for id in current_peers:
+	var current_peers: Dictionary = _rtc.get_peers()
+	for id: int in current_peers:
 		var peer: Dictionary = current_peers[id]
 		
 		if peer["connected"]:
@@ -1116,16 +1116,16 @@ func _process(delta):
 	
 	_time_since_last_autosave += delta
 	if autosave_enabled and _time_since_last_autosave > autosave_interval:
-		var autosave_dir_path = FileOperations.get_output_subdir("saves").get_current_dir()
-		var autosave_path = ""
-		var oldest_file_path = ""
-		var oldest_file_time = 0
+		var autosave_dir_path: String = FileOperations.get_output_subdir("saves").get_current_dir()
+		var autosave_path: String = ""
+		var oldest_file_path: String = ""
+		var oldest_file_time: int = 0
 		
-		for autosave_id in range(autosave_count):
+		for autosave_id: int in range(autosave_count):
 			autosave_path = autosave_dir_path + "/autosave_" + str(autosave_id) + ".tc"
 			
 			if FileAccess.file_exists(autosave_path):
-				var modified_time = FileAccess.get_modified_time(autosave_path)
+				var modified_time: int = FileAccess.get_modified_time(autosave_path)
 				if oldest_file_path.is_empty() or modified_time < oldest_file_time:
 					oldest_file_path = autosave_path
 					oldest_file_time = modified_time
@@ -1135,7 +1135,7 @@ func _process(delta):
 		if FileAccess.file_exists(autosave_path):
 			autosave_path = oldest_file_path
 		
-		var state = _room.get_state(false, false)
+		var state: Dictionary = _room.get_state(false, false)
 		save_state(state, autosave_path)
 		
 		_time_since_last_autosave = 0.0
@@ -1150,7 +1150,7 @@ func _process(delta):
 				
 				# Check if the client is still connected before sending the
 				# data.
-				var is_connected = _rtc.has_peer(id)
+				var is_connected: bool = _rtc.has_peer(id)
 				if is_connected:
 					is_connected = _rtc.get_peer(id)["connected"]
 				
@@ -1175,7 +1175,7 @@ func _process(delta):
 			_transfer_mutex.unlock()
 	else:
 		_transfer_mutex.lock()
-		var done_importing_new_assets = false
+		var done_importing_new_assets: bool = false
 		if _transfer_commands.size() == 1:
 			if typeof(_transfer_commands[0]) == TYPE_STRING:
 				if _transfer_commands[0] == "done_importing":
@@ -1186,13 +1186,13 @@ func _process(delta):
 			_download_assets_error_dialog.popup_centered()
 			_transfer_error_in_thread = false
 		
-		var importing_files = false
+		var importing_files: bool = false
 		if not done_importing_new_assets:
 			importing_files = _transfer_import_files
 		_transfer_mutex.unlock()
 		
 		if done_importing_new_assets:
-			var lock = DirAccess.open("user://lock")
+			var lock: DirAccess = DirAccess.open("user://lock")
 			if lock.file_exists("user://lock"):
 				if lock.remove("user://lock") != OK:
 					push_error("Failed to remove user://lock!")
@@ -1216,29 +1216,29 @@ func _process(delta):
 				_import_progress_bar.value = 100 * (float(_progress_import_current) / _progress_import_total)
 			_progress_import_mutex.unlock()
 
-func _unhandled_input(event):
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("game_take_screenshot"):
 		# Create the screenshots folder if it doesn't already exist.
-		var screenshot_dir = FileOperations.get_output_subdir("screenshots")
+		var screenshot_dir: DirAccess = FileOperations.get_output_subdir("screenshots")
 		
-		var dt = Time.get_datetime_dict_from_system()
-		var name = "%d-%d-%d-%d-%d-%d.png" % [dt["year"], dt["month"],
+		var dt: Dictionary = Time.get_datetime_dict_from_system()
+		var name: String = "%d-%d-%d-%d-%d-%d.png" % [dt["year"], dt["month"],
 			dt["day"], dt["hour"], dt["minute"], dt["second"]]
-		var path = screenshot_dir.get_current_dir() + "/" + name
+		var path: String = screenshot_dir.get_current_dir() + "/" + name
 		
 		if save_screenshot(path) == OK:
-			var message = tr("Saved screenshot to '%s'.") % path
+			var message: String = tr("Saved screenshot to '%s'.") % path
 			_ui.add_notification_info(message)
 		else:
 			push_error("Failed to save screenshot to '%s'!" % path)
 			return
 	
 	elif event.is_action_pressed("game_quicksave") or event.is_action_pressed("game_quickload"):
-		var save_dir_path = FileOperations.get_output_subdir("saves").get_current_dir()
-		var quicksave_path = save_dir_path + "/quicksave.tc"
+		var save_dir_path: String = FileOperations.get_output_subdir("saves").get_current_dir()
+		var quicksave_path: String = save_dir_path + "/quicksave.tc"
 		
 		if event.is_action_pressed("game_quicksave"):
-			var state = _room.get_state(false, false)
+			var state: Dictionary = _room.get_state(false, false)
 			save_state(state, quicksave_path)
 			
 			_ui.add_notification_info(tr("Quicksave file saved."))
@@ -1262,7 +1262,7 @@ func _check_name(name_to_check: String) -> bool:
 	if ".." in name_to_check:
 		return false
 	
-	var after = name_to_check.strip_edges().strip_escapes()
+	var after: String = name_to_check.strip_edges().strip_escapes()
 	if after != name_to_check:
 		return false
 	
@@ -1273,8 +1273,8 @@ func _check_name(name_to_check: String) -> bool:
 
 # Clear the download cache, which consists of all files under user://tmp/
 func _clear_download_cache() -> void:
-	var download_dir = DirAccess.open("user://")
-	var err = DirAccess.get_open_error()
+	var download_dir: DirAccess = DirAccess.open("user://")
+	var err: Error = DirAccess.get_open_error()
 	if err == OK:
 		if download_dir.dir_exists("tmp"):
 			err = download_dir.change_dir("tmp")
@@ -1282,7 +1282,7 @@ func _clear_download_cache() -> void:
 				print("Deleting the download cache...")
 				download_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 				
-				var file = download_dir.get_next()
+				var file: String = download_dir.get_next()
 				while file:
 					if not download_dir.current_is_dir():
 						err = download_dir.remove(file)
@@ -1320,23 +1320,23 @@ func _connect_to_master_server(room_code: String = "") -> void:
 # hash values of the piece entries.
 # Returns: A schema of the AssetDB.
 func _create_schema_db() -> Dictionary:
-	var schema = {}
-	var asset_db = AssetDB.get_db()
+	var schema: Dictionary = {}
+	var asset_db: Dictionary = AssetDB.get_db()
 	
-	for pack in asset_db:
-		var pack_dict = {}
-		for type in asset_db[pack]:
-			var type_arr = []
-			for asset_entry in asset_db[pack][type]:
+	for pack: Variant in asset_db:
+		var pack_dict: Dictionary = {}
+		for type: Variant in asset_db[pack]:
+			var type_arr: Array = []
+			for asset_entry: Dictionary in asset_db[pack][type]:
 				var dict_to_hash: Dictionary = asset_entry.duplicate()
-				var dict_keys = dict_to_hash.keys()
+				var dict_keys: Array = dict_to_hash.keys()
 				
 				# If we're going to hash the entry, we need to remove any
 				# potential translations, since they will differ between
 				# clients.
-				var tr_keys = ["name", "desc"]
-				for key in dict_keys:
-					for tr_key in tr_keys:
+				var tr_keys: Array[String] = ["name", "desc"]
+				for key: String in dict_keys:
+					for tr_key: String in tr_keys:
 						if key.begins_with(tr_key):
 							if key != tr_key:
 								dict_to_hash.erase(key)
@@ -1355,28 +1355,28 @@ func _create_schema_db() -> Dictionary:
 # containing the imported files and their md5 hashes.
 # Returns: A schema of the asset filesystem.
 func _create_schema_fs() -> Dictionary:
-	var schema = {}
+	var schema: Dictionary = {}
 	
-	var dir = DirAccess.open("user://assets")
-	var err = DirAccess.get_open_error()
+	var dir: DirAccess = DirAccess.open("user://assets")
+	var err: Error = DirAccess.get_open_error()
 	if err != OK:
 		push_error("Failed to open the imported assets directory (error %d)" % err)
 		return {}
 	
 	dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
-	var pack = dir.get_next()
+	var pack: String = dir.get_next()
 	while pack:
 		if dir.dir_exists(pack):
-			var pack_dir = DirAccess.open("user://assets/" + pack)
+			var pack_dir: DirAccess = DirAccess.open("user://assets/" + pack)
 			err = DirAccess.get_open_error()
 			
 			if err != OK:
 				push_error("Failed to open '%s' imported directory (error %d)" % [pack, err])
 				return {}
 			
-			for type in AssetDB.ASSET_PACK_SUBFOLDERS:
+			for type: String in AssetDB.ASSET_PACK_SUBFOLDERS:
 				if pack_dir.dir_exists(type):
-					var sub_dir = DirAccess.open("user://assets/" + pack + "/" + type)
+					var sub_dir: DirAccess = DirAccess.open("user://assets/" + pack + "/" + type)
 					err = DirAccess.get_open_error()
 					
 					if err != OK:
@@ -1386,20 +1386,20 @@ func _create_schema_fs() -> Dictionary:
 					
 					sub_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 					
-					var file = sub_dir.get_next()
+					var file: String = sub_dir.get_next()
 					while file:
 						if AssetDB.VALID_EXTENSIONS.has(file.get_extension()):
-							var file_path = "user://assets/" + pack + "/" + type + "/" + file
+							var file_path: String = "user://assets/" + pack + "/" + type + "/" + file
 							
 							# Has the file been imported?
-							var needs_importing = AssetDB.EXTENSIONS_TO_IMPORT.has(file.get_extension())
-							var has_been_imported = FileAccess.file_exists(file_path + ".import")
+							var needs_importing: bool = AssetDB.EXTENSIONS_TO_IMPORT.has(file.get_extension())
+							var has_been_imported: bool = FileAccess.file_exists(file_path + ".import")
 							if (not needs_importing) or has_been_imported:
-								var fp = FileAccess.open(file_path, FileAccess.READ)
+								var fp: FileAccess = FileAccess.open(file_path, FileAccess.READ)
 								err = FileAccess.get_open_error()
 								if err == OK:
-									var file_len = fp.get_length()
-									var md5 = FileAccess.get_md5(file_path)
+									var file_len: int = fp.get_length()
+									var md5: String = FileAccess.get_md5(file_path)
 									if not md5.is_empty():
 										if not schema.has(pack):
 											schema[pack] = {}
@@ -1429,7 +1429,7 @@ func _create_schema_fs() -> Dictionary:
 func _create_peer(id: int) -> WebRTCPeerConnection:
 	print("Creating a connection for peer %d..." % id)
 	
-	var peer = WebRTCPeerConnection.new()
+	var peer: WebRTCPeerConnection = WebRTCPeerConnection.new()
 	peer.initialize({
 		"iceServers": [
 			{ "urls": ["stun:stun.l.google.com:19302"] }
@@ -1455,7 +1455,7 @@ func _cross_platform_hash(dict: Dictionary) -> int:
 # A helper function for _cross_platform_hash.
 # Returns: The modified value.
 # value: The value to potentially modify.
-func _cross_platform_hash_helper(value):
+func _cross_platform_hash_helper(value: Variant) -> Variant:
 	match typeof(value):
 		TYPE_FLOAT:
 			# Store floats as integers, with 3 decimal places of precision.
@@ -1533,33 +1533,33 @@ func _cross_platform_hash_helper(value):
 				_cross_platform_hash_helper(value.a)
 			]
 		TYPE_DICTIONARY:
-			var dict = value.duplicate()
-			for key in dict:
+			var dict: Dictionary = value.duplicate()
+			for key: Variant in dict:
 				dict[key] = _cross_platform_hash_helper(dict[key])
 			return dict
 		TYPE_ARRAY:
-			var new_arr = []
-			for subvalue in value:
+			var new_arr: Array = []
+			for subvalue: Variant in value:
 				new_arr.append(_cross_platform_hash_helper(subvalue))
 			return new_arr
 		TYPE_PACKED_FLOAT32_ARRAY:
-			var real_arr = [TYPE_PACKED_FLOAT32_ARRAY]
-			for subvalue in value:
+			var real_arr: Array = [TYPE_PACKED_FLOAT32_ARRAY]
+			for subvalue: Variant in value:
 				real_arr.append(_cross_platform_hash_helper(subvalue))
 			return real_arr
 		TYPE_PACKED_VECTOR2_ARRAY:
-			var v2_arr = [TYPE_PACKED_VECTOR2_ARRAY]
-			for subvalue in value:
+			var v2_arr: Array = [TYPE_PACKED_VECTOR2_ARRAY]
+			for subvalue: Variant in value:
 				v2_arr.append(_cross_platform_hash_helper(subvalue))
 			return v2_arr
 		TYPE_PACKED_VECTOR3_ARRAY:
-			var v3_arr = [TYPE_PACKED_VECTOR3_ARRAY]
-			for subvalue in value:
+			var v3_arr: Array = [TYPE_PACKED_VECTOR3_ARRAY]
+			for subvalue: Variant in value:
 				v3_arr.append(_cross_platform_hash_helper(subvalue))
 			return v3_arr
 		TYPE_PACKED_COLOR_ARRAY:
-			var color_arr = [TYPE_PACKED_COLOR_ARRAY]
-			for subvalue in value:
+			var color_arr: Array = [TYPE_PACKED_COLOR_ARRAY]
+			for subvalue: Variant in value:
 				color_arr.append(_cross_platform_hash_helper(subvalue))
 			return color_arr
 		_:
@@ -1568,9 +1568,9 @@ func _cross_platform_hash_helper(value):
 # Run by a thread to import assets from the user://tmp directory into the
 # user://assets directory.
 func _import_new_assets(instructions: Array) -> void:
-	for instruction in instructions:
+	for instruction: Dictionary in instructions:
 		_transfer_mutex.lock()
-		var keep_importing = _transfer_import_files
+		var keep_importing: bool = _transfer_import_files
 		_transfer_mutex.unlock()
 		
 		if not keep_importing:
@@ -1580,13 +1580,13 @@ func _import_new_assets(instructions: Array) -> void:
 		var type: String = instruction["type"]
 		var asset: String = instruction["asset"]
 		
-		var path_to = "user://assets/%s/%s/%s" % [pack, type, asset]
-		var path_to_md5 = path_to.md5_text()
-		var path_from = "user://tmp/%s.%s.bin" % [asset, path_to_md5]
+		var path_to: String = "user://assets/%s/%s/%s" % [pack, type, asset]
+		var path_to_md5: String = path_to.md5_text()
+		var path_from: String = "user://tmp/%s.%s.bin" % [asset, path_to_md5]
 		
-		var base_dir = path_to.get_base_dir()
+		var base_dir: String = path_to.get_base_dir()
 		if not DirAccess.dir_exists_absolute(base_dir):
-			var err = DirAccess.make_dir_recursive_absolute(base_dir)
+			var err: Error = DirAccess.make_dir_recursive_absolute(base_dir)
 			if err != OK:
 				push_error("Failed to create directory %s (error %d)" % [base_dir, err])
 				_transfer_mutex.lock()
@@ -1594,7 +1594,7 @@ func _import_new_assets(instructions: Array) -> void:
 				_transfer_mutex.unlock()
 				continue
 		
-		var err = DirAccess.rename_absolute(path_from, path_to)
+		var err: Error = DirAccess.rename_absolute(path_from, path_to)
 		if err != OK:
 			push_error("Failed to move %s to %s (error %d)" % [path_from, path_to, err])
 			_transfer_mutex.lock()
@@ -1608,13 +1608,13 @@ func _import_new_assets(instructions: Array) -> void:
 		# need to remove it so that the client can overwrite the file on the
 		# next game launch.
 		if DirAccess.dir_exists_absolute("user://.import"):
-			var dir = DirAccess.open("user://.import")
+			var dir: DirAccess = DirAccess.open("user://.import")
 			err = DirAccess.get_open_error()
 			if err == OK:
-				var to_remove = []
+				var to_remove: Array = []
 				dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 				
-				var file = dir.get_next()
+				var file: String = dir.get_next()
 				while file:
 					if file.begins_with(asset) and file.get_extension() == "md5":
 						to_remove.append(file)
@@ -1622,7 +1622,7 @@ func _import_new_assets(instructions: Array) -> void:
 				
 				dir.list_dir_end()
 				
-				for md5_file in to_remove:
+				for md5_file: String in to_remove:
 					err = dir.remove("user://.import/" + md5_file)
 					if err != OK:
 						push_error("Failed to remove user://.import/%s (error %d)" % [md5_file, err])
@@ -1644,7 +1644,7 @@ func _import_new_assets(instructions: Array) -> void:
 # data: The value to check.
 # depth: The depth of recursion - if it reaches a certain point, it is not
 # considered data.
-func _is_only_data(data, depth: int = 0) -> bool:
+func _is_only_data(data: Variant, depth: int = 0) -> bool:
 	if depth > 2:
 		return false
 	
@@ -1680,14 +1680,14 @@ func _is_only_data(data, depth: int = 0) -> bool:
 		TYPE_COLOR:
 			pass
 		TYPE_DICTIONARY:
-			for key in data:
+			for key: Variant in data:
 				if not _is_only_data(key, depth+1):
 					return false
-				var value = data[key]
+				var value: Variant = data[key]
 				if not _is_only_data(value, depth+1):
 					return false
 		TYPE_ARRAY:
-			for element in data:
+			for element: Variant in data:
 				if not _is_only_data(element, depth+1):
 					return false
 		_:
@@ -1700,8 +1700,8 @@ func _is_only_data(data, depth: int = 0) -> bool:
 # path: The file path to open.
 # mode: The mode to open the file with.
 func _open_table_state_file(path: String, mode: int) -> FileAccess:
-	var file = FileAccess.open_compressed(path, mode, FileAccess.COMPRESSION_ZSTD)
-	var open_err = FileAccess.get_open_error()
+	var file: FileAccess = FileAccess.open_compressed(path, mode, FileAccess.COMPRESSION_ZSTD)
+	var open_err: Error = FileAccess.get_open_error()
 	if open_err == OK:
 		return file
 	else:
@@ -1731,14 +1731,14 @@ func _popup_table_state_version(message: String) -> void:
 	push_warning(message)
 
 # Saved downloaded chunks to a cache file in user://tmp.
-func _save_chunks_to_cache(_userdata) -> void:
+func _save_chunks_to_cache(_userdata: Variant) -> void:
 	_transfer_mutex.lock()
-	var num_commands = _transfer_commands.size()
-	var rpcs_remaining = _transfer_num_expected_rpcs
+	var num_commands: int = _transfer_commands.size()
+	var rpcs_remaining: int = _transfer_num_expected_rpcs
 	_transfer_mutex.unlock()
 	
 	while num_commands > 0 or rpcs_remaining > 0:
-		var cmd = {}
+		var cmd: Dictionary = {}
 		_transfer_mutex.lock()
 		if not _transfer_commands.is_empty():
 			cmd = _transfer_commands.pop_front()
@@ -1750,12 +1750,12 @@ func _save_chunks_to_cache(_userdata) -> void:
 			var asset: String = cmd["asset"]
 			var chunk: PackedByteArray = cmd["chunk"]
 			
-			var file_path_later = "user://assets/%s/%s/%s" % [pack, type, asset]
-			var file_path_md5 = file_path_later.md5_text()
-			var file_path_now = "user://tmp/%s.%s.bin" % [asset, file_path_md5]
+			var file_path_later: String = "user://assets/%s/%s/%s" % [pack, type, asset]
+			var file_path_md5: String = file_path_later.md5_text()
+			var file_path_now: String = "user://tmp/%s.%s.bin" % [asset, file_path_md5]
 
 			if not DirAccess.dir_exists_absolute("user://tmp"):
-				var err = DirAccess.make_dir_absolute("user://tmp")
+				var err: Error = DirAccess.make_dir_absolute("user://tmp")
 				if err != OK:
 					push_error("Could not create user://tmp (error %d)" % err)
 					_transfer_mutex.lock()
@@ -1763,8 +1763,8 @@ func _save_chunks_to_cache(_userdata) -> void:
 					_transfer_mutex.unlock()
 					continue
 			
-			var file = FileAccess.open(file_path_now, FileAccess.READ_WRITE)
-			var err = FileAccess.get_open_error()
+			var file: FileAccess = FileAccess.open(file_path_now, FileAccess.READ_WRITE)
+			var err: Error = FileAccess.get_open_error()
 			if err != OK:
 				push_error("Could not open file %s (error %d)" % [file_path_now, err])
 				_transfer_mutex.lock()
@@ -1791,32 +1791,32 @@ func _transfer_asset_files(userdata: Dictionary) -> void:
 	var data_channel: WebRTCDataChannel = userdata["data_channel"]
 	var provide: Dictionary = userdata["provide"]
 	
-	for pack in provide:
-		for type in provide[pack]:
-			for asset in provide[pack][type]:
-				var file_path = "user://assets/%s/%s/%s" % [pack, type, asset]
-				var file = FileAccess.open(file_path, FileAccess.READ)
-				var err = FileAccess.get_open_error()
+	for pack: Variant in provide:
+		for type: Variant in provide[pack]:
+			for asset: Variant in provide[pack][type]:
+				var file_path: String = "user://assets/%s/%s/%s" % [pack, type, asset]
+				var file: FileAccess = FileAccess.open(file_path, FileAccess.READ)
+				var err: Error = FileAccess.get_open_error()
 				if err == OK:
-					var file_size = file.get_length()
-					var file_ptr = 0
+					var file_size: int = file.get_length()
+					var file_ptr: int = 0
 					while file_ptr < file_size:
 						if data_channel.get_ready_state() != WebRTCDataChannel.STATE_OPEN:
 							return
 						
 						_transfer_mutex.lock()
-						var client_wants_to_stop = _transfer_clients_stopping.has(client_id)
+						var client_wants_to_stop: bool = _transfer_clients_stopping.has(client_id)
 						_transfer_mutex.unlock()
 						
 						if client_wants_to_stop:
 							return
 						
-						var bytes_left = file_size - file_ptr
-						var buffer_size = min(bytes_left, TRANSFER_CHUNK_SIZE)
-						var buffer = file.get_buffer(buffer_size)
+						var bytes_left: int = file_size - file_ptr
+						var buffer_size: int = min(bytes_left, TRANSFER_CHUNK_SIZE)
+						var buffer: PackedByteArray = file.get_buffer(buffer_size)
 						
 						_transfer_mutex.lock()
-						var num_commands = _transfer_commands.size()
+						var num_commands: int = _transfer_commands.size()
 						_transfer_mutex.unlock()
 						
 						while num_commands >= TRANSFER_MAX_COMMANDS:
@@ -1848,7 +1848,7 @@ func _transfer_asset_files(userdata: Dictionary) -> void:
 	})
 	_transfer_mutex.unlock()
 
-func _on_connected(id: int):
+func _on_connected(id: int) -> void:
 	print("Connected to the room as peer %d." % id)
 	if id == 1:
 		_rtc.create_server()
@@ -1867,7 +1867,7 @@ func _on_connected(id: int):
 	if id == 1:
 		Lobby.rpc_id(1, "add_self", 1, _player_name, _player_color)
 		
-		var hand_transform = _room.srv_get_next_hand_transform()
+		var hand_transform: Transform3D = _room.srv_get_next_hand_transform()
 		if hand_transform == Transform3D.IDENTITY:
 			push_warning("Table has no available hand positions!")
 		_room.rpc_id(1, "add_hand", 1, hand_transform)
@@ -1875,7 +1875,7 @@ func _on_connected(id: int):
 		_connecting_popup_label.text = tr("Establishing connection with the host...")
 		_connecting_popup.popup_centered()
 
-func _on_disconnected():
+func _on_disconnected() -> void:
 	stop()
 	
 	# If the room has been sealed (the host left gracefully), then the main menu
@@ -1889,27 +1889,27 @@ func _on_disconnected():
 	else:
 		Global.start_main_menu_with_error(tr("Disconnected from the server! Code: %d Reason: %s") % [_master_server.code, _master_server.reason])
 
-func _on_answer_received(id: int, answer: String):
+func _on_answer_received(id: int, answer: String) -> void:
 	print("Received answer from peer %d." % id)
 	if _rtc.has_peer(id):
 		_rtc.get_peer(id).connection.set_remote_description("answer", answer)
 
-func _on_candidate_received(id: int, mid: String, index: int, sdp: String):
+func _on_candidate_received(id: int, mid: String, index: int, sdp: String) -> void:
 	print("Received candidate from peer %d." % id)
 	if _rtc.has_peer(id):
 		_rtc.get_peer(id).connection.add_ice_candidate(mid, index, sdp)
 
-func _on_connection_established(id: int):
+func _on_connection_established(id: int) -> void:
 	print("Connection established with peer %d." % id)
 	if get_tree().get_multiplayer().is_server():
 		# Check that the client's game version matches our own - they'll
 		# disconnect if that's not the case.
 		if ProjectSettings.has_setting("application/config/version"):
-			var version = ProjectSettings.get_setting("application/config/version")
+			var version: Variant = ProjectSettings.get_setting("application/config/version")
 			rpc_id(id, "verify_game_version", version)
 		
 		# If there is space, also give them a hand on the table.
-		var hand_transform = _room.srv_get_next_hand_transform()
+		var hand_transform: Transform3D = _room.srv_get_next_hand_transform()
 		if hand_transform != Transform3D.IDENTITY:
 			_room.rpc("add_hand", id, hand_transform)
 		
@@ -1917,7 +1917,7 @@ func _on_connection_established(id: int):
 		
 		if _srv_skip_sync:
 			# Send the table state straight away.
-			var compressed_state = _room.get_state_compressed(true, true)
+			var compressed_state: Dictionary = _room.get_state_compressed(true, true)
 			_room.rpc_id(id, "set_state_compressed", compressed_state, "")
 		else:
 			# Send them our asset schemas to see if they are missing any assets.
@@ -1937,10 +1937,10 @@ func _on_connection_established(id: int):
 		
 		_connecting_popup.hide()
 
-func _on_new_ice_candidate(mid: String, index: int, sdp: String, id: int):
+func _on_new_ice_candidate(mid: String, index: int, sdp: String, id: int) -> void:
 	_master_server.send_candidate(id, mid, index, sdp)
 
-func _on_offer_created(type: String, data: String, id: int):
+func _on_offer_created(type: String, data: String, id: int) -> void:
 	if not _rtc.has_peer(id):
 		return
 	print("Created %s for peer %d." % [type, id])
@@ -1950,16 +1950,16 @@ func _on_offer_created(type: String, data: String, id: int):
 	else:
 		_master_server.send_answer(id, data)
 
-func _on_offer_received(id: int, offer: String):
+func _on_offer_received(id: int, offer: String) -> void:
 	print("Received offer from peer %d." % id)
 	if _rtc.has_peer(id):
 		_rtc.get_peer(id).connection.set_remote_description("offer", offer)
 
-func _on_peer_connected(id: int):
+func _on_peer_connected(id: int) -> void:
 	print("Peer %d has connected." % id)
 	_create_peer(id)
 
-func _on_peer_disconnected(id: int):
+func _on_peer_disconnected(id: int) -> void:
 	# Do this as soon as possible, so a piece state update doesn't get through.
 	if get_tree().get_multiplayer().is_server():
 		Global.srv_state_update_blacklist.erase(id)
@@ -1976,21 +1976,21 @@ func _on_peer_disconnected(id: int):
 			_room.rpc("remove_hand", id)
 			_room.srv_stop_player_hovering(id)
 
-func _on_room_joined(room_code: String):
+func _on_room_joined(room_code: String) -> void:
 	print("Joined room %s." % room_code)
 	_master_server.room_code = room_code
 	_ui.set_room_code(room_code)
 
-func _on_room_sealed():
+func _on_room_sealed() -> void:
 	_is_room_sealed = true
 	Global.start_main_menu_with_error(tr("Room has been closed by the host."))
 
-func _on_DownloadAssetsConfirmDialog_confirmed():
+func _on_DownloadAssetsConfirmDialog_confirmed() -> void:
 	_cln_keep_expecting = true
 	_download_assets_confirm_dialog.visible = false
 	_cln_keep_expecting = false
 
-func _on_DownloadAssetsConfirmDialog_popup_hide():
+func _on_DownloadAssetsConfirmDialog_popup_hide() -> void:
 	if not _cln_keep_expecting:
 		_cln_need_db.clear()
 		_cln_need_fs.clear()
@@ -2005,7 +2005,7 @@ func _on_DownloadAssetsConfirmDialog_popup_hide():
 		_on_DownloadLockDialog_confirmed()
 	_download_assets_confirm_dialog.hide()
 
-func _on_DownloadAssetsProgressDialog_popup_hide():
+func _on_DownloadAssetsProgressDialog_popup_hide() -> void:
 	# Stop downloading/importing asset files from the host.
 	if _cln_expect_fs.is_empty():
 		return
@@ -2027,7 +2027,7 @@ func _on_DownloadAssetsProgressDialog_popup_hide():
 		rpc_id(1, "request_sync_state")
 	_download_assets_progress_dialog.hide()
 
-func _on_DownloadLockDialog_confirmed():
+func _on_DownloadLockDialog_confirmed() -> void:
 	rpc_id(1, "respond_with_schema_results", _cln_need_db, _cln_need_fs)
 	
 	_cln_need_db.clear()
@@ -2036,14 +2036,14 @@ func _on_DownloadLockDialog_confirmed():
 	if not _cln_expect_fs.is_empty():
 		_download_assets_progress_dialog.popup_centered()
 		
-		var lock_file = FileAccess.open("user://lock", FileAccess.WRITE)
-		var err = FileAccess.get_open_error()
+		var lock_file: FileAccess = FileAccess.open("user://lock", FileAccess.WRITE)
+		var err: Error = FileAccess.get_open_error()
 		if err == OK:
 			lock_file.close()
 		else:
 			push_error("Failed to create user://lock!")
 
-func _on_Game_tree_exiting():
+func _on_Game_tree_exiting() -> void:
 	stop()
 	
 	_transfer_mutex.lock()
@@ -2054,7 +2054,7 @@ func _on_Game_tree_exiting():
 	
 	# With the connection closed, and the commands cleared, the transfer
 	# threads should end on their own.
-	for thread in _srv_file_transfer_threads.values():
+	for thread: Thread in _srv_file_transfer_threads.values():
 		if thread.is_started():
 			thread.wait_to_finish()
 	
@@ -2064,74 +2064,74 @@ func _on_Game_tree_exiting():
 	_clear_download_cache()
 	
 	if FileAccess.file_exists("user://lock"):
-		var lock = DirAccess.open("user://lock")
+		var lock: DirAccess = DirAccess.open("user://lock")
 		if lock.remove("user://lock") != OK:
 			push_error("Failed to remove user://lock!")
 
-func _on_GameUI_about_to_save_table():
+func _on_GameUI_about_to_save_table() -> void:
 	_room_state_saving = _room.get_state(false, false)
 
-func _on_GameUI_applying_options(config: ConfigFile):
+func _on_GameUI_applying_options(config: ConfigFile) -> void:
 	apply_options(config)
 
-func _on_GameUI_flipping_table():
+func _on_GameUI_flipping_table() -> void:
 	_room.rpc_id(1, "request_flip_table", _room.get_camera_transform().basis)
 
-func _on_GameUI_leaving_room():
+func _on_GameUI_leaving_room() -> void:
 	if get_tree().get_multiplayer().is_server():
 		if _master_server.is_connection_established():
 			_master_server.seal_room()
 
 func _on_GameUI_lighting_requested(lamp_color: Color, lamp_intensity: float,
-	lamp_sunlight: bool):
+	lamp_sunlight: bool) -> void:
 	
 	_room.rpc_id(1, "request_set_lamp_color", lamp_color)
 	_room.rpc_id(1, "request_set_lamp_intensity", lamp_intensity)
 	_room.rpc_id(1, "request_set_lamp_type", lamp_sunlight)
 
-func _on_GameUI_load_table(path: String):
+func _on_GameUI_load_table(path: String) -> void:
 	load_state(path)
 	
-func _on_GameUI_load_tts(path: String):
-	var tts = TtsImport.tts_mod_from_path(path)
+func _on_GameUI_load_tts(path: String) -> void:
+	var tts: Dictionary = TtsImport.tts_mod_from_path(path)
 	_room.set_state_from_tts(tts["json"], tts["mod"])
 
-func _on_GameUI_piece_requested(piece_entry: Dictionary, position: Vector3):
-	var entry_path = piece_entry["entry_path"]
+func _on_GameUI_piece_requested(piece_entry: Dictionary, position: Vector3) -> void:
+	var entry_path: String = piece_entry["entry_path"]
 	_room.rpc_id(1, "request_add_piece", entry_path, position)
 
-func _on_GameUI_piece_requested_in_container(piece_entry: Dictionary, container_name: String):
-	var entry_path = piece_entry["entry_path"]
+func _on_GameUI_piece_requested_in_container(piece_entry: Dictionary, container_name: String) -> void:
+	var entry_path: String = piece_entry["entry_path"]
 	_room.rpc_id(1, "request_add_piece_in_container", entry_path, container_name)
 
-func _on_GameUI_requesting_room_details():
+func _on_GameUI_requesting_room_details() -> void:
 	_ui.set_room_details(_room.get_table(), _room.get_skybox(),
 		_room.get_lamp_color(), _room.get_lamp_intensity(),
 		_room.get_lamp_type())
 
-func _on_GameUI_save_table(path: String):
+func _on_GameUI_save_table(path: String) -> void:
 	if _room_state_saving.is_empty():
 		push_error("Room state to save is empty!")
 		return
 	
 	save_state(_room_state_saving, path)
 
-func _on_GameUI_stopped_saving_table():
+func _on_GameUI_stopped_saving_table() -> void:
 	_room_state_saving = {}
 
-func _on_GameUI_skybox_requested(skybox_entry: Dictionary):
-	var skybox_entry_path = skybox_entry["entry_path"]
+func _on_GameUI_skybox_requested(skybox_entry: Dictionary) -> void:
+	var skybox_entry_path: String = skybox_entry["entry_path"]
 	_room.rpc_id(1, "request_set_skybox", skybox_entry_path)
 
-func _on_GameUI_table_requested(table_entry: Dictionary):
-	var table_entry_path = table_entry["entry_path"]
+func _on_GameUI_table_requested(table_entry: Dictionary) -> void:
+	var table_entry_path: String = table_entry["entry_path"]
 	_room.rpc_id(1, "request_set_table", table_entry_path)
 
-func _on_Lobby_players_synced():
+func _on_Lobby_players_synced() -> void:
 	if not get_tree().get_multiplayer().is_server():
 		Lobby.rpc_id(1, "request_add_self", _player_name, _player_color)
 
-func _on_MissingAssetsDialog_popup_hide():
+func _on_MissingAssetsDialog_popup_hide() -> void:
 	if not _cln_keep_expecting:
 		_cln_need_db.clear()
 		_cln_need_fs.clear()
@@ -2140,33 +2140,33 @@ func _on_MissingAssetsDialog_popup_hide():
 		rpc_id(1, "respond_with_schema_results", {}, {})
 	_missing_assets_dialog.hide()
 
-func _on_MissingYesButton_pressed():
+func _on_MissingYesButton_pressed() -> void:
 	_download_assets_confirm_dialog.popup_centered()
 	_cln_keep_expecting = true
 	_missing_assets_dialog.visible = false
 	_cln_keep_expecting = false
 
-func _on_MissingNoButton_pressed():
+func _on_MissingNoButton_pressed() -> void:
 	_missing_assets_dialog.visible = false
 
-func _on_Room_setting_spawn_point(position: Vector3):
+func _on_Room_setting_spawn_point(position: Vector3) -> void:
 	_ui.spawn_point_origin = position
 
-func _on_Room_spawning_piece_at(position: Vector3):
+func _on_Room_spawning_piece_at(position: Vector3) -> void:
 	_ui.spawn_point_container_name = ""
 	_ui.spawn_point_temp_offset = position - _ui.spawn_point_origin
 	_ui.popup_objects_dialog()
 
-func _on_Room_spawning_piece_in_container(container_name: String):
+func _on_Room_spawning_piece_in_container(container_name: String) -> void:
 	_ui.spawn_point_container_name = container_name
 	_ui.popup_objects_dialog()
 
-func _on_Room_table_flipped():
+func _on_Room_table_flipped() -> void:
 	_ui.set_flip_table_status(true)
 
-func _on_Room_table_unflipped():
+func _on_Room_table_unflipped() -> void:
 	_ui.set_flip_table_status(false)
 
-func _on_TableStateVersionDialog_confirmed():
-	var compressed_state = _room.compress_state(_state_version_save)
+func _on_TableStateVersionDialog_confirmed() -> void:
+	var compressed_state: Dictionary = _room.compress_state(_state_version_save)
 	_room.rpc_id(1, "request_load_table_state", compressed_state)

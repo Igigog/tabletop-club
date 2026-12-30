@@ -24,18 +24,18 @@ extends RigidBody3D
 
 class_name Piece
 
-signal client_set_hover_position(piece)
+signal client_set_hover_position(piece: Piece)
 signal scale_changed()
 
-const HARMONIC_DAMPENING = 0.5
-const HELL_HEIGHT = -50.0
-const HOVER_INACTIVE_DURATION = 5.0
-const LINEAR_FORCE_SCALAR = 50.0
-const ROTATION_LOCK_AT = 0.001
-const ROTATION_SLERP_ALPHA = 0.5
-const SHAKING_THRESHOLD = 1000.0
-const SHAKE_WAIT_DURATION = 500
-const TRANSFORM_LERP_ALPHA = 0.9
+const HARMONIC_DAMPENING: float = 0.5
+const HELL_HEIGHT: float = -50.0
+const HOVER_INACTIVE_DURATION: float = 5.0
+const LINEAR_FORCE_SCALAR: float = 50.0
+const ROTATION_LOCK_AT: float = 0.001
+const ROTATION_SLERP_ALPHA: float = 0.5
+const SHAKING_THRESHOLD: float = 1000.0
+const SHAKE_WAIT_DURATION: float = 500
+const TRANSFORM_LERP_ALPHA: float = 0.9
 
 @export var effect_player_path: NodePath
 
@@ -56,10 +56,10 @@ const TRANSFORM_LERP_ALPHA = 0.9
 
 # When setting these vectors, make sure you call set_angular_lock(false),
 # otherwise the piece won't rotate towards the orientation!
-var hover_offset = Vector3.ZERO
-var hover_player = 0 # 0 = Not hovering, > 0 is the player ID.
-var hover_position = Vector3.ZERO
-var hover_quat = Quaternion.IDENTITY
+var hover_offset: Vector3 = Vector3.ZERO
+var hover_player: int = 0 # 0 = Not hovering, > 0 is the player ID.
+var hover_position: Vector3 = Vector3.ZERO
+var hover_quat: Quaternion = Quaternion.IDENTITY
 var hover_start_time: int = 0
 
 var srv_retrieve_from_hell: bool = true
@@ -72,30 +72,30 @@ var _last_server_state_vecs: Basis
 var _last_server_state_quat: Quaternion
 var _last_server_state_invalid: bool = true
 var _last_server_state_time: int = 0
-var _last_slow_table_collision = 0.0
+var _last_slow_table_collision: float = 0.0
 
-var _last_velocity = Vector3()
-var _new_velocity = Vector3()
+var _last_velocity: Vector3 = Vector3()
+var _new_velocity: Vector3 = Vector3()
 
 # For optimisation purposes, we rarely check if a Basis is orthonormalized
 # before converting it into a Quat. Since the game uses frame interpolation,
 # the "main thread" transform is not 100% reliable.
 var _last_physics_state_transform: Transform3D = Transform3D.IDENTITY
-var _last_physics_state_transform_set = false
+var _last_physics_state_transform_set: bool = false
 
 var _outline_material: ShaderMaterial = null
 
-var _expose_albedo_color = true
+var _expose_albedo_color: bool = true
 
-var _original_shape_scales = []
-var _original_shape_scales_saved = false
+var _original_shape_scales: Array = []
+var _original_shape_scales_saved: bool = false
 
 # Apply a texture to the piece.
 # texture: The texture to apply.
 # surface: The index of the surface to apply the texture to.
 func apply_texture(texture: Texture2D, surface: int = 0) -> void:
-	for mesh_instance in get_mesh_instances():
-		var material = StandardMaterial3D.new()
+	for mesh_instance: MeshInstance3D in get_mesh_instances():
+		var material: StandardMaterial3D = StandardMaterial3D.new()
 		material.albedo_texture = texture
 		
 		mesh_instance.set_surface_override_material(surface, material)
@@ -107,11 +107,11 @@ func get_albedo_color() -> Color:
 		push_error("Albedo color is not exposed!")
 		return Color.WHITE
 	
-	var current_color = Color.WHITE
-	var original_color = Color.WHITE
-	for mesh_instance in get_mesh_instances():
+	var current_color: Color = Color.WHITE
+	var original_color: Color = Color.WHITE
+	for mesh_instance: MeshInstance3D in get_mesh_instances():
 		if mesh_instance.get_surface_override_material_count() > 0:
-			var material = mesh_instance.get_surface_override_material(0)
+			var material: Material = mesh_instance.get_surface_override_material(0)
 			
 			# Skip if the first surface does not have a material.
 			if material == null:
@@ -124,9 +124,9 @@ func get_albedo_color() -> Color:
 	
 	# When we set the albedo colour, it is always relative to the original
 	# colour - so we need this to be relative to the original colour as well.
-	var r = 1.0 if original_color.r == 0.0 else current_color.r / original_color.r
-	var g = 1.0 if original_color.g == 0.0 else current_color.g / original_color.g
-	var b = 1.0 if original_color.b == 0.0 else current_color.b / original_color.b
+	var r: float = 1.0 if original_color.r == 0.0 else current_color.r / original_color.r
+	var g: float = 1.0 if original_color.g == 0.0 else current_color.g / original_color.g
+	var b: float = 1.0 if original_color.b == 0.0 else current_color.b / original_color.b
 	
 	r = min(max(0.0, r), 1.0)
 	g = min(max(0.0, g), 1.0)
@@ -136,9 +136,9 @@ func get_albedo_color() -> Color:
 
 # Get the piece's collision shapes.
 # Returns: An array of the piece's collision shapes.
-func get_collision_shapes() -> Array:
-	var out = []
-	for child in get_children():
+func get_collision_shapes() -> Array[CollisionShape3D]:
+	var out: Array[CollisionShape3D] = []
+	for child: Node in get_children():
 		if child is CollisionShape3D:
 			out.append(child)
 	return out
@@ -147,16 +147,16 @@ func get_collision_shapes() -> Array:
 # Returns: A Vector3 representing the scale in all three axes.
 func get_current_scale() -> Vector3:
 	if _original_shape_scales_saved:
-		var collision_shapes = get_collision_shapes()
+		var collision_shapes: Array[CollisionShape3D] = get_collision_shapes()
 		if not collision_shapes.is_empty():
 			# The scale should be consistent across all of the collision shapes,
 			# so just compare it against the first one.
 			var shape: CollisionShape3D = collision_shapes[0]
 			# We want the local scale, ignoring any rotation from the parent.
-			var true_scale = shape.transform.basis.get_scale()
-			var x = true_scale.x / _original_shape_scales[0].x
-			var y = true_scale.y / _original_shape_scales[0].y
-			var z = true_scale.z / _original_shape_scales[0].z
+			var true_scale: Vector3 = shape.transform.basis.get_scale()
+			var x: float = true_scale.x / _original_shape_scales[0].x
+			var y: float = true_scale.y / _original_shape_scales[0].y
+			var z: float = true_scale.z / _original_shape_scales[0].z
 			return Vector3(x, y, z)
 		else:
 			return Vector3.ZERO
@@ -167,7 +167,7 @@ func get_current_scale() -> Vector3:
 # Returns: The piece's effect player if it exists, null if it doesn't.
 func get_effect_player() -> AudioStreamPlayer3D:
 	if effect_player_path:
-		var effect_player = get_node(NodePath(effect_player_path))
+		var effect_player: Node = get_node(NodePath(effect_player_path))
 		if effect_player is AudioStreamPlayer3D:
 			return effect_player
 	
@@ -175,15 +175,15 @@ func get_effect_player() -> AudioStreamPlayer3D:
 
 # Get the piece's mesh instances.
 # Returns: An array of the piece's mesh instances.
-func get_mesh_instances() -> Array:
+func get_mesh_instances() -> Array[MeshInstance3D]:
 	if mesh_instance_path:
-		var mesh_instance = get_node(NodePath(mesh_instance_path))
+		var mesh_instance: Node = get_node(NodePath(mesh_instance_path))
 		if mesh_instance is MeshInstance3D:
 			return [mesh_instance as MeshInstance3D]
 	
-	var out = []
-	for collision_shape in get_collision_shapes():
-		for child in collision_shape.get_children():
+	var out: Array[MeshInstance3D] = []
+	for collision_shape: CollisionShape3D in get_collision_shapes():
+		for child: Node in collision_shape.get_children():
 			if child is MeshInstance3D:
 				out.append(child)
 	return out
@@ -191,8 +191,8 @@ func get_mesh_instances() -> Array:
 # Get the radius of the bounding sphere of the piece.
 # Returns: The radius of the bounding sphere.
 func get_radius() -> float:
-	var size = get_size()
-	var diameter = max(size.x, max(size.y, size.z))
+	var size: Vector3 = get_size()
+	var diameter: float = max(size.x, max(size.y, size.z))
 	
 	return diameter / 2.0
 
@@ -209,7 +209,7 @@ static func get_node_aabb(node : Node, exclude_top_level_transform: bool = true)
 		bounds = node.get_aabb();
 
 	# Recurse through all children
-	for child in node.get_children():
+	for child: Node in node.get_children():
 		var child_bounds : AABB = get_node_aabb(child, false)
 		if bounds.size == Vector3.ZERO:
 			bounds = child_bounds
@@ -222,7 +222,7 @@ static func get_node_aabb(node : Node, exclude_top_level_transform: bool = true)
 	return bounds
 	
 func get_center() -> Vector3:
-	var aabb = get_node_aabb(self)
+	var aabb: AABB = get_node_aabb(self)
 	return aabb.position + (aabb.size / 2)
 
 # Get the size of the piece.
@@ -276,7 +276,7 @@ func play_effect(sound: AudioStream) -> void:
 	if sound == null:
 		return
 	
-	var effect_player = get_effect_player()
+	var effect_player: AudioStreamPlayer3D = get_effect_player()
 	if effect_player == null:
 		return
 	
@@ -288,14 +288,14 @@ func play_effect(sound: AudioStream) -> void:
 
 # If you are not hovering this piece, ask the server to flip the piece vertically.
 @rpc("any_peer", "call_local") func request_flip_vertically_on_ground() -> void:
-	var current_quat = transform.basis.get_rotation_quaternion()
-	var modify_quat = Quaternion(transform.basis.z, PI)
+	var current_quat: Quaternion = transform.basis.get_rotation_quaternion()
+	var modify_quat: Quaternion = Quaternion(transform.basis.z, PI)
 	request_set_rotation_quat(modify_quat * current_quat)
 
 # If you are hovering this piece, ask the server to flip the piece vertically.
 @rpc("any_peer", "call_local") func request_flip_vertically() -> void:
-	var back_basis = hover_quat * Vector3.BACK
-	var modify_quat = Quaternion(back_basis, PI)
+	var back_basis: Vector3 = hover_quat * Vector3.BACK
+	var modify_quat: Quaternion = Quaternion(back_basis, PI)
 	request_set_hover_rotation(modify_quat * hover_quat)
 
 # Request the server to apply an impulse to the piece.
@@ -326,16 +326,16 @@ func play_effect(sound: AudioStream) -> void:
 	if is_zero_approx(rot):
 		return
 
-	var current_euler = hover_quat.get_euler()
-	var current_y_scale = current_euler.y / abs(rot)
+	var current_euler: Vector3 = hover_quat.get_euler()
+	var current_y_scale: float = current_euler.y / abs(rot)
 	# The .001 is to avoid floating point errors.
-	var offset = 1.001
-	var target_y_scale = current_y_scale
+	var offset: float = 1.001
+	var target_y_scale: float = current_y_scale
 	if rot > 0.0:
 		target_y_scale = floor(current_y_scale + offset)
 	else:
 		target_y_scale = ceil(current_y_scale - offset)
-	var target_y_euler = current_euler
+	var target_y_euler: Vector3 = current_euler
 	target_y_euler.y = wrapf(target_y_scale * abs(rot), -PI, PI)
 	
 	request_set_hover_rotation(Quaternion.from_euler(target_y_euler))
@@ -344,8 +344,8 @@ func play_effect(sound: AudioStream) -> void:
 # rotate it around the y-axis by the given rotation.
 # rot: The amount to rotate it by in radians.
 @rpc("any_peer", "call_local") func request_rotate_y_on_ground(rot: float) -> void:
-	var current_quat = transform.basis.get_rotation_quaternion()
-	var modify_quat = Quaternion(transform.basis.y, rot)
+	var current_quat: Quaternion = transform.basis.get_rotation_quaternion()
+	var modify_quat: Quaternion = Quaternion(transform.basis.y, rot)
 	request_set_rotation_quat(modify_quat * current_quat)
 
 # Request the server to set the material's albedo color.
@@ -400,7 +400,7 @@ func play_effect(sound: AudioStream) -> void:
 
 # If you are hovering the piece, request the server to stop hovering it.
 @rpc("any_peer", "call_local") func request_stop_hovering() -> void:
-	var player_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var player_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	if player_id == hover_player or player_id == 1:
 		rpc("stop_hovering")
 
@@ -423,9 +423,9 @@ func set_albedo_color_client(color: Color) -> void:
 		push_error("Albedo color is not exposed!")
 		return
 	
-	for mesh_instance in get_mesh_instances():
-		for surface in range(mesh_instance.get_surface_override_material_count()):
-			var material = mesh_instance.get_surface_override_material(surface)
+	for mesh_instance: MeshInstance3D in get_mesh_instances():
+		for surface: int in range(mesh_instance.get_surface_override_material_count()):
+			var material: Material = mesh_instance.get_surface_override_material(surface)
 			
 			# There's a chance the surface does not have a material - if this is
 			# the case, then skip this surface.
@@ -436,17 +436,17 @@ func set_albedo_color_client(color: Color) -> void:
 			
 			# Some materials will already have an albedo colour set, so keep
 			# this colour saved so that we don't overwrite and lose it.
-			var original_color = _get_original_albedo(material)
+			var original_color: Color = _get_original_albedo(material)
 			material.albedo_color = original_color * color
 
 # Set the current scale of the piece.
 # new_scale: The scale of the piece in all three axes.
 func set_current_scale(new_scale: Vector3) -> void:
-	var collision_shapes = get_collision_shapes()
+	var collision_shapes: Array[CollisionShape3D] = get_collision_shapes()
 	if not _original_shape_scales_saved:
-		var original_scales = []
-		for collision_shape in collision_shapes:
-			var this_scale = collision_shape.scale
+		var original_scales: Array[Vector3] = []
+		for collision_shape: CollisionShape3D in collision_shapes:
+			var this_scale: Vector3 = collision_shape.scale
 			# Avoid divide-by-zero errors.
 			if is_zero_approx(this_scale.x):
 				this_scale.x = 1.0
@@ -458,8 +458,8 @@ func set_current_scale(new_scale: Vector3) -> void:
 		_original_shape_scales = original_scales
 		_original_shape_scales_saved = true
 	
-	var modified_scale = new_scale
-	var current_scale = get_current_scale()
+	var modified_scale: Vector3 = new_scale
+	var current_scale: Vector3 = get_current_scale()
 	if not is_zero_approx(current_scale.x):
 		modified_scale.x /= current_scale.x
 	if not is_zero_approx(current_scale.y):
@@ -467,9 +467,9 @@ func set_current_scale(new_scale: Vector3) -> void:
 	if not is_zero_approx(current_scale.z):
 		modified_scale.z /= current_scale.z
 	
-	for i in range(collision_shapes.size()):
+	for i: int in range(collision_shapes.size()):
 		# Like in get_current_scale, we want to modify the scale locally.
-		var old_basis = collision_shapes[i].transform.basis
+		var old_basis: Basis = collision_shapes[i].transform.basis
 		if not (old_basis.get_scale().is_equal_approx(new_scale)):
 			collision_shapes[i].transform.basis = old_basis.scaled(modified_scale)
 	
@@ -481,7 +481,7 @@ func set_current_scale(new_scale: Vector3) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var quat_length_sq = new_hover_quat.length_squared()
+	var quat_length_sq: float = new_hover_quat.length_squared()
 	if is_zero_approx(quat_length_sq):
 		return
 	elif not is_equal_approx(quat_length_sq, 1.0): # is_normalized()
@@ -508,7 +508,7 @@ func set_current_scale(new_scale: Vector3) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var quat_length_sq = quat.length_squared()
+	var quat_length_sq: float = quat.length_squared()
 	if is_zero_approx(quat_length_sq):
 		return
 	elif not is_equal_approx(quat_length_sq, 1.0): # is_normalized()
@@ -535,7 +535,7 @@ func set_outline_color(color: Color) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var quat_length_sq = new_rotation.length_squared()
+	var quat_length_sq: float = new_rotation.length_squared()
 	if is_zero_approx(quat_length_sq):
 		return
 	elif not is_equal_approx(quat_length_sq, 1.0): # is_normalized()
@@ -564,17 +564,17 @@ func set_outline_color(color: Color) -> void:
 	sleeping = false
 
 # Add the outline material to all mesh instances in this piece.
-func setup_outline_material():
-	var outline_shader = preload("res://Shaders/OutlineShader.gdshader")
+func setup_outline_material() -> void:
+	var outline_shader: Shader = preload("res://Shaders/OutlineShader.gdshader")
 	
 	_outline_material = ShaderMaterial.new()
 	_outline_material.shader = outline_shader
 	_outline_material.set_shader_parameter("OutlineColor", Color.TRANSPARENT)
 	
-	for mesh_instance in get_mesh_instances():
+	for mesh_instance: MeshInstance3D in get_mesh_instances():
 		if mesh_instance is MeshInstance3D:
-			for surface in range(mesh_instance.get_surface_override_material_count()):
-				var material = mesh_instance.get_surface_override_material(surface)
+			for surface: int in range(mesh_instance.get_surface_override_material_count()):
+				var material: Material = mesh_instance.get_surface_override_material(surface)
 				if material:
 					material.next_pass = _outline_material
 
@@ -658,7 +658,7 @@ func srv_start_hovering(player_id: int, init_pos: Vector3, offset_pos: Vector3) 
 	freeze = false
 	sleeping = false
 
-func _ready():
+func _ready() -> void:
 	if not get_tree().get_multiplayer().is_server():
 		# The clients are at the mercy of the server.
 		custom_integrator = true
@@ -666,10 +666,10 @@ func _ready():
 	body_entered.connect(_on_body_entered)
 	tree_entered.connect(_on_tree_entered)
 
-func _process(delta):
+func _process(delta: float) -> void:
 	_last_slow_table_collision += delta
 
-func _physics_process(_delta):
+func _physics_process(_delta: float) -> void:
 	_last_velocity = _new_velocity
 	_new_velocity  = linear_velocity
 	
@@ -677,7 +677,7 @@ func _physics_process(_delta):
 		if Engine.get_physics_frames() % Global.srv_num_physics_frames_per_state_update == 0:
 			if not _last_server_state_invalid:
 				if not (sleeping or is_hovering() or is_locked()):
-					for id in Lobby.get_player_list():
+					for id: int in Lobby.get_player_list():
 						if id != 1 and (not id in Global.srv_state_update_blacklist):
 							rpc_id(id, "ss", _last_server_state_vecs,
 									_last_server_state_quat)
@@ -687,20 +687,20 @@ func _physics_process(_delta):
 # state: The direct physics state of the piece.
 func _apply_hover_to_state(state: PhysicsDirectBodyState3D) -> void:
 	# Force the piece to the given location.
-	var pos = state.transform.origin
-	var linear_dir = hover_position + hover_offset - pos
+	var pos: Vector3 = state.transform.origin
+	var linear_dir: Vector3 = hover_position + hover_offset - pos
 	state.linear_velocity = LINEAR_FORCE_SCALAR * linear_dir
 	
 	# Force the piece to the given quaternion.
-	var current_quat = Quaternion(state.transform.basis)
-	var new_quat = hover_quat
+	var current_quat: Quaternion = Quaternion(state.transform.basis)
+	var new_quat: Quaternion = hover_quat
 	if not current_quat.is_equal_approx(hover_quat):
 		new_quat = current_quat.slerp(hover_quat, ROTATION_SLERP_ALPHA).normalized()
 	state.transform.basis = Basis(new_quat)
 	
 	state.angular_velocity = Vector3.ZERO
 
-func _integrate_forces(state):
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	# Overwrite the physics forces if the piece is hovering, so we can control
 	# where the piece goes.
 	if is_hovering():
@@ -734,15 +734,15 @@ func _integrate_forces(state):
 				# For the transform, we want to lerp into the new state to make
 				# it as smooth as possible, even if the server fails to send
 				# the state.
-				var server_origin = _last_server_state_vecs.z
-				var lerp_origin = state.transform.origin.lerp(
+				var server_origin: Vector3 = _last_server_state_vecs.z
+				var lerp_origin: Vector3 = state.transform.origin.lerp(
 						server_origin, TRANSFORM_LERP_ALPHA)
 				
-				var client_quat = Quaternion(state.transform.basis)
-				var lerp_quat = client_quat.slerp(_last_server_state_quat,
+				var client_quat: Quaternion = Quaternion(state.transform.basis)
+				var lerp_quat: Quaternion = client_quat.slerp(_last_server_state_quat,
 						TRANSFORM_LERP_ALPHA).normalized()
 				
-				var new_transform = Transform3D(lerp_quat)
+				var new_transform: Transform3D = Transform3D(lerp_quat)
 				new_transform.origin = lerp_origin
 				state.transform = new_transform
 				
@@ -755,7 +755,7 @@ func _integrate_forces(state):
 # Returns: The starting albedo of the material.
 # material: The material to get the albedo from.
 func _get_original_albedo(material: StandardMaterial3D) -> Color:
-	var original_color = material.albedo_color
+	var original_color: Color = material.albedo_color
 	
 	if material.has_meta("original_color"):
 		original_color = material.get_meta("original_color")
@@ -764,7 +764,7 @@ func _get_original_albedo(material: StandardMaterial3D) -> Color:
 	
 	return original_color
 
-func _on_body_entered(body):
+func _on_body_entered(body: Node) -> void:
 	# If we collided with another object...
 	if body is RigidBody3D:
 		# ... play a sound effect depending on our angular velocity.

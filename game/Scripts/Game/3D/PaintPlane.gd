@@ -21,18 +21,19 @@
 # SOFTWARE.
 
 extends Sprite3D
+class_name PaintPlane
 
-const CIRCLE = preload("uid://c26e1jpu25u78")
+const CIRCLE: Texture2D = preload("uid://c26e1jpu25u78")
 
-var blit_material = BlitMaterial.new()
+var blit_material : BlitMaterial = BlitMaterial.new()
 
-const PAINT_FORMAT = Image.FORMAT_RGBA8
+const PAINT_FORMAT: Image.Format = Image.FORMAT_RGBA8
 
 # Clear the paint texture.
 func clear_paint() -> void:
 	if texture == null:
 		return
-	var image_size = get_paint_size()
+	var image_size: Vector2 = get_paint_size()
 	texture.setup(image_size.x, image_size.y, DrawableTexture2D.DRAWABLE_FORMAT_RGBA8, Color.TRANSPARENT, false)
 
 # Get the current paint texture image.
@@ -48,7 +49,7 @@ func get_paint_size() -> Vector2:
 # Set the current paint texture from the given image.
 # image: The image to set as the new paint texture.
 func set_paint(image: Image) -> void:
-	var size = get_paint_size()
+	var size: Vector2 = get_paint_size()
 	texture.blit_rect(Rect2i(0, 0, size.x, size.y), ImageTexture.create_from_image(image))
 
 # Push a paint command to the paint queue.
@@ -60,11 +61,11 @@ func set_paint(image: Image) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var paint_size = get_paint_size()
-	var uv1_x = (pos1.x / scale.x + 0.5) * paint_size.x
-	var uv1_z = (pos1.z / scale.z + 0.5) * paint_size.y
-	var uv2_x = (pos2.x / scale.x + 0.5) * paint_size.x
-	var uv2_z = (pos2.z / scale.z + 0.5) * paint_size.y
+	var paint_size: Vector2 = get_paint_size()
+	var uv1_x: float = (pos1.x / scale.x + 0.5) * paint_size.x
+	var uv1_z: float = (pos1.z / scale.z + 0.5) * paint_size.y
+	var uv2_x: float = (pos2.x / scale.x + 0.5) * paint_size.x
+	var uv2_z: float = (pos2.z / scale.z + 0.5) * paint_size.y
 	
 	_paint({
 		"color": color,
@@ -92,13 +93,13 @@ func set_paint(image: Image) -> void:
 @rpc("any_peer", "call_local") func request_push_paint_queue(pos1: Vector3, pos2: Vector3, color: Color, size: float) -> void:
 	rpc("push_paint_queue", pos1, pos2, color, size)
 
-func _ready():
+func _ready() -> void:
 	clear_paint()
 
-func _paint(command: Dictionary):
+func _paint(command: Dictionary) -> void:
 	if scale.x == 0.0 or scale.z == 0.0:
 			return
-	var aspect_ratio = scale.x / scale.z
+	var aspect_ratio: float = scale.x / scale.z
 		
 	var color: Color = command["color"]
 	var size: float = command["size"]
@@ -106,15 +107,15 @@ func _paint(command: Dictionary):
 	var pos2: Vector2 = command["pos2"] - (Vector2(size, size * aspect_ratio) / 2)
 	
 	if pos1.x > pos2.x:
-		var tmp = pos1
+		var tmp: Vector2 = pos1
 		pos1 = pos2
 		pos2 = tmp
 
-	var deriv = (pos2.y - pos1.y) / (pos2.x - pos1.x)
-	var step = size / 4 / (abs(deriv) + 1) # ensure vertical lines get small enough step
+	var deriv: float = (pos2.y - pos1.y) / (pos2.x - pos1.x)
+	var step: float = size / 4 / (abs(deriv) + 1) # ensure vertical lines get small enough step
 	
-	var x = pos1.x
-	var y = pos1.y
+	var x: float = pos1.x
+	var y: float = pos1.y
 	
 	if color == Color.TRANSPARENT:
 		blit_material.blend_mode = BlitMaterial.BLEND_MODE_DISABLED

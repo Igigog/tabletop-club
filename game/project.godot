@@ -28,7 +28,7 @@ config/windows_native_icon="res://tabletop_club_icon.ico"
 
 [autoload]
 
-AssetDB="*res://Scripts/AssetDB.gd"
+AssetDB="*res://Scripts/Assets/AssetDB.gd"
 BindManager="*res://Scripts/BindManager.gd"
 Global="*res://Scripts/Global.gd"
 Lobby="*res://Scripts/Lobby.gd"
@@ -41,7 +41,8 @@ TtsImport="*uid://cw0ae1s0fsf23"
 [debug]
 
 settings/crash_handler/message="Please include this when reporting the bug on https://github.com/drwhut/tabletop-club/issues"
-gdscript/warnings/integer_division=false
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/inferred_declaration=2
 
 [display]
 

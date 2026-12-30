@@ -22,8 +22,8 @@
 
 extends Window
 
-@onready var _advanced_check_button = $VBox/AdvancedCheckButton
-@onready var _details_label = $VBox/DetailsLabel
+@onready var _advanced_check_button: CheckButton = $VBox/AdvancedCheckButton
+@onready var _details_label: RichTextLabel = $VBox/DetailsLabel
 
 var _text_advanced: String
 var _text_basic: String
@@ -45,9 +45,9 @@ func show_details(piece_arr: Array) -> void:
 # Returns: The BBCode text to display.
 # piece_arr: An array of piece references that the text is based on.
 func _generate_advanced_text(piece_arr: Array) -> String:
-	var text = ""
+	var text: String = ""
 	
-	for piece in piece_arr:
+	for piece: Variant in piece_arr:
 		text += "[%s] %s\n" % [piece.name,
 				JSON.stringify(piece.piece_entry, "\t", true)]
 	
@@ -60,11 +60,11 @@ func _generate_basic_text(piece_arr: Array) -> String:
 	if piece_arr.is_empty():
 		return tr("No objects have been selected.")
 	
-	var text = ""
+	var text: String = ""
 	if piece_arr.size() == 1:
 		var piece: Piece = piece_arr[0]
-		var piece_entry = piece.piece_entry
-		var secret = _is_piece_secret(piece)
+		var piece_entry: Dictionary = piece.piece_entry
+		var secret: bool = _is_piece_secret(piece)
 		
 		if piece is Stack:
 			if secret:
@@ -75,10 +75,10 @@ func _generate_basic_text(piece_arr: Array) -> String:
 			else:
 				return tr("A stack of %d tokens.") % piece.get_piece_count()
 		
-		var piece_name = "???" if secret else _get_tr_property(piece_entry, "name")
+		var piece_name: String = "???" if secret else _get_tr_property(piece_entry, "name")
 		text += "[b][u]%s[/u][/b]\n" % piece_name
 		
-		var piece_desc = "???" if secret else _get_tr_property(piece_entry, "desc")
+		var piece_desc: String = "???" if secret else _get_tr_property(piece_entry, "desc")
 		if piece_desc.is_empty():
 			piece_desc = tr("No description.")
 		text += piece_desc + "\n\n"
@@ -102,7 +102,7 @@ func _generate_basic_text(piece_arr: Array) -> String:
 		text += tr("A total of %d objects were selected:") % piece_arr.size()
 		text += "\n\n"
 		
-		for piece in piece_arr:
+		for piece: Variant in piece_arr:
 			text += "- "
 			
 			if _is_piece_secret(piece):
@@ -127,8 +127,8 @@ func _generate_basic_text(piece_arr: Array) -> String:
 # piece_entry: The entry to get the property from.
 # key: The key associated with the property.
 func _get_tr_property(piece_entry: Dictionary, key: String) -> String:
-	var locale = TranslationServer.get_locale()
-	var key_locale = "%s_%s" % [key, locale]
+	var locale: String = TranslationServer.get_locale()
+	var key_locale: String = "%s_%s" % [key, locale]
 	if piece_entry.has(key_locale):
 		return piece_entry[key_locale]
 	elif piece_entry.has(key):
@@ -142,13 +142,13 @@ func _get_tr_property(piece_entry: Dictionary, key: String) -> String:
 # piece: The piece to check.
 func _is_piece_secret(piece: Piece) -> bool:
 	if piece is Card:
-		var hand_id_arr = piece.over_hands
+		var hand_id_arr: Array = piece.over_hands
 		if not hand_id_arr.is_empty():
 			return not hand_id_arr.has(get_tree().get_multiplayer().get_unique_id())
 	
 	return false
 
-func _on_AdvancedCheckButton_toggled(button_pressed: bool):
+func _on_AdvancedCheckButton_toggled(button_pressed: bool) -> void:
 	if button_pressed:
 		_details_label.text = _text_advanced
 	else:

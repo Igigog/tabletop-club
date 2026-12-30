@@ -22,11 +22,11 @@
 
 extends Control
 
-signal applying_options(config)
+signal applying_options(config: ConfigFile)
 signal keep_video_dialog_hide()
-signal locale_changed(locale)
+signal locale_changed(locale: String)
 
-var LOCALES = [
+var LOCALES: Array[Dictionary] = [
 	{ "locale": "", "name": tr("System Default") },
 	{ "locale": "bg", "name": "Български" },
 	{ "locale": "de", "name": "Deutsch" },
@@ -49,29 +49,29 @@ var LOCALES = [
 	{ "locale": "zh", "name": "简体中文" }
 ]
 
-const OPTIONS_FILE_PATH = "user://options.cfg"
+const OPTIONS_FILE_PATH: String = "user://options.cfg"
 
-@onready var _back_button = $MarginContainer/VBoxContainer/HBoxContainer/BackButton
-@onready var _binding_background = $BindingBackground
-@onready var _keep_video_confirm = $KeepVideoConfirm
-@onready var _key_bindings_parent = $"MarginContainer/VBoxContainer/TabContainer/Key Bindings/GridContainer"
-@onready var _language_button = $MarginContainer/VBoxContainer/TabContainer/General/GridContainer/LanguageButton
-@onready var _open_assets_button = $MarginContainer/VBoxContainer/TabContainer/General/GridContainer/OpenAssetsButton
-@onready var _reimport_confirm = $ReimportConfirm
-@onready var _reset_bindings_confirm = $ResetBindingsConfirm
-@onready var _restart_required_dialog = $RestartRequiredDialog
-@onready var _tab_container = $MarginContainer/VBoxContainer/TabContainer
-@onready var _window_mode_button = $MarginContainer/VBoxContainer/TabContainer/Video/GridContainer/WindowModeButton
+@onready var _back_button: Button = $MarginContainer/VBoxContainer/HBoxContainer/BackButton
+@onready var _binding_background: ColorRect = $BindingBackground
+@onready var _keep_video_confirm: ConfirmationDialog = $KeepVideoConfirm
+@onready var _key_bindings_parent: GridContainer = $"MarginContainer/VBoxContainer/TabContainer/Key Bindings/GridContainer"
+@onready var _language_button: Button = $MarginContainer/VBoxContainer/TabContainer/General/GridContainer/LanguageButton
+@onready var _open_assets_button: Button = $MarginContainer/VBoxContainer/TabContainer/General/GridContainer/OpenAssetsButton
+@onready var _reimport_confirm: ConfirmationDialog = $ReimportConfirm
+@onready var _reset_bindings_confirm: ConfirmationDialog = $ResetBindingsConfirm
+@onready var _restart_required_dialog: AcceptDialog = $RestartRequiredDialog
+@onready var _tab_container: TabContainer = $MarginContainer/VBoxContainer/TabContainer
+@onready var _window_mode_button: Button = $MarginContainer/VBoxContainer/TabContainer/Video/GridContainer/WindowModeButton
 
-var _action_to_bind = ""
-var _bind_ignore_next_enter = false
-var _restart_popup_shown = false
+var _action_to_bind: String = ""
+var _bind_ignore_next_enter: bool = false
+var _restart_popup_shown: bool = false
 
-func _init():
+func _init() -> void:
 	# A workaround to ensure that options in drop-down menus are captured by
 	# game/Translations/extract_pot.sh, allowing them to be translated.
 	# TODO: Find a non-workaround way of allowing the translations.
-	var _ignore = ""
+	var _ignore: String = ""
 	_ignore = tr("Never")
 	_ignore = tr("30 seconds")
 	_ignore = tr("1 minute")
@@ -94,15 +94,15 @@ func _init():
 	#_ignore = tr("Medium")
 	_ignore = tr("Large")
 
-func _ready():
-	for locale_meta in LOCALES:
-		var locale = locale_meta["locale"]
-		var name = locale_meta["name"]
-		var index = _language_button.get_item_count()
+func _ready() -> void:
+	for locale_meta: Dictionary in LOCALES:
+		var locale: String = locale_meta["locale"]
+		var name: String = locale_meta["name"]
+		var index: int = _language_button.get_item_count()
 		_language_button.add_item(name)
 		_language_button.set_item_metadata(index, locale)
 	
-	var config = _create_config_from_current()
+	var config: ConfigFile = _create_config_from_current()
 	_load_file(config)
 	_set_current_with_config(config)
 	
@@ -111,7 +111,7 @@ func _ready():
 	call_deferred("_apply_config", config)
 	
 	# Hook up the signal for rebinding an action from all of the BindButtons.
-	for node in _key_bindings_parent.get_children():
+	for node: Node in _key_bindings_parent.get_children():
 		if node is BindButton:
 			node.rebinding_action.connect(_on_rebinding_action)
 	
@@ -129,16 +129,16 @@ func _ready():
 	# To help keyboard-only users, manually adjust the focus neighbours of all
 	# of the setting controls - Godot's default settings can sometimes send the
 	# focus back to the main menu.
-	for tab in _tab_container.get_children():
+	for tab: Node in _tab_container.get_children():
 		if tab is OptionsTab:
-			var grid = tab.get_node("GridContainer")
+			var grid: Node = tab.get_node("GridContainer")
 			if not grid:
 				push_error("Options tab %s does not have a grid container child!" % tab.name)
 				continue
 			
 			var old_child: Control = null
 			
-			for new_child in grid.get_children():
+			for new_child: Node in grid.get_children():
 				if new_child is Control:
 					if new_child.focus_mode == Control.FOCUS_ALL:
 						if old_child != null:
@@ -156,27 +156,27 @@ func _ready():
 			if old_child != null:
 				old_child.focus_neighbor_bottom = _back_button.get_path()
 
-func _unhandled_input(event):
+func _unhandled_input(event: InputEvent) -> void:
 	if visible and not _binding_background.visible and event.is_action_pressed("ui_cancel"):
 		visible = false
 		get_viewport().set_input_as_handled()
 
 # Apply the changes made and save them in the options file.
 func _apply_changes() -> void:
-	var config = _create_config_from_current()
+	var config: ConfigFile = _create_config_from_current()
 	_apply_config(config)
 	
 	# If the video settings have changed, then don't save them to the file just
 	# yet - we'll wait and ask the player if they want to keep them after they
 	# have been applied.
-	var old_config = _create_config_from_current()
+	var old_config: ConfigFile = _create_config_from_current()
 	_load_file(old_config)
 	
-	var video_settings_changed = false
-	for key in config.get_section_keys("video"):
-		var new_value = config.get_value("video", key)
+	var video_settings_changed: bool = false
+	for key: String in config.get_section_keys("video"):
+		var new_value: Variant = config.get_value("video", key)
 		if old_config.has_section_key("video", key):
-			var old_value = old_config.get_value("video", key)
+			var old_value: Variant = old_config.get_value("video", key)
 			
 			if new_value != old_value:
 				# Save the old value to the file, in case we need to revert
@@ -194,7 +194,7 @@ func _apply_changes() -> void:
 # It can be assumed that the entire list of values are in the config.
 # config: The options to apply.
 func _apply_config(config: ConfigFile) -> void:
-	emit_signal("applying_options", config)
+	applying_options.emit(config)
 	
 	##########
 	# LOCALE #
@@ -215,7 +215,7 @@ func _apply_config(config: ConfigFile) -> void:
 	# KEY BINDINGS #
 	################
 	
-	for action in config.get_section_keys("key_bindings"):
+	for action: String in config.get_section_keys("key_bindings"):
 		if InputMap.has_action(action):
 			InputMap.action_erase_events(action)
 			InputMap.action_add_event(action, config.get_value("key_bindings", action))
@@ -233,10 +233,10 @@ func _apply_config(config: ConfigFile) -> void:
 	# As stated above, just let the player maximize the window if they want the
 	# game to be fullscreen on OSX.
 	if OS.get_name() != "OSX":
-		var window_mode_id = config.get_value("video", "window_mode")
-		var borderless = false
-		var fullscreen = false
-		var maximized = (get_window().mode == Window.MODE_MAXIMIZED)
+		var window_mode_id: int = config.get_value("video", "window_mode")
+		var borderless: bool = false
+		var fullscreen: bool = false
+		var maximized: bool = (get_window().mode == Window.MODE_MAXIMIZED)
 		
 		if window_mode_id >= 1:
 			borderless = true
@@ -251,16 +251,16 @@ func _apply_config(config: ConfigFile) -> void:
 	
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if (config.get_value("video", "vsync")) else DisplayServer.VSYNC_DISABLED)
 	
-	var fsr = ProjectSettings.get_setting("rendering/scaling_3d/mode")
-	var fsr_id = config.get_value("video", "fsr")
+	var fsr: SubViewport.Scaling3DMode = ProjectSettings.get_setting("rendering/scaling_3d/mode")
+	var fsr_id: Variant = config.get_value("video", "fsr")
 	match fsr_id:
 		0: fsr = SubViewport.SCALING_3D_MODE_BILINEAR
 		1: fsr = SubViewport.SCALING_3D_MODE_FSR
 		2: fsr = SubViewport.SCALING_3D_MODE_FSR2
 	get_viewport().scaling_3d_mode = fsr
 	
-	var msaa = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
-	var msaa_id = config.get_value("video", "msaa")
+	var msaa: SubViewport.MSAA = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
+	var msaa_id: Variant = config.get_value("video", "msaa")
 	
 	match msaa_id:
 		1:
@@ -280,32 +280,32 @@ func _apply_config(config: ConfigFile) -> void:
 # the audio levels immediately.
 # config: The options to apply.
 func _apply_audio_config(config: ConfigFile) -> void:
-	for volume_key in config.get_section_keys("audio"):
-		var bus_name = volume_key.split("_")[0].capitalize()
-		var bus_index = AudioServer.get_bus_index(bus_name)
-		var bus_volume = config.get_value("audio", volume_key)
+	for volume_key: String in config.get_section_keys("audio"):
+		var bus_name: String = volume_key.split("_")[0].capitalize()
+		var bus_index: int = AudioServer.get_bus_index(bus_name)
+		var bus_volume: float = config.get_value("audio", volume_key)
 		
 		AudioServer.set_bus_mute(bus_index, bus_volume == 0)
 		if bus_volume > 0:
-			var bus_db = _volume_to_db(bus_volume)
+			var bus_db: float = _volume_to_db(bus_volume)
 			AudioServer.set_bus_volume_db(bus_index, bus_db)
 
 # Create a config file from the current options.
 # Returns: A config file whose values are based on the current options.
 func _create_config_from_current() -> ConfigFile:
-	var config = ConfigFile.new()
+	var config: ConfigFile = ConfigFile.new()
 	
-	for tab in _tab_container.get_children():
+	for tab: Node in _tab_container.get_children():
 		if tab is OptionsTab:
-			var section_name = tab.section_name
+			var section_name: String = tab.section_name
 			
-			var grid = tab.get_node("GridContainer")
+			var grid: Node = tab.get_node("GridContainer")
 			
 			if not grid:
 				push_error("Tab " + tab.name + " has no GridContainer child!")
 				continue
 			
-			for i in range(0, grid.get_child_count(), 2):
+			for i: int in range(0, grid.get_child_count(), 2):
 				# Skip over children that aren't actually options.
 				if not grid.get_child(i) is Label:
 					continue
@@ -313,8 +313,8 @@ func _create_config_from_current() -> ConfigFile:
 				var key: Label = grid.get_child(i)
 				var value: Control = grid.get_child(i + 1)
 				
-				var key_name = _keyify_string(key.name)
-				var key_value = null
+				var key_name: String = _keyify_string(key.name)
+				var key_value: Variant = null
 				
 				if value is BindButton:
 					# Special case for key bindings: saving the action name as
@@ -351,14 +351,14 @@ func _create_config_from_current() -> ConfigFile:
 # Returns: A key-string.
 # string: The string to keyify.
 func _keyify_string(string: String) -> String:
-	var from = string.strip_edges()
-	var out = ""
+	var from: String = string.strip_edges()
+	var out: String = ""
 	
-	var hit_lower = false
+	var hit_lower: bool = false
 	
-	for i in range(from.length()):
-		var ch = from.substr(i, 1)
-		var lower = ch.to_lower()
+	for i: int in range(from.length()):
+		var ch: String = from.substr(i, 1)
+		var lower: String = ch.to_lower()
 		
 		if lower == ch:
 			hit_lower = true
@@ -376,16 +376,16 @@ func _load_file(config: ConfigFile) -> void:
 	if not FileAccess.file_exists(OPTIONS_FILE_PATH):
 		return
 	
-	var file = ConfigFile.new()
-	var err = file.load(OPTIONS_FILE_PATH)
+	var file: ConfigFile = ConfigFile.new()
+	var err: Error = file.load(OPTIONS_FILE_PATH)
 	
 	if err == OK:
-		for section in file.get_sections():
+		for section: String in file.get_sections():
 			if config.has_section(section):
-				for key in file.get_section_keys(section):
+				for key: String in file.get_section_keys(section):
 					if config.has_section_key(section, key):
-						var old_value = config.get_value(section, key)
-						var new_value = file.get_value(section, key)
+						var old_value: Variant = config.get_value(section, key)
+						var new_value: Variant = file.get_value(section, key)
 						
 						if typeof(old_value) == typeof(new_value):
 							config.set_value(section, key, new_value)
@@ -403,9 +403,9 @@ func _save_file(config: ConfigFile) -> void:
 # effect when the engine starts.
 # config: The options to save.
 func _save_override_file(config: ConfigFile) -> void:
-	var shadow_filter = 1
-	var shadow_size = 4096
-	var shadow_detail_id = config.get_value("video", "shadow_detail")
+	var shadow_filter: int = 1
+	var shadow_size: int = 4096
+	var shadow_detail_id: Variant = config.get_value("video", "shadow_detail")
 	
 	match shadow_detail_id:
 		0:
@@ -422,7 +422,7 @@ func _save_override_file(config: ConfigFile) -> void:
 			shadow_size = 16384
 	
 	# The game needs to be restarted for these changes to take effect.
-	var override_file = ConfigFile.new()
+	var override_file: ConfigFile = ConfigFile.new()
 	override_file.set_value("rendering", "quality/directional_shadow/size", shadow_size)
 	override_file.set_value("rendering", "quality/shadow_atlas/size", shadow_size)
 	override_file.set_value("rendering", "quality/shadows/filter_mode", shadow_filter)
@@ -432,17 +432,17 @@ func _save_override_file(config: ConfigFile) -> void:
 # It is assumed that the options are all validated.
 # config: The values to set.
 func _set_current_with_config(config: ConfigFile) -> void:
-	for tab in _tab_container.get_children():
+	for tab: Node in _tab_container.get_children():
 		if tab is OptionsTab:
-			var section_name = tab.section_name
+			var section_name: String = tab.section_name
 			
-			var grid = tab.get_node("GridContainer")
+			var grid: Node = tab.get_node("GridContainer")
 			
 			if not grid:
 				push_error("Tab " + tab.name + " has no GridContainer child!")
 				continue
 			
-			for i in range(0, grid.get_child_count(), 2):
+			for i: int in range(0, grid.get_child_count(), 2):
 				# Skip over children that aren't actually options.
 				if not grid.get_child(i) is Label:
 					continue
@@ -450,12 +450,12 @@ func _set_current_with_config(config: ConfigFile) -> void:
 				var key: Label = grid.get_child(i)
 				var value: Control = grid.get_child(i + 1)
 				
-				var key_name = _keyify_string(key.name)
+				var key_name: String = _keyify_string(key.name)
 				# Special case for key bindings: the key is the name of the
 				# action that is being bound, not the label.
 				if section_name == "key_bindings" and value is BindButton:
 					key_name = value.action
-				var key_value = config.get_value(section_name, key_name)
+				var key_value: Variant = config.get_value(section_name, key_name)
 				
 				if key_value != null:
 					if value is BindButton:
@@ -472,9 +472,9 @@ func _set_current_with_config(config: ConfigFile) -> void:
 					elif value is OptionButton:
 						if key_name == "language":
 							# Load the locale instead of the index.
-							var locale = key_value
-							var index = -1
-							for locale_index in range(len(LOCALES)):
+							var locale: Variant = key_value
+							var index: int = -1
+							for locale_index: int in range(len(LOCALES)):
 								if LOCALES[locale_index]["locale"] == locale:
 									index = locale_index
 									break
@@ -508,21 +508,21 @@ func _on_rebinding_action(action: String) -> void:
 	
 	_binding_background.grab_focus()
 
-func _on_OKButton_pressed():
+func _on_OKButton_pressed() -> void:
 	_apply_changes()
 	visible = false
 
-func _on_ApplyButton_pressed():
+func _on_ApplyButton_pressed() -> void:
 	_apply_changes()
 
-func _on_BackButton_pressed():
+func _on_BackButton_pressed() -> void:
 	visible = false
 
-func _on_BindingBackground_unhandled_input(event: InputEvent):
+func _on_BindingBackground_unhandled_input(event: InputEvent) -> void:
 	if not _action_to_bind.is_empty():
-		var valid = false
+		var valid: bool = false
 		if event is InputEventKey:
-			var key_is_select = (event.keycode == KEY_ENTER or event.keycode == KEY_SPACE)
+			var key_is_select: bool = (event.keycode == KEY_ENTER or event.keycode == KEY_SPACE)
 			if _bind_ignore_next_enter and key_is_select:
 				_bind_ignore_next_enter = false
 			else:
@@ -533,7 +533,7 @@ func _on_BindingBackground_unhandled_input(event: InputEvent):
 		if valid:
 			get_viewport().set_input_as_handled()
 			
-			for node in _key_bindings_parent.get_children():
+			for node: Node in _key_bindings_parent.get_children():
 				if node is BindButton:
 					if node.action == _action_to_bind:
 						node.input_event = event
@@ -545,26 +545,26 @@ func _on_BindingBackground_unhandled_input(event: InputEvent):
 			_bind_ignore_next_enter = false
 			_binding_background.visible = false
 
-func _on_CancelBindButton_pressed():
+func _on_CancelBindButton_pressed() -> void:
 	_binding_background.visible = false
 
-func _on_EffectsVolumeSlider_value_changed(_value: float):
+func _on_EffectsVolumeSlider_value_changed(_value: float) -> void:
 	_apply_audio_config(_create_config_from_current())
 
-func _on_KeepVideoConfirm_cancel_pressed():
+func _on_KeepVideoConfirm_cancel_pressed() -> void:
 	# Revert back to the original video settings.
-	var config = _create_config_from_current()
+	var config: ConfigFile = _create_config_from_current()
 	_load_file(config)
 	_set_current_with_config(config)
 	_apply_config(config)
 
-func _on_KeepVideoConfirm_ok_pressed():
+func _on_KeepVideoConfirm_ok_pressed() -> void:
 	# Save all settings, including video.
-	var config = _create_config_from_current()
+	var config: ConfigFile = _create_config_from_current()
 	_save_file(config)
 	_save_override_file(config)
 
-func _on_KeepVideoConfirm_visibility_changed():
+func _on_KeepVideoConfirm_visibility_changed() -> void:
 	if _keep_video_confirm.visible:
 		_keep_video_confirm.get_cancel_button().grab_focus()
 	else:
@@ -573,32 +573,32 @@ func _on_KeepVideoConfirm_visibility_changed():
 		if visible:
 			_tab_container.grab_focus()
 
-func _on_LanguageButton_item_selected(index: int):
-	var locale = LOCALES[index]["locale"]
+func _on_LanguageButton_item_selected(index: int) -> void:
+	var locale: String = LOCALES[index]["locale"]
 	if locale.is_empty():
 		locale = Global.system_locale
 	TranslationServer.set_locale(locale)
 	
-	emit_signal("locale_changed", locale)
+	locale_changed.emit(locale)
 
-func _on_MasterVolumeSlider_value_changed(_value: float):
+func _on_MasterVolumeSlider_value_changed(_value: float) -> void:
 	_apply_audio_config(_create_config_from_current())
 
-func _on_MusicVolumeSlider_value_changed(_value: float):
+func _on_MusicVolumeSlider_value_changed(_value: float) -> void:
 	_apply_audio_config(_create_config_from_current())
 
-func _on_OpenAssetsButton_pressed():
-	var asset_dir_paths = FileOperations.get_asset_paths()
+func _on_OpenAssetsButton_pressed() -> void:
+	var asset_dir_paths: Array[String] = FileOperations.get_asset_paths()
 	asset_dir_paths.reverse() # From most convenient to access, to least.
 	
-	for dir_path in asset_dir_paths:
+	for dir_path: String in asset_dir_paths:
 		if DirAccess.dir_exists_absolute(dir_path):
 			OS.shell_open("file://" + dir_path)
 			return
 	
 	push_warning("Could not find a valid asset directory to open!")
 
-func _on_OptionsMenu_visibility_changed():
+func _on_OptionsMenu_visibility_changed() -> void:
 	if visible:
 		# Looks like in Godot 3.6, TabContainers can no longer grab the focus.
 		# TODO: Find a way to be able to navigate the tabs with keyboard only.
@@ -607,18 +607,18 @@ func _on_OptionsMenu_visibility_changed():
 		# Prevents focus from going back to the main menu.
 		_back_button.focus_neighbor_left = NodePath(".")
 
-func _on_ReimportButton_pressed():
+func _on_ReimportButton_pressed() -> void:
 	_reimport_confirm.popup_centered()
 
-func _on_ReimportConfirm_confirmed():
+func _on_ReimportConfirm_confirmed() -> void:
 	AssetDB.clear_db()
 	
-	var dir = DirAccess.open("user://.import")
-	var err = DirAccess.get_open_error()
+	var dir: DirAccess = DirAccess.open("user://.import")
+	var err: Error = DirAccess.get_open_error()
 	if err == OK:
 		dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 		
-		var file = dir.get_next()
+		var file: String = dir.get_next()
 		while file:
 			err = dir.remove(file)
 			if err:
@@ -632,22 +632,22 @@ func _on_ReimportConfirm_confirmed():
 	if err == OK:
 		dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 		
-		var pack_name = dir.get_next()
+		var pack_name: String = dir.get_next()
 		while pack_name:
 			if dir.dir_exists(pack_name):
-				var pack_dir = DirAccess.open("user://assets/" + pack_name)
+				var pack_dir: DirAccess = DirAccess.open("user://assets/" + pack_name)
 				err = DirAccess.get_open_error()
 				
 				if err == OK:
-					for subfolder in AssetDB.ASSET_PACK_SUBFOLDERS:
+					for subfolder: String in AssetDB.ASSET_PACK_SUBFOLDERS:
 						if pack_dir.dir_exists(subfolder):
-							var sub_dir = DirAccess.open("user://assets/" + pack_name + "/" + subfolder)
+							var sub_dir: DirAccess = DirAccess.open("user://assets/" + pack_name + "/" + subfolder)
 							err = DirAccess.get_open_error()
 							
 							if err == OK:
 								sub_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 								
-								var file = sub_dir.get_next()
+								var file: String = sub_dir.get_next()
 								while file:
 									err = sub_dir.remove(file)
 									if err:
@@ -663,23 +663,23 @@ func _on_ReimportConfirm_confirmed():
 	
 	Global.start_importing_assets()
 
-func _on_ResetBindingsButton_pressed():
+func _on_ResetBindingsButton_pressed() -> void:
 	_reset_bindings_confirm.popup_centered()
 
-func _on_ResetBindingsConfirm_confirmed():
-	for node in _key_bindings_parent.get_children():
+func _on_ResetBindingsConfirm_confirmed() -> void:
+	for node: Node in _key_bindings_parent.get_children():
 		if node is BindButton:
-			var project_setting = ProjectSettings.get_setting("input/" + node.action)
+			var project_setting: Variant = ProjectSettings.get_setting("input/" + node.action)
 			if project_setting:
-				var events = project_setting.events
-				var event = null
+				var events: Array[InputEvent] = project_setting.events
+				var event: InputEvent = null
 				if not events.is_empty():
 					event = events[0]
 				node.input_event = event
 				node.update_text()
 
-func _on_ShadowDetailButton_item_selected(_index: int):
+func _on_ShadowDetailButton_item_selected(_index: int) -> void:
 	_show_restart_popup()
 
-func _on_SoundsVolumeSlider_value_changed(_value: float):
+func _on_SoundsVolumeSlider_value_changed(_value: float) -> void:
 	_apply_audio_config(_create_config_from_current())

@@ -25,20 +25,20 @@
 
 extends Node
 
-signal answer_received(id, answer)
-signal candidate_received(id, mid, index, sdp)
-signal connected(id)
+signal answer_received(id: int, answer: String)
+signal candidate_received(id: int, mid: String, index: int, sdp: String)
+signal connected(id: int)
 signal disconnected()
-signal room_joined(room_code)
+signal room_joined(room_code: String)
 signal room_sealed()
-signal offer_received(id, offer)
-signal peer_connected(id)
-signal peer_disconnected(id)
+signal offer_received(id: int, offer: String)
+signal peer_connected(id: int)
+signal peer_disconnected(id: int)
 
 const URL: String = "wss://lobby.tabletopclub.net"
 
 # See: https://github.com/drwhut/tabletop_club_master_server/blob/master/server.js
-var ERROR_MESSAGES = {
+var ERROR_MESSAGES: Dictionary = {
 	4001: tr("Could not connect to the master server."),
 	4002: tr("Have not joined a room yet."),
 	4003: tr("Host has disconnected from the room."),
@@ -79,12 +79,12 @@ func connect_to_server() -> void:
 	# a "--master-server" argument when running the game, as well as an
 	# "--ssl-certificate" argument that points to a .crt file for the "new"
 	# master server.
-	var cmdline_args = OS.get_cmdline_args()
-	var master_server_index = -1
-	var ssl_certificate_index = -1
+	var cmdline_args: PackedStringArray = OS.get_cmdline_args()
+	var master_server_index: int = -1
+	var ssl_certificate_index: int = -1
 	
-	for arg_index in range(cmdline_args.size()):
-		var arg = cmdline_args[arg_index]
+	for arg_index: int in range(cmdline_args.size()):
+		var arg: String = cmdline_args[arg_index]
 		if arg == "--master-server" and master_server_index < 0:
 			master_server_index = arg_index + 1
 		elif arg == "--ssl-certificate" and ssl_certificate_index < 0:
@@ -114,7 +114,7 @@ func connect_to_server() -> void:
 		if path.is_absolute_path() or path.is_relative_path():
 			if path.get_extension() == "crt":
 				if FileAccess.file_exists(path):
-					var err = custom_certificate.load(path)
+					var err: Error = custom_certificate.load(path)
 					if err == OK:
 						custom_certificate_ok = true
 					else:
@@ -129,7 +129,7 @@ func connect_to_server() -> void:
 	if custom_server.is_empty():
 		if custom_certificate_ok:
 			push_warning("SSL certificate provided with no custom master server, ignoring.")
-		var connect_err = client.connect_to_url(URL)
+		var connect_err: Error = client.connect_to_url(URL)
 		if connect_err != OK:
 			push_error("Could not connect to the master server (error %d)!" % connect_err)
 			emit_signal("disconnected")
@@ -137,7 +137,7 @@ func connect_to_server() -> void:
 		push_warning("Connecting to an unofficial master server at '%s', proceed with caution!" % custom_server)
 		if !custom_certificate_ok:
 			push_warning("No SSL certificate was loaded for '%s', this will not end well..." % custom_server)
-		var connect_err = client.connect_to_url(custom_server, TLSOptions.client(custom_certificate))
+		var connect_err: Error = client.connect_to_url(custom_server, TLSOptions.client(custom_certificate))
 		if connect_err != OK:
 			push_error("Could not connect to the custom master server (error %d)!" % connect_err)
 			emit_signal("disconnected")
@@ -185,10 +185,10 @@ func send_candidate(id: int, mid: String, index: int, sdp: String) -> int:
 func send_offer(id: int, offer: String) -> int:
 	return _send_msg("O", id, offer)
 
-func _process(_delta):
+func _process(_delta: float) -> void:
 	client.poll()
 
-	var status = client.get_ready_state()
+	var status: WebSocketPeer.State = client.get_ready_state()
 	if status == WebSocketPeer.STATE_OPEN:
 		if (!join_sent):
 			join_sent = true
@@ -199,7 +199,7 @@ func _process(_delta):
 		pass # Keep polling
 	elif status == WebSocketPeer.STATE_CLOSED:
 		if (join_sent):
-			var code = client.get_close_code()
+			var code: int = client.get_close_code()
 			_on_close_request(code, client.get_close_reason())
 			_on_closed(code != -1)
 		
@@ -212,10 +212,10 @@ func _process(_delta):
 func _send_msg(type: String, id: int, data: String) -> int:
 	return client.send_text("%s: %d\n%s" % [type, id, data])
 
-func _on_closed(_was_clean: bool = false):
+func _on_closed(_was_clean: bool = false) -> void:
 	emit_signal("disconnected")
 
-func _on_close_request(close_code: int, close_reason: String):
+func _on_close_request(close_code: int, close_reason: String) -> void:
 	self.code = close_code
 	
 	if close_code in ERROR_MESSAGES:
@@ -223,7 +223,7 @@ func _on_close_request(close_code: int, close_reason: String):
 	else:
 		self.reason = close_reason
 
-func _on_data_received():
+func _on_data_received() -> void:
 	var pkt_str: String = client.get_packet().get_string_from_utf8()
 	
 	var req: PackedStringArray = pkt_str.split("\n", true, 1)

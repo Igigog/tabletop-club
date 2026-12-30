@@ -27,43 +27,43 @@ enum {
 }
 
 signal about_to_save_table()
-signal applying_options(config)
+signal applying_options(config: ConfigFile)
 signal clear_paint()
 signal clear_pieces()
 signal flipping_table()
 signal leaving_room()
-signal lighting_requested(lamp_color, lamp_intensity, lamp_sunlight)
-signal load_table(path)
-signal load_tts(path)
-signal piece_requested(piece_entry, position)
-signal piece_requested_in_container(piece_entry, container_name)
+signal lighting_requested(lamp_color: Color, lamp_intensity: float, lamp_sunlight: bool)
+signal load_table(path: String)
+signal load_tts(path: String)
+signal piece_requested(piece_entry: Dictionary, position: Vector3)
+signal piece_requested_in_container(piece_entry: Dictionary, container_name: String)
 signal requesting_room_details()
-signal rotation_amount_updated(rotation_amount)
-signal save_table(path)
-signal skybox_requested(skybox_entry)
+signal rotation_amount_updated(rotation_amount: float)
+signal save_table(path: String)
+signal skybox_requested(skybox_entry: Dictionary)
 signal stopped_saving_table()
-signal table_requested(table_entry)
+signal table_requested(table_entry: Dictionary)
 signal undo_state()
 
-@onready var _chat_box = $HideableUI/ChatBox
-@onready var _clear_table_button = $HideableUI/TopPanel/ClearTableButton
-@onready var _clear_table_dialog = $CanvasLayer/ClearTableConfirmDialog
-@onready var _flip_table_button = $HideableUI/TopPanel/FlipTableButton
-@onready var _game_menu_background = $CanvasLayer/GameMenuBackground
-@onready var _games_dialog = $CanvasLayer/GamesDialog
-@onready var _hideable_ui = $HideableUI
-@onready var _multiplayer_container = $HideableUI/MultiplayerContainer
-@onready var _notebook_dialog = $CanvasLayer/NotebookDialog
-@onready var _objects_dialog = $CanvasLayer/ObjectsDialog
-@onready var _options_menu = $CanvasLayer/OptionsMenu
-@onready var _player_context_menu = $HideableUI/PlayerContextMenu
-@onready var _player_list_container = $HideableUI/MultiplayerContainer/PlayerListContainer
-@onready var _room_code_label = $HideableUI/MultiplayerContainer/RoomCodeLabel
-@onready var _room_code_toggle_button = $HideableUI/MultiplayerContainer/RoomCodeVisibleContainer/RoomCodeToggleButton
-@onready var _room_dialog = $CanvasLayer/RoomDialog
-@onready var _rotation_option = $HideableUI/TopPanel/RotationOption
-@onready var _save_dialog = $CanvasLayer/GameMenuBackground/SaveDialog
-@onready var _undo_button = $HideableUI/TopPanel/UndoButton
+@onready var _chat_box: HBoxContainer = $HideableUI/ChatBox
+@onready var _clear_table_button: Button = $HideableUI/TopPanel/ClearTableButton
+@onready var _clear_table_dialog: ConfirmationDialog = $CanvasLayer/ClearTableConfirmDialog
+@onready var _flip_table_button: Button = $HideableUI/TopPanel/FlipTableButton
+@onready var _game_menu_background: ColorRect = $CanvasLayer/GameMenuBackground
+@onready var _games_dialog: Window = $CanvasLayer/GamesDialog
+@onready var _hideable_ui: Control = $HideableUI
+@onready var _multiplayer_container: VBoxContainer = $HideableUI/MultiplayerContainer
+@onready var _notebook_dialog: Window = $CanvasLayer/NotebookDialog
+@onready var _objects_dialog: Window = $CanvasLayer/ObjectsDialog
+@onready var _options_menu: Control = $CanvasLayer/OptionsMenu
+@onready var _player_context_menu: PopupMenu = $HideableUI/PlayerContextMenu
+@onready var _player_list_container: VBoxContainer = $HideableUI/MultiplayerContainer/PlayerListContainer
+@onready var _room_code_label: RichTextLabel = $HideableUI/MultiplayerContainer/RoomCodeLabel
+@onready var _room_code_toggle_button: Button = $HideableUI/MultiplayerContainer/RoomCodeVisibleContainer/RoomCodeToggleButton
+@onready var _room_dialog: Window = $CanvasLayer/RoomDialog
+@onready var _rotation_option: OptionButton = $HideableUI/TopPanel/RotationOption
+@onready var _save_dialog: Window = $CanvasLayer/GameMenuBackground/SaveDialog
+@onready var _undo_button: Button = $HideableUI/TopPanel/UndoButton
 
 @export var show_errors: bool = true
 @export var show_warnings: bool = true
@@ -93,12 +93,12 @@ func add_notification_error(message: String) -> void:
 func apply_options(config: ConfigFile) -> void:
 	_chat_box.apply_options(config)
 	
-	var old_show_errors   = show_errors
-	var old_show_warnings = show_warnings
+	var old_show_errors: bool   = show_errors
+	var old_show_warnings: bool = show_warnings
 	show_errors   = config.get_value("general", "show_errors")
 	show_warnings = config.get_value("general", "show_warnings")
-	var show_errors_changed   = (show_errors != old_show_errors)
-	var show_warnings_changed = (show_warnings != old_show_warnings)
+	var show_errors_changed: bool   = (show_errors != old_show_errors)
+	var show_warnings_changed: bool = (show_warnings != old_show_warnings)
 	
 	if show_errors_changed and (not show_errors):
 		_chat_box.clear_tag("color=red")
@@ -147,7 +147,7 @@ func set_flip_table_status(flip_table_status: bool) -> void:
 	_flip_table_button.disabled = flip_table_status
 	_clear_table_button.disabled = flip_table_status
 
-func _ready():
+func _ready() -> void:
 	_clear_table_dialog.add_button(tr("Clear Paint"), false, "clear_paint")
 	
 	Lobby.player_added.connect(_on_Lobby_player_added)
@@ -162,7 +162,7 @@ func _ready():
 	add_notification_info(tr("Welcome to Tabletop Club!"))
 	add_notification_info(tr("To view a list of commands, type /? or /help in this chat box."))
 
-func _unhandled_input(event):
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_game_menu_background.visible = not _game_menu_background.visible
 		if not _game_menu_background.visible:
@@ -183,10 +183,10 @@ func _popup_save_dialog(save_mode: bool) -> void:
 # Call to emit a signal for the camera to set it's piece rotation amount.
 func _set_rotation_amount() -> void:
 	if _rotation_option.selected >= 0:
-		var deg_id = _rotation_option.get_item_id(_rotation_option.selected)
-		var deg_text = _rotation_option.get_item_text(deg_id)
+		var deg_id: int = _rotation_option.get_item_id(_rotation_option.selected)
+		var deg_text: String = _rotation_option.get_item_text(deg_id)
 		deg_text = deg_text.replace("°", "")
-		var rad = deg_to_rad(float(deg_text))
+		var rad: float = deg_to_rad(float(deg_text))
 		emit_signal("rotation_amount_updated", rad)
 
 # Update the player list based on what is in the Lobby.
@@ -195,7 +195,7 @@ func _update_player_list() -> void:
 	
 	# Before setting the names, check if there are any labels for players who
 	# have since left the game.
-	for label in _player_list_container.get_children():
+	for label: Node in _player_list_container.get_children():
 		if label.name.is_valid_int():
 			if not int(label.name) in player_id_list:
 				if label.meta_clicked.is_connected(_on_player_label_clicked):
@@ -206,8 +206,8 @@ func _update_player_list() -> void:
 		else:
 			push_warning("Player label name %s is not an integer, ignoring." % label.name)
 	
-	for player_id in player_id_list:
-		var player_id_str = str(player_id)
+	for player_id: int in player_id_list:
+		var player_id_str: String = str(player_id)
 		var label: RichTextLabel = null
 		
 		if _player_list_container.has_node(NodePath(player_id_str)):
@@ -233,11 +233,11 @@ func _update_player_list() -> void:
 
 # Update the room code display.
 func _update_room_code_display() -> void:
-	var room_code_display = _room_code
+	var room_code_display: String = _room_code
 	if not _room_code_visible:
 		room_code_display = "*".repeat(_room_code.length())
 	
-	var text = "[right]" + tr("Room Code: [b]%s[/b]") % room_code_display + " [/right]"
+	var text: String = "[right]" + tr("Room Code: [b]%s[/b]") % room_code_display + " [/right]"
 	_room_code_label.text = text
 	
 	if _room_code_visible:
@@ -245,28 +245,28 @@ func _update_room_code_display() -> void:
 	else:
 		_room_code_toggle_button.text = tr("Show Room Code")
 
-func _on_BackToGameButton_pressed():
+func _on_BackToGameButton_pressed() -> void:
 	_game_menu_background.visible = false
 
-func _on_ClearTableButton_pressed():
+func _on_ClearTableButton_pressed() -> void:
 	_clear_table_dialog.popup_centered()
 
-func _on_ClearTableConfirmDialog_confirmed():
+func _on_ClearTableConfirmDialog_confirmed() -> void:
 	emit_signal("clear_pieces")
 
-func _on_ClearTableConfirmDialog_custom_action(action: String):
+func _on_ClearTableConfirmDialog_custom_action(action: String) -> void:
 	if action == "clear_paint":
 		_clear_table_dialog.visible = false
 		emit_signal("clear_paint")
 	else:
 		push_error("Unknown custom action '%s'!" % action)
 
-func _on_DesktopButton_pressed():
+func _on_DesktopButton_pressed() -> void:
 	emit_signal("leaving_room")
 	get_tree().quit()
 
 func _on_error_received(function: String, file: String, line: int,
-	error: String, _errorexp: String):
+	error: String, _errorexp: String) -> void:
 	
 	# An error could occur while the chat box was in the middle of drawing (in
 	# another thread), so wait until a time where the chat box is guaranteed
@@ -274,45 +274,45 @@ func _on_error_received(function: String, file: String, line: int,
 	call_deferred("add_notification_error", "%s:%d %s: %s" % [file, line,
 			function, error])
 
-func _on_FlipTableButton_pressed():
+func _on_FlipTableButton_pressed() -> void:
 	emit_signal("flipping_table")
 
-func _on_GameMenuButton_pressed():
+func _on_GameMenuButton_pressed() -> void:
 	_game_menu_background.visible = true
 
-func _on_GamesButton_pressed():
+func _on_GamesButton_pressed() -> void:
 	_games_dialog.popup_centered()
 
-func _on_GamesDialog_entry_requested(_pack: String, type: String, entry: Dictionary):
+func _on_GamesDialog_entry_requested(_pack: String, type: String, entry: Dictionary) -> void:
 	_games_dialog.visible = false
 	if type == "TTS GAMES":
 		load_tts.emit(entry["game_path"])
 		return
 	load_table.emit(entry["table_path"])
 
-func _on_GameUI_tree_exiting():
+func _on_GameUI_tree_exiting() -> void:
 	pass # (was error_reporter before)
 
-func _on_Global_censor_changed():
+func _on_Global_censor_changed() -> void:
 	_update_player_list()
 
-func _on_LoadGameButton_pressed():
+func _on_LoadGameButton_pressed() -> void:
 	_popup_save_dialog(false)
 
-func _on_Lobby_player_added(id: int):
-	var name = Lobby.get_name_bb_code(id)
+func _on_Lobby_player_added(id: int) -> void:
+	var name: String = Lobby.get_name_bb_code(id)
 	add_notification_info(tr("%s has joined the game.") % name)
 	_update_player_list()
 
-func _on_Lobby_player_modified(id: int, old: Dictionary):
+func _on_Lobby_player_modified(id: int, old: Dictionary) -> void:
 	if not old.is_empty():
-		var old_name = Lobby.get_name_bb_code_custom(old)
-		var new_name = Lobby.get_name_bb_code(id)
+		var old_name: String = Lobby.get_name_bb_code_custom(old)
+		var new_name: String = Lobby.get_name_bb_code(id)
 		add_notification_info(tr("%s changed their name to %s") % [old_name, new_name])
 	_update_player_list()
 
-func _on_Lobby_player_removed(id: int):
-	var name = Lobby.get_name_bb_code(id)
+func _on_Lobby_player_removed(id: int) -> void:
+	var name: String = Lobby.get_name_bb_code(id)
 	add_notification_info(tr("%s has left the game.") % name)
 	call_deferred("_update_player_list")
 	
@@ -320,31 +320,31 @@ func _on_Lobby_player_removed(id: int):
 	if _player_context_menu_id == id:
 		_player_context_menu.visible = false
 
-func _on_MainMenuButton_pressed():
+func _on_MainMenuButton_pressed() -> void:
 	emit_signal("leaving_room")
 	Global.start_main_menu()
 
-func _on_NotebookButton_pressed():
+func _on_NotebookButton_pressed() -> void:
 	_notebook_dialog.popup_edit_mode()
 
-func _on_ObjectsButton_pressed():
+func _on_ObjectsButton_pressed() -> void:
 	spawn_point_container_name = ""
 	spawn_point_temp_offset = Vector3()
 	popup_objects_dialog()
 
-func _on_ObjectsDialog_entry_requested(_pack: String, _type: String, entry: Dictionary):
+func _on_ObjectsDialog_entry_requested(_pack: String, _type: String, entry: Dictionary) -> void:
 	if spawn_point_container_name.is_empty():
 		emit_signal("piece_requested", entry, spawn_point_origin + spawn_point_temp_offset)
 	else:
 		emit_signal("piece_requested_in_container", entry, spawn_point_container_name)
 
-func _on_OptionsButton_pressed():
+func _on_OptionsButton_pressed() -> void:
 	_options_menu.visible = true
 
-func _on_OptionsMenu_applying_options(config: ConfigFile):
+func _on_OptionsMenu_applying_options(config: ConfigFile) -> void:
 	emit_signal("applying_options", config)
 
-func _on_PlayerContextMenu_id_pressed(id: int):
+func _on_PlayerContextMenu_id_pressed(id: int) -> void:
 	match id:
 		PLAYER_CONTEXT_VIEW_NOTEBOOK:
 			_notebook_dialog.popup_view_mode(_player_context_menu_id)
@@ -373,60 +373,60 @@ func _on_player_label_clicked(player_id_str: String) -> void:
 	_player_context_menu.position = get_viewport().get_mouse_position()
 	_player_context_menu.popup()
 
-func _on_Room_undo_stack_empty():
+func _on_Room_undo_stack_empty() -> void:
 	_undo_button.disabled = true
 
-func _on_Room_undo_stack_pushed():
+func _on_Room_undo_stack_pushed() -> void:
 	_undo_button.disabled = false
 
-func _on_RoomButton_pressed():
+func _on_RoomButton_pressed() -> void:
 	_room_dialog.popup_centered()
 
-func _on_RoomCodeToggleButton_pressed():
+func _on_RoomCodeToggleButton_pressed() -> void:
 	_room_code_visible = not _room_code_visible
 	_update_room_code_display()
 
-func _on_RoomDialog_requesting_room_details():
+func _on_RoomDialog_requesting_room_details() -> void:
 	emit_signal("requesting_room_details")
 
 func _on_RoomDialog_setting_lighting(lamp_color: Color, lamp_intensity: float,
-	lamp_sunlight: bool):
+	lamp_sunlight: bool) -> void:
 	
 	_room_dialog.visible = false
 	emit_signal("lighting_requested", lamp_color, lamp_intensity, lamp_sunlight)
 
-func _on_RoomDialog_setting_skybox(skybox_entry: Dictionary):
+func _on_RoomDialog_setting_skybox(skybox_entry: Dictionary) -> void:
 	_room_dialog.visible = false
 	emit_signal("skybox_requested", skybox_entry)
 
-func _on_RoomDialog_setting_table(table_entry: Dictionary):
+func _on_RoomDialog_setting_table(table_entry: Dictionary) -> void:
 	_room_dialog.visible = false
 	emit_signal("table_requested", table_entry)
 
-func _on_RotationOption_item_selected(_index: int):
+func _on_RotationOption_item_selected(_index: int) -> void:
 	_set_rotation_amount()
 
-func _on_SaveDialog_load_file(path: String):
+func _on_SaveDialog_load_file(path: String) -> void:
 	emit_signal("load_table", path)
 	_game_menu_background.visible = false
 
-func _on_SaveDialog_popup_hide():
+func _on_SaveDialog_popup_hide() -> void:
 	if _save_dialog.save_mode:
 		emit_signal("stopped_saving_table")
 	_save_dialog.hide()
 
-func _on_SaveDialog_save_file(path: String):
+func _on_SaveDialog_save_file(path: String) -> void:
 	emit_signal("save_table", path)
 	_game_menu_background.visible = false
 
-func _on_SaveGameButton_pressed():
+func _on_SaveGameButton_pressed() -> void:
 	_popup_save_dialog(true)
 
-func _on_UndoButton_pressed():
+func _on_UndoButton_pressed() -> void:
 	emit_signal("undo_state")
 
 func _on_warning_received(function: String, file: String, line: int,
-	error: String, _errorexp: String):
+	error: String, _errorexp: String) -> void:
 	
 	# Do not show any warnings that are generated by physics interpolation -
 	# the code sets RigidBody transforms outside of the physics thread a lot,

@@ -22,25 +22,25 @@
 
 extends Control
 
-@onready var _credits_dialog = $CreditsDialog
-@onready var _credits_label = $CreditsDialog/CreditsLabel
-@onready var _enter_code_dialog = $EnterCodeDialog
-@onready var _error_dialog = $ErrorDialog
-@onready var _import_error_button = $MainView/MainList/HBoxContainer/ImportErrorButton
-@onready var _import_error_dialog = $ImportErrorDialog
-@onready var _import_error_tree = $ImportErrorDialog/ErrorTree
-@onready var _info_dialog = $InfoDialog
-@onready var _license_label = $InfoDialog/ScrollContainer/VBoxContainer/LicenseLabel
-@onready var _multiplayer_dialog = $MultiplayerDialog
-@onready var _options_button = $MainView/MainList/OptionsButton
-@onready var _options_menu = $OptionsMenu
-@onready var _random_music_player = $RandomMusicPlayer
-@onready var _room_code_edit = $EnterCodeDialog/VBoxContainer/RoomCodeContainer/RoomCodeEdit
-@onready var _singleplayer_button = $MainView/MainList/SingleplayerButton
-@onready var _version_label = $InfoDialog/ScrollContainer/VBoxContainer/VersionLabel
+@onready var _credits_dialog: Window = $CreditsDialog
+@onready var _credits_label: RichTextLabel = $CreditsDialog/CreditsLabel
+@onready var _enter_code_dialog: Window = $EnterCodeDialog
+@onready var _error_dialog: AcceptDialog = $ErrorDialog
+@onready var _import_error_button: Button = $MainView/MainList/HBoxContainer/ImportErrorButton
+@onready var _import_error_dialog: Window = $ImportErrorDialog
+@onready var _import_error_tree: Tree = $ImportErrorDialog/ErrorTree
+@onready var _info_dialog: Window = $InfoDialog
+@onready var _license_label: RichTextLabel = $InfoDialog/ScrollContainer/VBoxContainer/LicenseLabel
+@onready var _multiplayer_dialog: Window = $MultiplayerDialog
+@onready var _options_button: Button = $MainView/MainList/OptionsButton
+@onready var _options_menu: Control = $OptionsMenu
+@onready var _random_music_player: Node = $RandomMusicPlayer
+@onready var _room_code_edit: LineEdit = $EnterCodeDialog/VBoxContainer/RoomCodeContainer/RoomCodeEdit
+@onready var _singleplayer_button: Button = $MainView/MainList/SingleplayerButton
+@onready var _version_label: Label = $InfoDialog/ScrollContainer/VBoxContainer/VersionLabel
 @onready var _tts_import_dialog: Window = $TTSImportDialog
 
-const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+const ALPHABET: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # Display an error.
 # error: The error to display.
@@ -48,7 +48,7 @@ func display_error(error: String) -> void:
 	_error_dialog.dialog_text = error
 	_error_dialog.popup_centered()
 
-func _ready():
+func _ready() -> void:
 	_update_credits_text()
 	_update_license_text()
 	
@@ -64,20 +64,20 @@ func _ready():
 	_singleplayer_button.grab_focus()
 	
 	# Show any errors and warnings that occured when importing.
-	var error_dict = AssetDB.get_error_dict()
-	var error_count = 0
+	var error_dict: Dictionary = AssetDB.get_error_dict()
+	var error_count: int = 0
 	
-	var tree_root = _import_error_tree.create_item()
+	var tree_root: TreeItem = _import_error_tree.create_item()
 	
-	for source in error_dict:
+	for source: String in error_dict:
 		var err_source: Array = error_dict[source]
 		error_count += err_source.size()
 		
-		var source_node = _import_error_tree.create_item(tree_root)
+		var source_node: TreeItem = _import_error_tree.create_item(tree_root)
 		source_node.set_text(0, source)
 		
-		for err in err_source:
-			var err_node = _import_error_tree.create_item(source_node)
+		for err: String in err_source:
+			var err_node: TreeItem = _import_error_tree.create_item(source_node)
 			err_node.set_text(0, err)
 			
 			if err.begins_with("E"):
@@ -90,9 +90,9 @@ func _ready():
 
 # Update the credits dialog text.
 func _update_credits_text() -> void:
-	var credits_file = preload("res://CREDITS.tres")
+	var credits_file: ActualTextFile = preload("res://CREDITS.tres")
 	
-	var credits_text = credits_file.text
+	var credits_text: String = credits_file.text
 	credits_text = credits_text.replace("ALPHA TESTERS", tr("Alpha Testers"))
 	credits_text = credits_text.replace("CONTRIBUTORS", tr("Contributors"))
 	credits_text = credits_text.replace("CURSORS", tr("Cursors"))
@@ -121,10 +121,10 @@ func _update_credits_text() -> void:
 	credits_text = credits_text.replace("SPANISH", tr("Spanish"))
 	credits_text = credits_text.replace("TAMIL", tr("Tamil"))
 	
-	var credits_lines = credits_text.split("\n")
+	var credits_lines: PackedStringArray = credits_text.split("\n")
 	
-	for i in range(credits_lines.size() - 1, -1, -1):
-		var line = credits_lines[i]
+	for i: int in range(credits_lines.size() - 1, -1, -1):
+		var line: String = credits_lines[i]
 		if line.begins_with("-"):
 			credits_lines[i - 1] = "[i]" + credits_lines[i - 1] + "[/i]"
 			credits_lines.remove_at(i)
@@ -133,7 +133,7 @@ func _update_credits_text() -> void:
 			credits_lines.remove_at(i)
 	
 	_credits_label.text = "[center]"
-	for line in credits_lines:
+	for line: String in credits_lines:
 		_credits_label.text += line + "\n"
 	_credits_label.text += "[/center]"
 
@@ -156,34 +156,34 @@ func _update_license_text() -> void:
 	# Include copyright and license information about Godot, and the third-party
 	# libraries it uses.
 	_license_label.text += "\n[center][u]Godot Engine & Libraries[/u][/center]"
-	var copyright_info = Engine.get_copyright_info()
+	var copyright_info: Array[Dictionary] = Engine.get_copyright_info()
 	
-	for component in copyright_info:
+	for component: Dictionary in copyright_info:
 		var component_name: String = component["name"]
 		_license_label.text += "\n\n\n- %s" % component_name
 		
-		for subcomponent in component["parts"]:
+		for subcomponent: Dictionary in component["parts"]:
 			var files: Array = subcomponent["files"]
 			var copyright: Array = subcomponent["copyright"]
 			var license: String = subcomponent["license"]
 			
 			_license_label.text += "\n\n\tFiles:\n"
-			for file in files:
+			for file: String in files:
 				_license_label.text += "\t\t" + file + "\n"
-			for copyright_line in copyright:
+			for copyright_line: String in copyright:
 				_license_label.text += "\t(c) " + copyright_line + "\n"
 			_license_label.text += "\tLicense: " + license
 	
 	# Include all of the license information at the end.
 	_license_label.text += "\n\n[center][u]Licenses[/u][/center]"
-	var license_info = Engine.get_license_info()
+	var license_info: Dictionary = Engine.get_license_info()
 	
 	# Include any licenses that are not used by the engine.
 	license_info["CC-BY-SA-4.0"] = preload("res://LICENSE_CC_BY-SA_4.0.tres").text
-	var license_names_sorted = license_info.keys()
+	var license_names_sorted: Array = license_info.keys()
 	license_names_sorted.sort()
 	
-	for license_name in license_names_sorted:
+	for license_name: String in license_names_sorted:
 		var display_name: String = license_name
 		if "Expat" in display_name:
 			display_name += " / MIT"
@@ -195,82 +195,82 @@ func _update_license_text() -> void:
 		_license_label.text += "\n\n- %s\n\n[indent]%s[/indent]" % [
 				display_name, license_data]
 
-func _on_SingleplayerButton_pressed():
+func _on_SingleplayerButton_pressed() -> void:
 	Global.start_game_singleplayer()
 
-func _on_MultiplayerButton_pressed():
+func _on_MultiplayerButton_pressed() -> void:
 	_multiplayer_dialog.popup_centered()
 
-func _on_HostGameButton_pressed():
+func _on_HostGameButton_pressed() -> void:
 	Global.start_game_as_server()
 
-func _on_EnterCodeButton_pressed():
+func _on_EnterCodeButton_pressed() -> void:
 	_enter_code_dialog.popup_centered()
 	_multiplayer_dialog.visible = false
 
-func _on_RoomCodeEdit_text_changed(new_text: String):
-	var caret_column = _room_code_edit.caret_column
+func _on_RoomCodeEdit_text_changed(new_text: String) -> void:
+	var caret_column: int = _room_code_edit.caret_column
 	_room_code_edit.text = new_text.to_upper()
 	_room_code_edit.caret_column = caret_column
 
-func _on_RoomCodeEdit_text_entered(_new_text):
+func _on_RoomCodeEdit_text_entered(_new_text: String) -> void:
 	_on_JoinGameButton_pressed()
 
-func _on_JoinGameButton_pressed():
-	var room_code = _room_code_edit.text.to_upper()
+func _on_JoinGameButton_pressed() -> void:
+	var room_code: String = _room_code_edit.text.to_upper()
 	
 	if room_code.length() != 4:
 		display_error(tr("Room code must be four characters long!"))
 		return
 	
-	for c in room_code:
+	for c: String in room_code:
 		if not c in ALPHABET:
 			display_error(tr("Invalid room code!"))
 			return
 	
 	Global.start_game_as_client(room_code)
 
-func _on_OptionsButton_pressed():
+func _on_OptionsButton_pressed() -> void:
 	_options_menu.visible = true
 
-func _on_OptionsMenu_keep_video_dialog_hide():
+func _on_OptionsMenu_keep_video_dialog_hide() -> void:
 	if not _options_menu.visible:
 		_options_button.grab_focus()
 
-func _on_OptionsMenu_locale_changed(_locale: String):
+func _on_OptionsMenu_locale_changed(_locale: String) -> void:
 	_update_credits_text()
 	_random_music_player.update_label_text()
 
-func _on_OptionsMenu_visibility_changed():
+func _on_OptionsMenu_visibility_changed() -> void:
 	if not _options_menu.visible:
 		_options_button.grab_focus()
 
-func _on_CreditsButton_pressed():
+func _on_CreditsButton_pressed() -> void:
 	_credits_dialog.popup_centered()
 	_credits_label.grab_focus()
 
-func _on_QuitButton_pressed():
+func _on_QuitButton_pressed() -> void:
 	get_tree().quit()
 
-func _on_ImportErrorButton_pressed():
+func _on_ImportErrorButton_pressed() -> void:
 	_import_error_dialog.popup_centered()
 
-func _on_WebsiteButton_pressed():
+func _on_WebsiteButton_pressed() -> void:
 	OS.shell_open("https://tabletopclub.net")
 
-func _on_CodeIcon_pressed():
+func _on_CodeIcon_pressed() -> void:
 	OS.shell_open("https://github.com/drwhut/tabletop-club")
 
-func _on_HelpButton_pressed():
+func _on_HelpButton_pressed() -> void:
 	OS.shell_open("https://docs.tabletopclub.net")
 
-func _on_CommunityButton_pressed():
+func _on_CommunityButton_pressed() -> void:
 	OS.shell_open("https://tabletopclub.net/community")
 
-func _on_DonateButton_pressed():
+func _on_DonateButton_pressed() -> void:
 	OS.shell_open("https://ko-fi.com/drwhut")
 
-func _on_InfoButton_pressed():
+func _on_InfoButton_pressed() -> void:
 	_info_dialog.popup_centered()
 	_license_label.grab_focus()
 

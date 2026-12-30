@@ -33,7 +33,7 @@ var second: SpinBox = null
 func get_seconds() -> float:
 	return 3600 * hour.value + 60 * minute.value + second.value
 
-func _init():
+func _init() -> void:
 	hour = SpinBox.new()
 	hour.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hour.max_value = 99
@@ -41,7 +41,7 @@ func _init():
 	hour.step = 1
 	add_child(hour)
 	
-	var colon_label1 = Label.new()
+	var colon_label1: Label = Label.new()
 	colon_label1.text = ":"
 	add_child(colon_label1)
 	
@@ -52,7 +52,7 @@ func _init():
 	minute.step = 1
 	add_child(minute)
 	
-	var colon_label2 = Label.new()
+	var colon_label2: Label = Label.new()
 	colon_label2.text = ":"
 	add_child(colon_label2)
 	

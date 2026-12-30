@@ -25,7 +25,7 @@ extends HBoxContainer
 
 class_name SpinBoxButton
 
-signal pressed(value)
+signal pressed(value: float)
 
 @export var max_value: int = 100: get = get_max_value, set = set_max_value
 @export var prefix: String = "": get = get_prefix, set = set_prefix
@@ -67,7 +67,7 @@ func set_text(new_text: String) -> void:
 	text = new_text
 	_button.text = text
 
-func _init():
+func _init() -> void:
 	_button = Button.new()
 	_button.pressed.connect(_on_button_pressed)
 	add_child(_button)
@@ -77,5 +77,5 @@ func _init():
 	_spin_box.custom_minimum_size.x = 80.0
 	add_child(_spin_box)
 
-func _on_button_pressed():
+func _on_button_pressed() -> void:
 	emit_signal("pressed", _spin_box.value)

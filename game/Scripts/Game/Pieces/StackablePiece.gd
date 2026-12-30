@@ -24,10 +24,10 @@ extends Piece
 
 class_name StackablePiece
 
-signal stack_requested(piece1, piece2)
+signal stack_requested(piece1: StackablePiece, piece2: Piece)
 
-const DISTANCE_THRESHOLD = 1.0
-const DOT_STACK_THRESHOLD = 0.9
+const DISTANCE_THRESHOLD: float = 1.0
+const DOT_STACK_THRESHOLD: float = 0.9
 
 @export var stack_ignore_y_rotation: bool = false
 
@@ -46,13 +46,13 @@ func matches(body: Piece) -> bool:
 # Returns: If the piece can stack with the other piece.
 # body: The piece to check against.
 func _can_stack(body: Node3D) -> bool:
-	var me = transform
-	var you = body.transform
+	var me: Transform3D = transform
+	var you: Transform3D = body.transform
 	
 	# Ignore the y-axis when determining the distance, as stacks can get
 	# physically bigger.
-	var me_xz = me.origin
-	var you_xz = you.origin
+	var me_xz: Vector3 = me.origin
+	var you_xz: Vector3 = you.origin
 	me_xz.y = 0
 	you_xz.y = 0
 	
@@ -63,7 +63,7 @@ func _can_stack(body: Node3D) -> bool:
 	
 	return false
 
-func _on_body_entered(body) -> void:
+func _on_body_entered(body: Node) -> void:
 	super._on_body_entered(body)
 	
 	# This check is needed, as stackable pieces can move in and out of the

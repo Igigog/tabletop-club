@@ -34,12 +34,12 @@ enum {
 # extra_nodes: If true, also include nodes that provide extra functionality,
 # e.g. sound effects.
 func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
-	var piece = _scene_from_path(piece_entry["scene_path"])
+	var piece: Node = _scene_from_path(piece_entry["scene_path"])
 	
 	# If the scene is not a piece (e.g. when importing a scene from the assets
 	# folder), make it a piece so it can interact with other objects.
 	if piece is not Piece:
-		var scene_dir = piece_entry["scene_path"].get_base_dir()
+		var scene_dir: String = piece_entry["scene_path"].get_base_dir()
 		var build: Piece = null
 		
 		if scene_dir.ends_with("containers"):
@@ -48,7 +48,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 			build.contact_monitor = true
 			build.max_contacts_reported = 2
 			
-			var pieces_node = Node3D.new()
+			var pieces_node: Node3D = Node3D.new()
 			pieces_node.name = "Pieces"
 			build.add_child(pieces_node)
 			pieces_node.owner = build
@@ -59,7 +59,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 				else:
 					build = TimerPiece.new()
 				
-				var audio_player_node = AudioStreamPlayer.new()
+				var audio_player_node: AudioStreamPlayer = AudioStreamPlayer.new()
 				audio_player_node.name = "AudioStreamPlayer"
 				build.add_child(audio_player_node)
 				audio_player_node.owner = build
@@ -68,7 +68,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 				# piece if we don't want the audio player.
 				build = Piece.new()
 		else:
-			var parent_dir = scene_dir.get_base_dir()
+			var parent_dir: String = scene_dir.get_base_dir()
 			if parent_dir.ends_with("dice"):
 				build = Dice.new()
 				
@@ -78,7 +78,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 					build.contact_monitor = true
 					build.max_contacts_reported = 1
 					
-					var effect_player = AudioStreamPlayer3D.new()
+					var effect_player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 					effect_player.name = "EffectPlayer"
 					effect_player.bus = "Effects"
 					effect_player.unit_size = 20.0
@@ -110,7 +110,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 		piece.apply_texture(texture)
 		
 		# Check if the entry has textures for more than one surface.
-		var surface = 1
+		var surface: int = 1
 		while piece_entry.has("texture_path_" + str(surface)):
 			var texture_path: String = piece_entry["texture_path_" + str(surface)]
 			var optional_texture: Texture2D
@@ -128,7 +128,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 	if extra_nodes:
 		piece.setup_outline_material()
 		
-		var inbuilt_sfx = false
+		var inbuilt_sfx: bool = false
 		match piece_entry["scene_path"]:
 			"res://Pieces/Card.tscn":
 				inbuilt_sfx = true
@@ -137,7 +137,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 			"res://Pieces/Tokens/Cylinder.tscn":
 				inbuilt_sfx = true
 		
-		var provided_sfx = false
+		var provided_sfx: bool = false
 		if piece_entry.has("sfx"):
 			if piece_entry["sfx"] is String:
 				if piece_entry["sfx"] in AssetDB.SFX_AUDIO_STREAMS:
@@ -145,7 +145,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 		
 		if inbuilt_sfx or provided_sfx:
 			if piece.effect_player_path.is_empty():
-				var effect_player = AudioStreamPlayer3D.new()
+				var effect_player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 				effect_player.name = "EffectPlayer"
 				effect_player.bus = "Effects"
 				effect_player.unit_size = 20
@@ -161,7 +161,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 				piece.max_contacts_reported = 1
 			
 			if provided_sfx:
-				var sounds = AssetDB.SFX_AUDIO_STREAMS[piece_entry["sfx"]]
+				var sounds: Dictionary = AssetDB.SFX_AUDIO_STREAMS[piece_entry["sfx"]]
 				piece.table_collide_fast_sounds = sounds["fast"]
 				piece.table_collide_slow_sounds = sounds["slow"]
 	
@@ -172,14 +172,14 @@ func _scene_from_path(scene_path: String) -> Node:
 		return load(scene_path).instantiate()
 		
 	if scene_path.ends_with(".obj"):
-		var mesh = ObjParse.from_path(scene_path)
-		var instance = MeshInstance3D.new()
+		var mesh: ArrayMesh = ObjParse.from_path(scene_path)
+		var instance: MeshInstance3D = MeshInstance3D.new()
 		instance.mesh = mesh
 		return instance
 
-	var gltf_document_load = GLTFDocument.new()
-	var gltf_state_load = GLTFState.new()
-	var error = gltf_document_load.append_from_file(scene_path, gltf_state_load)
+	var gltf_document_load: GLTFDocument = GLTFDocument.new()
+	var gltf_state_load: GLTFState = GLTFState.new()
+	var error: Error = gltf_document_load.append_from_file(scene_path, gltf_state_load)
 	if error == OK:
 		return gltf_document_load.generate_scene(gltf_state_load)
 	else:
@@ -193,7 +193,7 @@ func _scene_from_path(scene_path: String) -> Node:
 func build_table(table_entry: Dictionary) -> RigidBody3D:
 	var scene: Node = _scene_from_path(table_entry["scene_path"])
 	
-	var table = RigidBody3D.new()
+	var table: RigidBody3D = RigidBody3D.new()
 	_extract_and_shape_mesh_instances(table, scene, Transform3D.IDENTITY,
 			table_entry["collision_mode"])
 	if not scene.get_parent():
@@ -202,7 +202,7 @@ func build_table(table_entry: Dictionary) -> RigidBody3D:
 	table.mass = 100000 # = 10kg
 	table.freeze = true
 	
-	var physics_material = PhysicsMaterial.new()
+	var physics_material: PhysicsMaterial = PhysicsMaterial.new()
 	physics_material.bounce = table_entry["bounce"]
 	table.physics_material_override = physics_material
 	
@@ -216,10 +216,10 @@ func build_table(table_entry: Dictionary) -> RigidBody3D:
 # stack: The stack to fill.
 # stack_entry: The stack entry to use.
 func fill_stack(stack: Stack, stack_entry: Dictionary) -> void:
-	var stack_entry_dir = stack_entry["entry_path"].get_base_dir()
-	for entry_name in stack_entry["entry_names"]:
-		var entry_path = stack_entry_dir + "/" + entry_name
-		var piece_entry = AssetDB.search_path(entry_path)
+	var stack_entry_dir: String = stack_entry["entry_path"].get_base_dir()
+	for entry_name: String in stack_entry["entry_names"]:
+		var entry_path: String = stack_entry_dir + "/" + entry_name
+		var piece_entry: Dictionary = AssetDB.search_path(entry_path)
 		if piece_entry.is_empty():
 			push_error("Entry (%s) was not found!" % entry_path)
 			continue
@@ -232,18 +232,18 @@ func fill_stack(stack: Stack, stack_entry: Dictionary) -> void:
 # Returns: An array of MeshInstances representing the piece's meshes, but with
 # extra metadata.
 # piece: The piece to get the mesh instances from.
-func get_piece_meshes(piece: Piece) -> Array:
-	var out = []
-	for mesh_instance in piece.get_mesh_instances():
-		var piece_mesh = MeshInstance3D.new()
+func get_piece_meshes(piece: Piece) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for mesh_instance: MeshInstance3D in piece.get_mesh_instances():
+		var piece_mesh: MeshInstance3D = MeshInstance3D.new()
 		piece_mesh.name = piece.name
 		piece_mesh.transform = mesh_instance.transform
 		
 		piece_mesh.set_meta("piece_entry", piece.piece_entry)
 		
 		piece_mesh.mesh = mesh_instance.mesh
-		for surface in range(mesh_instance.get_surface_override_material_count()):
-			var material = mesh_instance.get_surface_override_material(surface)
+		for surface: int in range(mesh_instance.get_surface_override_material_count()):
+			var material: Material = mesh_instance.get_surface_override_material(surface)
 			piece_mesh.set_surface_override_material(surface, material)
 		
 		out.append(piece_mesh)
@@ -254,7 +254,7 @@ func get_piece_meshes(piece: Piece) -> Array:
 # piece: The piece to scale.
 # scale: How much to scale the piece by.
 func scale_piece(piece: Piece, scale: Vector3) -> void:
-	for child in piece.get_collision_shapes():
+	for child: CollisionShape3D in piece.get_collision_shapes():
 		child.scale_object_local(scale)
 
 # Extract mesh instances from a tree, define collision shapes for each mesh
@@ -267,20 +267,20 @@ func scale_piece(piece: Piece, scale: Vector3) -> void:
 func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 	transform: Transform3D, collision_mode: int) -> void:
 	
-	for child in from.get_children():
-		var new_basis = transform.basis
-		var new_origin = transform.origin
+	for child: Node in from.get_children():
+		var new_basis: Basis = transform.basis
+		var new_origin: Vector3 = transform.origin
 		
 		if from is Node3D:
 			new_basis = from.transform.basis * new_basis
 			new_origin = from.transform.origin + new_origin
 		
-		var new_transform = Transform3D(new_basis, new_origin)
+		var new_transform: Transform3D = Transform3D(new_basis, new_origin)
 		_extract_and_shape_mesh_instances(add_to, child, new_transform,
 				collision_mode)
 	
 	if from is MeshInstance3D:
-		var parent = from.get_parent()
+		var parent: Node = from.get_parent()
 		if parent:
 			parent.remove_child(from)
 		
@@ -288,21 +288,21 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 		# material that isn't shared with the other instances, so when e.g. the
 		# instance is being selected, not all of the instances look like they
 		# are selected (see #20).
-		var num_materials = from.get_surface_override_material_count()
-		var num_surfaces  = from.mesh.get_surface_count()
+		var num_materials: int = from.get_surface_override_material_count()
+		var num_surfaces: int  = from.mesh.get_surface_count()
 		if num_materials < num_surfaces:
 			push_warning("Mesh '%s' has %d surfaces, but only %d materials!" %
 				[from.mesh.resource_path, num_surfaces, num_materials])
 		
-		var num_verts = 0
-		for surface in range(num_surfaces):
+		var num_verts: int = 0
+		for surface: int in range(num_surfaces):
 			# A number of arrays make up the surface - the first of them being
 			# the vertex array (which is guaranteed to be there).
 			num_verts += from.mesh.surface_get_arrays(surface)[0].size()
 			
 			# NOTE: We always assume that imported meshes put their materials
 			# into the mesh itself, not the mesh instance.
-			var material = from.mesh.surface_get_material(surface)
+			var material: Material = from.mesh.surface_get_material(surface)
 			if material:
 				material = material.duplicate()
 				
@@ -314,33 +314,17 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 						material.params_cull_mode = StandardMaterial3D.CULL_BACK
 				
 				from.set_surface_override_material(surface, material)
-				
-				# Real-time global illumination is coming in Godot 4, so while
-				# we wait we can approximate emissive materials using
-				# OmniLights (see #34).
-				# EDIT: Having a ton of these lights is causing serious issues
-				# on Linux with the NVIDIA Driver (520.56.06), so I'm going to
-				# disable them for now - I can always enable them again if there
-				# is enough demand, or if the NVIDIA driver has been updated.
-				"""
-				if material is StandardMaterial3D:
-					if material.emission_enabled:
-						var omnilight = OmniLight3D.new()
-						omnilight.light_color = material.emission
-						omnilight.light_energy = material.emission_energy
-						from.add_child(omnilight)
-				"""
 		
 		# Don't bother making a collision shape if there's no vertices.
 		if num_verts > 0:
-			var collision_shape_arr = []
+			var collision_shape_arr: Array[CollisionShape3D] = []
 			
 			if collision_mode == COLLISION_MULTI_CONVEX:
 				from.create_multiple_convex_collisions()
 				
-				var static_body_index = -1
-				for index in range(from.get_child_count()):
-					var child = from.get_child(index)
+				var static_body_index: int = -1
+				for index: int in range(from.get_child_count()):
+					var child: Node = from.get_child(index)
 					if child is StaticBody3D:
 						if static_body_index < 0:
 							static_body_index = index
@@ -353,7 +337,7 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 					return
 				var static_body: StaticBody3D = from.get_child(static_body_index)
 				
-				for collision_shape in static_body.get_children():
+				for collision_shape: Node in static_body.get_children():
 					if collision_shape is CollisionShape3D:
 						static_body.remove_child(collision_shape)
 						collision_shape_arr.append(collision_shape)
@@ -361,7 +345,7 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 				from.remove_child(static_body)
 				ResourceManager.free_object(static_body)
 			else:
-				var collision_shape = CollisionShape3D.new()
+				var collision_shape: CollisionShape3D = CollisionShape3D.new()
 				
 				if collision_mode == COLLISION_CONVEX:
 					collision_shape.shape = from.mesh.create_convex_shape()
@@ -375,12 +359,12 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 			# The collision shape's transform needs to match up with the mesh
 			# instance's, but they can't both use the same transform, otherwise
 			# the transform of the mesh instance will be wrong.
-			var collision_transform = transform
+			var collision_transform: Transform3D = transform
 			collision_transform.basis = from.transform.basis * collision_transform.basis
 			collision_transform.origin = from.transform.origin + collision_transform.origin
 			
 			from.transform = Transform3D.IDENTITY
-			for collision_shape in collision_shape_arr:
+			for collision_shape: CollisionShape3D in collision_shape_arr:
 				collision_shape.transform = collision_transform
 				add_to.add_child(collision_shape)
 				
@@ -395,7 +379,7 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 				
 				# We may have added extra nodes to the mesh instance above,
 				# for example, OmniLights.
-				for sub_child in from.get_children():
+				for sub_child: Node in from.get_children():
 					sub_child.owner = add_to
 		else:
 			ResourceManager.free_object(from)

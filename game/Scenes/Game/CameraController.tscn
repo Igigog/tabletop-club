@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://gwx5nlsjx83o" path="res://Scripts/Game/CameraController.gd" id="1"]
 [ext_resource type="Script" uid="uid://ckw0cfnajgieh" path="res://Scripts/Misc/OutlineColorRect.gd" id="2"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/UI/Dialogs/ContainerContentDialog.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://bhtkm5xwno8do" path="res://Scenes/Game/UI/Dialogs/ContainerContentDialog.tscn" id="3"]
 [ext_resource type="Texture2D" uid="uid://dwu8fv8g36n3s" path="res://Images/EraseIcon.svg" id="4"]
 [ext_resource type="Script" uid="uid://bdueou0golea4" path="res://Scripts/Misc/UnresizedPopupMenu.gd" id="4_f542c"]
 [ext_resource type="Texture2D" uid="uid://dmciw4dubxkpt" path="res://Images/HiddenAreaIcon.svg" id="5"]
@@ -566,7 +566,6 @@ db_types = {
 status_text_multiple = "Loaded %d tracks."
 
 [node name="ContainerContentDialog" parent="CanvasLayer" unique_id=1468166756 instance=ExtResource("3")]
-oversampling_override = 1.0
 size = Vector2i(320, 400)
 visible = false
 

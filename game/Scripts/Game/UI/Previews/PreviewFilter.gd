@@ -22,21 +22,21 @@
 
 extends VBoxContainer
 
-signal preview_clicked(preview, event)
+signal preview_clicked(preview: Preview, event: InputEventMouseButton)
 
-@onready var _pack_button = $HBoxContainer/PackButton
-@onready var _type_button = $HBoxContainer/TypeButton
-@onready var _search_edit = $HBoxContainer/SearchEdit
+@onready var _pack_button: OptionButton = $HBoxContainer/PackButton
+@onready var _type_button: OptionButton = $HBoxContainer/TypeButton
+@onready var _search_edit: LineEdit = $HBoxContainer/SearchEdit
 
-@onready var _object_preview_grid = $ScrollContainer/VBoxContainer/ObjectPreviewGrid
-@onready var _generic_preview_grid = $ScrollContainer/VBoxContainer/GenericPreviewGrid
+@onready var _object_preview_grid: ObjectPreviewGrid = $ScrollContainer/VBoxContainer/ObjectPreviewGrid
+@onready var _generic_preview_grid: GridContainer = $ScrollContainer/VBoxContainer/GenericPreviewGrid
 
 @export var db_types: Dictionary = {}: set = set_db_types
 
-const DEFAULT_ASSET_PACK = "TabletopClub"
-const ALL_PACKS_METADATA = "@ALL_PACKS_DISPLAY"
-const ALL_TYPES_METADATA = "@ALL_TYPES_DISPLAY"
-const GENERIC_PREVIEW_TYPES = [
+const DEFAULT_ASSET_PACK: String = "TabletopClub"
+const ALL_PACKS_METADATA: String = "@ALL_PACKS_DISPLAY"
+const ALL_TYPES_METADATA: String = "@ALL_TYPES_DISPLAY"
+const GENERIC_PREVIEW_TYPES: Array = [
 	"games",
 	"Workshop",
 	"music",
@@ -45,17 +45,17 @@ const GENERIC_PREVIEW_TYPES = [
 	"templates"
 ]
 
-var _is_ready = false
+var _is_ready: bool = false
 var _last_filtered_hash: int = 0
-var _preview_entries = []
-var _preview_entries_filtered = []
-var _search_length = 0
+var _preview_entries: Array = []
+var _preview_entries_filtered: Array = []
+var _search_length: int = 0
 
 # Clear the previews.
 func clear_previews() -> void:
 	_object_preview_grid.provide_objects([], 0)
 	
-	for child in _generic_preview_grid.get_children():
+	for child: Node in _generic_preview_grid.get_children():
 		_generic_preview_grid.remove_child(child)
 		child.queue_free()
 
@@ -84,13 +84,13 @@ func get_type() -> String:
 # types: The dictionary representing the AssetDB types and their display name.
 func set_db_types(types: Dictionary) -> void:
 	# First check that the db_types dictionary is valid.
-	for key in db_types:
+	for key: Variant in db_types:
 		if key is String:
-			var value = db_types[key]
+			var value: Variant = db_types[key]
 			if value is String:
 				pass
 			elif value is Array:
-				for inner_value in value:
+				for inner_value: Variant in value:
 					if not inner_value is String:
 						push_error("%s inner value in DB types is not a string!" % str(inner_value))
 						return
@@ -116,15 +116,15 @@ func setup() -> void:
 	_pack_button.set_item_metadata(_pack_button.get_item_count() - 1, ALL_PACKS_METADATA)
 	_pack_button.add_separator()
 	
-	var asset_db = AssetDB.get_db()
+	var asset_db: Dictionary = AssetDB.get_db()
 	if asset_db.has(DEFAULT_ASSET_PACK):
 		_pack_button.add_item(DEFAULT_ASSET_PACK)
 		_pack_button.set_item_metadata(_pack_button.get_item_count() - 1, DEFAULT_ASSET_PACK)
 		_pack_button.add_separator()
 	
-	var pack_arr = asset_db.keys()
+	var pack_arr: Array = asset_db.keys()
 	pack_arr.sort()
-	for pack in pack_arr:
+	for pack: Variant in pack_arr:
 		if pack != DEFAULT_ASSET_PACK:
 			_pack_button.add_item(pack)
 			_pack_button.set_item_metadata(_pack_button.get_item_count() - 1, pack)
@@ -132,7 +132,7 @@ func setup() -> void:
 	if _is_ready:
 		_set_type_options()
 
-func _ready():
+func _ready() -> void:
 	_is_ready = true
 	setup()
 
@@ -142,7 +142,7 @@ func _ready():
 # pack: The name of the asset pack.
 # type: The type to query.
 func _check_pack_type_exists(pack: String, type: String) -> bool:
-	var asset_db = AssetDB.get_db()
+	var asset_db: Dictionary = AssetDB.get_db()
 	if asset_db.has(pack):
 		if asset_db[pack].has(type):
 			if not asset_db[pack][type].is_empty():
@@ -158,28 +158,28 @@ func _display_previews() -> void:
 	if _pack_button.get_item_count() == 0:
 		return
 	
-	var asset_db = AssetDB.get_db()
-	var is_pack_all = bool(get_pack_metadata() == ALL_PACKS_METADATA)
-	var packs = []
+	var asset_db: Dictionary = AssetDB.get_db()
+	var is_pack_all: bool = bool(get_pack_metadata() == ALL_PACKS_METADATA)
+	var packs: Array = []
 	if is_pack_all:
 		packs = asset_db.keys()
 	else:
 		packs.append(get_pack())
 	
-	var use_generic_grid = false
-	var type_display = get_type()
-	var is_type_all = bool(type_display == ALL_TYPES_METADATA)
-	for pack in packs:
+	var use_generic_grid: bool = false
+	var type_display: String = get_type()
+	var is_type_all: bool = bool(type_display == ALL_TYPES_METADATA)
+	for pack: Variant in packs:
 		if not asset_db.has(pack):
 			continue
 		
 		if not is_type_all and not db_types.has(type_display):
 			continue
 		
-		var types = []
+		var types: Variant = []
 		if is_type_all:
-			for type_key in db_types.keys():
-				var type = db_types[type_key]
+			for type_key: Variant in db_types.keys():
+				var type: Variant = db_types[type_key]
 				if type is Array:
 					types += type
 				else:
@@ -189,14 +189,14 @@ func _display_previews() -> void:
 		if types is String:
 			types = [types]
 		if types is Array:
-			for type in types:
+			for type: Variant in types:
 				if asset_db[pack].has(type):
-					for entry in asset_db[pack][type]:
+					for entry: Variant in asset_db[pack][type]:
 						_preview_entries.append(entry)
 	
 		if not use_generic_grid:
-			for type in types:
-				for start in GENERIC_PREVIEW_TYPES:
+			for type: Variant in types:
+				for start: String in GENERIC_PREVIEW_TYPES:
 					if type.begins_with(start):
 						use_generic_grid = true
 						break
@@ -219,12 +219,12 @@ func _filter_previews(from_filtered: bool) -> void:
 	if not from_filtered:
 		_preview_entries_filtered = _preview_entries.duplicate()
 	
-	var query = _search_edit.text.capitalize()
+	var query: String = _search_edit.text.capitalize()
 	if not query.is_empty():
-		for i in range(_preview_entries_filtered.size() - 1, -1, -1):
-			var entry = _preview_entries_filtered[i]
-			var name_key = "name_%s" % TranslationServer.get_locale()
-			var entry_name = entry["name"]
+		for i: int in range(_preview_entries_filtered.size() - 1, -1, -1):
+			var entry: Variant = _preview_entries_filtered[i]
+			var name_key: String = "name_%s" % TranslationServer.get_locale()
+			var entry_name: String = entry["name"]
 			if entry.has(name_key):
 				entry_name = entry[name_key]
 			entry_name = entry_name.capitalize()
@@ -232,7 +232,7 @@ func _filter_previews(from_filtered: bool) -> void:
 			if not query in entry_name:
 				_preview_entries_filtered.remove_at(i)
 	
-	var current_hash = _preview_entries_filtered.hash()
+	var current_hash: int = _preview_entries_filtered.hash()
 	if current_hash != _last_filtered_hash:
 		_update_preview_gui()
 	
@@ -249,9 +249,9 @@ func _set_type_options() -> void:
 	if _pack_button.get_item_count() == 0:
 		return
 	
-	var asset_db = AssetDB.get_db()
-	var is_pack_all = bool(get_pack_metadata() == ALL_PACKS_METADATA)
-	var pack = get_pack()
+	var asset_db: Dictionary = AssetDB.get_db()
+	var is_pack_all: bool = bool(get_pack_metadata() == ALL_PACKS_METADATA)
+	var pack: String = get_pack()
 	# The default asset pack has every type, so use the DEFAULT_ASSET_PACK
 	# as reference
 	if is_pack_all:
@@ -259,26 +259,26 @@ func _set_type_options() -> void:
 	if not asset_db.has(pack):
 		return
 	
-	var type_texts = []
-	var type_displays = []
+	var type_texts: Array = []
+	var type_displays: Array = []
 	
-	for type_display in db_types:
+	for type_display: Variant in db_types:
 		# Only add the type to the option button if there are assets of that
 		# type in the pack!
-		var add_type = false
+		var add_type: bool = false
 		
-		var type_value = db_types[type_display]
+		var type_value: Variant = db_types[type_display]
 		if type_value is String:
 			add_type = _check_pack_type_exists(pack, type_value)
 		elif type_value is Array:
-			for type_inner in type_value:
+			for type_inner: Variant in type_value:
 				if type_inner is String:
 					if _check_pack_type_exists(pack, type_inner):
 						add_type = true
 						break
 		
 		if add_type:
-			var type_text = type_display
+			var type_text: String = type_display
 			type_text = type_text.replace("BOARDS", tr("Boards"))
 			type_text = type_text.replace("CARDS", tr("Cards"))
 			type_text = type_text.replace("CONTAINERS", tr("Containers"))
@@ -302,12 +302,12 @@ func _set_type_options() -> void:
 	if type_texts.size() > 1:
 		_type_button.add_item(tr("All"))
 		_type_button.set_item_metadata(_type_button.get_item_count() - 1, ALL_TYPES_METADATA)
-	for i in range(type_texts.size()):
+	for i: int in range(type_texts.size()):
 		_type_button.add_item(type_texts[i])
 		_type_button.set_item_metadata(_type_button.get_item_count() - 1, type_displays[i])
 	
 	# Set the selection to the same type, if the type exists in the current pack
-	for i in range(_type_button.get_item_count()):
+	for i: int in range(_type_button.get_item_count()):
 		if _type_button.get_item_text(i) == selected_type:
 			_type_button.select(i)
 			break
@@ -318,11 +318,11 @@ func _update_preview_gui() -> void:
 		_object_preview_grid.reset()
 		
 	elif _generic_preview_grid.visible:
-		var current_children = _generic_preview_grid.get_child_count()
-		var target_children = _preview_entries_filtered.size()
+		var current_children: int = _generic_preview_grid.get_child_count()
+		var target_children: int = _preview_entries_filtered.size()
 		
 		while current_children < target_children:
-			var preview = preload("res://Scenes/Game/UI/Previews/GenericPreview.tscn").instantiate()
+			var preview: GenericPreview = preload("res://Scenes/Game/UI/Previews/GenericPreview.tscn").instantiate()
 			preview.size_flags_horizontal = SIZE_EXPAND_FILL
 			preview.size_flags_vertical = SIZE_EXPAND_FILL
 			preview.clicked.connect(_on_generic_preview_clicked)
@@ -331,42 +331,42 @@ func _update_preview_gui() -> void:
 			current_children += 1
 		
 		while current_children > target_children:
-			var child = _generic_preview_grid.get_child(current_children - 1)
+			var child: Node = _generic_preview_grid.get_child(current_children - 1)
 			_generic_preview_grid.remove_child(child)
 			child.queue_free()
 			
 			current_children -= 1
 		
-		for i in range(target_children):
+		for i: int in range(target_children):
 			var preview: GenericPreview = _generic_preview_grid.get_child(i)
 			preview.set_entry(_preview_entries_filtered[i])
 
-func _on_generic_preview_clicked(preview: GenericPreview, event: InputEventMouseButton):
+func _on_generic_preview_clicked(preview: GenericPreview, event: InputEventMouseButton) -> void:
 	emit_signal("preview_clicked", preview, event)
 
-func _on_ObjectPreviewGrid_preview_clicked(preview: ObjectPreview, event: InputEventMouseButton):
+func _on_ObjectPreviewGrid_preview_clicked(preview: ObjectPreview, event: InputEventMouseButton) -> void:
 	# Forward the signal outside the filter.
 	emit_signal("preview_clicked", preview, event)
 
-func _on_ObjectPreviewGrid_requesting_objects(start: int, length: int):
-	var previews = []
+func _on_ObjectPreviewGrid_requesting_objects(start: int, length: int) -> void:
+	var previews: Array = []
 	
-	for i in range(start, start+length):
+	for i: int in range(start, start+length):
 		if i >= _preview_entries_filtered.size():
 			break
 		
 		previews.append(_preview_entries_filtered[i])
 	
-	var after = max(0, _preview_entries_filtered.size() - start - length)
+	var after: int = max(0, _preview_entries_filtered.size() - start - length)
 	_object_preview_grid.provide_objects(previews, after)
 
-func _on_PackButton_item_selected(_index: int):
+func _on_PackButton_item_selected(_index: int) -> void:
 	# Pack changed, reset types to only show available types and update displayed previews
 	_set_type_options()
 	_display_previews()
 
-func _on_SearchEdit_text_changed(new_text: String):
+func _on_SearchEdit_text_changed(new_text: String) -> void:
 	_filter_previews(new_text.length() > _search_length)
 
-func _on_TypeButton_item_selected(_index: int):
+func _on_TypeButton_item_selected(_index: int) -> void:
 	_display_previews()

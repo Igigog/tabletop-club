@@ -179,8 +179,8 @@ static func _get_image(mtl_filepath: String, tex_filename: String) -> Image:
 	img.load(tex_filepath)
 	return img
 
-static func _get_texture(mtl_filepath, tex_filename) -> ImageTexture:
-	var tex = ImageTexture.create_from_image(_get_image(mtl_filepath, tex_filename))
+static func _get_texture(mtl_filepath: String, tex_filename: String) -> ImageTexture:
+	var tex: ImageTexture = ImageTexture.create_from_image(_get_image(mtl_filepath, tex_filename))
 	_debug_msg("Texture is", str(tex))
 	return tex
 
@@ -311,7 +311,7 @@ static func _create_obj(
 			# Textures
 			var fan_vt: PackedVector2Array = PackedVector2Array()
 			for k: int in [0, 2, 1]:
-				var f = face.vt[k]
+				var f: int = face.vt[k]
 				if (f < 0 || f >= uvs.size()): continue
 				var uv: Vector2 = uvs[f]
 				fan_vt.append(uv)

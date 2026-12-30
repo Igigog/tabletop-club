@@ -24,15 +24,15 @@ extends Piece
 
 class_name SpeakerPiece
 
-signal is_positional_changed(is_positional)
+signal is_positional_changed(is_positional: bool)
 signal started_playing()
 signal stopped_playing()
-signal track_changed(track_entry, music)
+signal track_changed(track_entry: Dictionary, music: bool)
 signal track_paused()
 signal track_resumed()
-signal unit_size_changed(unit_size)
+signal unit_size_changed(unit_size: float)
 
-@onready var _audio_player = $AudioStreamPlayer
+@onready var _audio_player: Node = $AudioStreamPlayer
 
 var _last_unit_size: float = 50.0
 var _track_entry: Dictionary = {}
@@ -150,7 +150,7 @@ func is_track_paused() -> bool:
 	if get_tree().get_multiplayer().get_remote_sender_id() != 1:
 		return
 	
-	var new_player = null
+	var new_player: Node = null
 	if is_positional and not (_audio_player is AudioStreamPlayer3D):
 		new_player = AudioStreamPlayer3D.new()
 		new_player.unit_size = _last_unit_size
@@ -169,13 +169,13 @@ func is_track_paused() -> bool:
 	
 	new_player.bus = _audio_player.bus
 	new_player.stream = _audio_player.stream
-	var is_playing = is_playing_track()
-	var is_paused = is_track_paused()
+	var is_playing: bool = is_playing_track()
+	var is_paused: bool = is_track_paused()
 	
 	# Keep track of how much time passes between stopping the old audio player,
 	# and starting the new one.
-	var playback_position = get_playback_position()
-	var begin_transfer_time = Time.get_ticks_usec()
+	var playback_position: float = get_playback_position()
+	var begin_transfer_time: int = Time.get_ticks_usec()
 	stop_track()
 	remove_child(_audio_player)
 	_audio_player.queue_free()
@@ -184,9 +184,9 @@ func is_track_paused() -> bool:
 	add_child(new_player)
 	_audio_player = new_player
 	
-	var end_transfer_time = Time.get_ticks_usec()
+	var end_transfer_time: int = Time.get_ticks_usec()
 	if is_paused or is_playing:
-		var playback_offset = float(end_transfer_time - begin_transfer_time) / 1000000.0
+		var playback_offset: float = float(end_transfer_time - begin_transfer_time) / 1000000.0
 		
 		play_track(playback_position + playback_offset)
 		if is_paused:
@@ -205,8 +205,8 @@ func is_track_paused() -> bool:
 		_track_entry = {}
 	
 	elif track_entry.has("audio_path"):
-		var audio_path = track_entry["audio_path"]
-		var audio_stream
+		var audio_path: String = track_entry["audio_path"]
+		var audio_stream: AudioStream
 		
 		if audio_path.ends_with(".mp3"):
 			audio_stream = AudioStreamMP3.load_from_file(audio_path)
@@ -225,7 +225,7 @@ func is_track_paused() -> bool:
 			# track is a music track or a sound track.
 			_audio_player.bus = "Music" if music else "Sounds"
 			
-			emit_signal("track_changed", track_entry, music)
+			track_changed.emit(track_entry, music)
 		else:
 			push_error("Audio path in track entry is not an audio file!")
 	else:
@@ -242,7 +242,7 @@ func is_track_paused() -> bool:
 	else:
 		_last_unit_size = unit_size
 	
-	emit_signal("unit_size_changed", unit_size)
+	unit_size_changed.emit(unit_size)
 
 # Stop playing the currently loaded track.
 @rpc("any_peer", "call_local") func stop_track() -> void:
@@ -253,7 +253,7 @@ func is_track_paused() -> bool:
 	_audio_player.stream_paused = false
 	emit_signal("stopped_playing")
 
-func _ready():
+func _ready() -> void:
 	scale_changed.connect(_on_scale_changed)
 	_audio_player.finished.connect(_on_audio_player_finished)
 
@@ -279,8 +279,8 @@ func _check_if_wide() -> void:
 		elif _audio_player.bus.ends_with("Sounds"):
 			_audio_player.bus = "Sounds"
 
-func _on_audio_player_finished():
-	emit_signal("stopped_playing")
+func _on_audio_player_finished() -> void:
+	stopped_playing.emit()
 
-func _on_scale_changed():
+func _on_scale_changed() -> void:
 	_check_if_wide()

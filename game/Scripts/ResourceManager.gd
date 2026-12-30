@@ -24,16 +24,11 @@ extends Node
 
 # Loading resources from multiple threads at the same time is not supported -
 # so make sure we load resources one at a time with a mutex.
-var _res_mutex = Mutex.new()
-
-var _free_queue = []
-
-# Prevent two objects from being registered to be freed at the same time.
-var _free_mutex = Mutex.new()
+var _res_mutex: Mutex = Mutex.new()
 
 # OSX only: prevents StreamTextures from being freed from memory, since we keep
 # a reference to them here.
-var _stex_refs = {}
+var _stex_refs: Dictionary = {}
 
 # Load the resource at the given path. This function will block if another
 # thread is loading a resource at the same time.
@@ -70,10 +65,10 @@ func free_object(object: Object) -> void:
 	if object is Node:
 		# This is a workaround for a crash that sometimes happens when a
 		# MeshInstance tries to disconnect its mesh's _mesh_changed signal.
-		var node_stack = [object]
+		var node_stack: Array[Node] = [object]
 		while not node_stack.is_empty():
 			var node: Node = node_stack.pop_back()
-			for child in node.get_children():
+			for child: Node in node.get_children():
 				node_stack.push_back(child)
 			
 			if node is MeshInstance3D:
@@ -91,21 +86,3 @@ func queue_free_object(object: Object) -> void:
 		object.queue_free()
 	else:
 		object.free()
-	
-	# This used to work in Godot 3.4, but causes random crashes in Godot 3.6?
-	#_free_mutex.lock()
-	#_free_queue.push_back(object)
-	#call_deferred("_clear_free_queue")
-	#_free_mutex.unlock()
-
-func _notification(what):
-	match what:
-		NOTIFICATION_PREDELETE:
-			_clear_free_queue()
-
-# Free all of the objects in the free queue.
-func _clear_free_queue() -> void:
-	_free_mutex.lock()
-	while not _free_queue.is_empty():
-		free_object(_free_queue.pop_back())
-	_free_mutex.unlock()

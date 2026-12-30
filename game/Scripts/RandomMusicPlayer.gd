@@ -22,11 +22,11 @@
 
 extends Node
 
-@onready var _audio_player = $AudioStreamPlayer
-@onready var _track_label = $TrackLabel
+@onready var _audio_player: AudioStreamPlayer = $AudioStreamPlayer
+@onready var _track_label: Label = $TrackLabel
 
-var _music_queue = []
-var _track_name = ""
+var _music_queue: Array[Dictionary] = []
+var _track_name: String = ""
 
 # Play the next track in the queue.
 func next_track() -> void:
@@ -35,12 +35,12 @@ func next_track() -> void:
 		update_label_text()
 		return
 	
-	var track_entry = _music_queue.pop_front()
+	var track_entry: Dictionary = _music_queue.pop_front()
 	_track_name = track_entry["name"]
 	update_label_text()
 	
-	var track_path = track_entry["audio_path"]
-	var track_stream
+	var track_path: String = track_entry["audio_path"]
+	var track_stream: AudioStream
 	
 	# Make sure the track doesn't loop, no matter what format it is.
 	# NOTE: Why is looping a property of the stream and not the player??
@@ -62,16 +62,16 @@ func next_track() -> void:
 func update_label_text() -> void:
 	_track_label.text = tr("Now Playing: %s") % _track_name
 
-func _ready():
-	var asset_db = AssetDB.get_db()
-	for pack in asset_db:
+func _ready() -> void:
+	var asset_db: Dictionary = AssetDB.get_db()
+	for pack: String in asset_db:
 		if asset_db[pack].has("music"):
-			for music_entry in asset_db[pack]["music"]:
+			for music_entry: Dictionary in asset_db[pack]["music"]:
 				if music_entry["main_menu"]:
 					_music_queue.push_back(music_entry)
 	
 	randomize()
 	_music_queue.shuffle()
 
-func _on_AudioStreamPlayer_finished():
+func _on_AudioStreamPlayer_finished() -> void:
 	next_track()

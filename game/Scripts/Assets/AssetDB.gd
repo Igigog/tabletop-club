@@ -22,8 +22,8 @@
 
 extends Node
 
-signal completed(dir_found)
-signal importing_file(file, files_imported, files_total)
+signal completed(dir_found: bool)
+signal importing_file(file: String, files_imported: int, files_total: int)
 
 enum {
 	ASSET_AUDIO,
@@ -35,7 +35,7 @@ enum {
 	ASSET_TTSGAME
 }
 
-const ASSET_PACK_SUBFOLDERS = {
+const ASSET_PACK_SUBFOLDERS: Dictionary = {
 	"boards": { "type": ASSET_SCENE, "scene": "" },
 	"cards": { "type": ASSET_TEXTURE, "scene": "res://Pieces/Card.tscn" },
 	"containers": { "type": ASSET_SCENE, "scene": "" },
@@ -59,23 +59,23 @@ const ASSET_PACK_SUBFOLDERS = {
 	"Workshop": { "type": ASSET_TTSGAME, "scene": "" }
 }
 
-const VALID_AUDIO_EXTENSIONS = ["mp3", "ogg", "wav"]
-const VALID_SCENE_EXTENSIONS = ["glb", "gltf", "obj"]
-const VALID_TABLE_EXTENSIONS = ["tc"]
-const VALID_TTS_EXTENSIONS = ["json"]
+const VALID_AUDIO_EXTENSIONS: Array = ["mp3", "ogg", "wav"]
+const VALID_SCENE_EXTENSIONS: Array = ["glb", "gltf", "obj"]
+const VALID_TABLE_EXTENSIONS: Array = ["tc"]
+const VALID_TTS_EXTENSIONS: Array = ["json"]
 
 # List taken from:
 # https://docs.godotengine.org/en/3.2/getting_started/workflow/assets/importing_images.html
-const VALID_TEXTURE_EXTENSIONS = ["bmp", "dds", "exr", "hdr", "jpeg", "jpg",
+const VALID_TEXTURE_EXTENSIONS: Array = ["bmp", "dds", "exr", "hdr", "jpeg", "jpg",
 	"png", "tga", "svg", "svgz", "webp"]
 
 # The list of extensions that require us to use the TabletopImporter.
-const EXTENSIONS_TO_IMPORT = VALID_AUDIO_EXTENSIONS + VALID_SCENE_EXTENSIONS + VALID_TEXTURE_EXTENSIONS + VALID_TTS_EXTENSIONS
+const EXTENSIONS_TO_IMPORT: Array = VALID_AUDIO_EXTENSIONS + VALID_SCENE_EXTENSIONS + VALID_TEXTURE_EXTENSIONS + VALID_TTS_EXTENSIONS
 
-const VALID_SUPPORT_EXTENSIONS = ["bin", "mtl", "txt"]
-const VALID_EXTENSIONS = EXTENSIONS_TO_IMPORT + VALID_TABLE_EXTENSIONS + VALID_SUPPORT_EXTENSIONS
+const VALID_SUPPORT_EXTENSIONS: Array = ["bin", "mtl", "txt"]
+const VALID_EXTENSIONS: Array = EXTENSIONS_TO_IMPORT + VALID_TABLE_EXTENSIONS + VALID_SUPPORT_EXTENSIONS
 
-const SFX_AUDIO_STREAMS = {
+const SFX_AUDIO_STREAMS: Dictionary = {
 	"generic": {
 		"fast": preload("res://Sounds/Generic/GenericFastSounds.tres"),
 		"slow": preload("res://Sounds/Generic/GenericSlowSounds.tres")
@@ -134,28 +134,28 @@ const SFX_AUDIO_STREAMS = {
 # the first level is the pack name, and the second level is the type name (the
 # subfolder within the asset pack). For example, an asset in the
 # "TabletopClub/dice/d6" folder would be in _db["TabletopClub"]["dice/d6"].
-var _db = {}
-var _db_mutex = Mutex.new()
+var _db: Dictionary = {}
+var _db_mutex: Mutex = Mutex.new()
 
 # A temporary copy of the AssetDB in the event that the host and client's assets
 # differ from one another - in that event, the temporary database is used.
-var _temp_db = {}
+var _temp_db: Dictionary = {}
 
-var _import_dir_found = false
-var _import_file_path = ""
-var _import_files_imported = 0
-var _import_files_total = 0
-var _import_mutex = Mutex.new()
-var _import_send_signal = false
-var _import_stop = false
-var _import_thread = Thread.new()
+var _import_dir_found: bool = false
+var _import_file_path: String = ""
+var _import_files_imported: int = 0
+var _import_files_total: int = 0
+var _import_mutex: Mutex = Mutex.new()
+var _import_send_signal: bool = false
+var _import_stop: bool = false
+var _import_thread: Thread = Thread.new()
 
 var _import_err_dict: Dictionary = {}
 var _import_err_source: String = ""
-var _import_err_mutex = Mutex.new()
+var _import_err_mutex: Mutex = Mutex.new()
 
 # Keep track of which locales we've translated to, so we don't re-parse them.
-var _tr_locales = []
+var _tr_locales: Array = []
 
 # Clear the AssetDB.
 func clear_db() -> void:
@@ -179,7 +179,7 @@ func get_db() -> Dictionary:
 # Returns: The errors and warnings generated while importing assets.
 func get_error_dict() -> Dictionary:
 	_import_err_mutex.lock()
-	var dict = _import_err_dict.duplicate(true)
+	var dict: Dictionary = _import_err_dict.duplicate(true)
 	_import_err_mutex.unlock()
 	
 	return dict
@@ -204,15 +204,15 @@ func parse_translations(locale: String) -> void:
 	
 	_tr_locales.append(locale)
 	
-	var catalog = _catalog_assets()
-	for pack_name in catalog["packs"]:
-		var pack_catalog = catalog["packs"][pack_name]
-		var pack_path = pack_catalog["path"]
-		for type in pack_catalog["types"]:
-			var cfg_path = pack_path + "/" + type + "/" + "config.%s.cfg" % locale
+	var catalog: Dictionary = _catalog_assets()
+	for pack_name: String in catalog["packs"]:
+		var pack_catalog: Dictionary = catalog["packs"][pack_name]
+		var pack_path: String = pack_catalog["path"]
+		for type: String in pack_catalog["types"]:
+			var cfg_path: String = pack_path + "/" + type + "/" + "config.%s.cfg" % locale
 			if FileAccess.file_exists(cfg_path):
-				var cfg_file = ConfigFile.new()
-				var err = cfg_file.load(cfg_path)
+				var cfg_file: ConfigFile = ConfigFile.new()
+				var err: Error = cfg_file.load(cfg_path)
 				if err == OK:
 					print("Loading translations: %s" % cfg_path)
 					_parse_tr_file(pack_name, type, cfg_file, locale)
@@ -231,8 +231,8 @@ func random_asset(pack: String, type: String, default: bool = false) -> Dictiona
 		if _db[pack].has(type):
 			var array: Array = _db[pack][type]
 			if default:
-				var filtered = []
-				for entry in array:
+				var filtered: Array = []
+				for entry: Dictionary in array:
 					if entry.has("default"):
 						if entry["default"] == true:
 							filtered.append(entry)
@@ -250,13 +250,13 @@ func random_asset(pack: String, type: String, default: bool = false) -> Dictiona
 # type: The type directory to search.
 # asset: The name of the asset to query.
 func search_type(pack: String, type: String, asset: String) -> Dictionary:
-	var db = get_db() # We may use the temporary DB here!
+	var db: Dictionary = get_db() # We may use the temporary DB here!
 	if db.has(pack):
 		if db[pack].has(type):
 			# The array of assets should be sorted by name, so we can use
 			# binary search!
 			var array: Array = db[pack][type]
-			var index = array.bsearch_custom(asset, _search_assets)
+			var index: int = array.bsearch_custom(asset, _search_assets)
 			if index < array.size():
 				if array[index]["name"] == asset:
 					return array[index]
@@ -267,19 +267,19 @@ func search_type(pack: String, type: String, asset: String) -> Dictionary:
 # Returns: The asset's entry in the DB if it exists, empty otherwise.
 # path: The path of the asset.
 func search_path(path: String) -> Dictionary:
-	var pack_split = path.split("/", false, 1)
+	var pack_split: PackedStringArray = path.split("/", false, 1)
 	if pack_split.size() != 2:
 		push_error("Invalid path format: %s" % path)
 		return {}
 	
-	var pack = pack_split[0]
-	var asset_split = pack_split[1].rsplit("/", false, 1)
+	var pack: String = pack_split[0]
+	var asset_split: PackedStringArray = pack_split[1].rsplit("/", false, 1)
 	if asset_split.size() != 2:
 		push_error("Invalid path format: %s" % path)
 		return {}
 	
-	var type = asset_split[0]
-	var asset = asset_split[1]
+	var type: String = asset_split[0]
+	var asset: String = asset_split[1]
 	return search_type(pack, type, asset)
 
 # Start the importing thread.
@@ -297,7 +297,7 @@ func start_importing() -> void:
 	_import_mutex.unlock()
 	
 	_send_importing_file_signal(tr("Cleaning old files..."), 0, 1)
-	_import_thread.start(Callable(self, "_import_all"))
+	_import_thread.start(_import_all)
 	
 	_tr_locales = []
 
@@ -322,7 +322,7 @@ func temp_add_entry(pack: String, type: String, entry: Dictionary) -> void:
 	# Insert the entry in the type list, making sure the names of each entry are
 	# still in order.
 	var type_arr: Array = _temp_db[pack][type]
-	var insert_index = type_arr.bsearch_custom(entry, Callable.create(self, "_order_assets"))
+	var insert_index: int = type_arr.bsearch_custom(entry, _order_assets)
 	
 	if insert_index < type_arr.size():
 		if type_arr[insert_index]["name"] == entry["name"]:
@@ -352,17 +352,17 @@ func temp_remove_entry(pack: String, type: String, index: int) -> void:
 		push_error("Temporary AssetDB does not contain type %s/%s!" % [pack, type])
 		return
 	
-	var arr_size = _temp_db[pack][type].size()
+	var arr_size: int = _temp_db[pack][type].size()
 	if index < 0 or index >= arr_size:
 		push_error("Invalid index to temporary AssetDB (index = %d, size = %d)" % [index, arr_size])
 		return
 	
 	_temp_db[pack][type].remove_at(index)
 
-func _ready():
+func _ready() -> void:
 	tree_exiting.connect(_on_exiting_tree)
 
-func _process(_delta):
+func _process(_delta: float) -> void:
 	_import_mutex.lock()
 	if _import_send_signal:
 		if _import_file_path.is_empty():
@@ -376,40 +376,40 @@ func _process(_delta):
 # Import assets from all directories.
 # _userdata: Ignored, required for it to be run by a thread.
 func _import_all() -> void:
-	var catalog = _catalog_assets()
+	var catalog: Dictionary = _catalog_assets()
 	
-	var files_imported = 0
-	for pack in catalog["packs"]:
-		var pack_catalog = catalog["packs"][pack]
-		var pack_path = pack_catalog["path"]
+	var files_imported: int = 0
+	for pack: String in catalog["packs"]:
+		var pack_catalog: Dictionary = catalog["packs"][pack]
+		var pack_path: String = pack_catalog["path"]
 		
-		for type in pack_catalog["types"]:
-			var type_catalog = pack_catalog["types"][type]
-			var type_path = pack_path + "/" + type
+		for type: String in pack_catalog["types"]:
+			var type_catalog: Dictionary = pack_catalog["types"][type]
+			var type_path: String = pack_path + "/" + type
 			
 			_import_err_mutex.lock()
 			_import_err_source = type_path
 			_import_err_mutex.unlock()
 			
-			var config_file = ConfigFile.new()
+			var config_file: ConfigFile = ConfigFile.new()
 			
 			if type_catalog["config_file"]:
-				var config_file_path = type_path + "/config.cfg"
-				var err = config_file.load(config_file_path)
+				var config_file_path: String = type_path + "/config.cfg"
+				var err: Error = config_file.load(config_file_path)
 				if err == OK:
 					print("Loaded: %s" % config_file_path)
 				else:
 					_log_error("Failed to load '%s' (error %d)!" % [config_file_path, err])
 			
-			for file in type_catalog["files"]:
+			for file: String in type_catalog["files"]:
 				_import_mutex.lock()
-				var stop_requested = _import_stop
+				var stop_requested: bool = _import_stop
 				_import_mutex.unlock()
 				
 				if stop_requested:
 					return
 				
-				var file_path = type_path + "/" + file
+				var file_path: String = type_path + "/" + file
 				_send_importing_file_signal(file_path, files_imported,
 					catalog["file_count"])
 				
@@ -417,7 +417,7 @@ func _import_all() -> void:
 				_import_err_source = file_path
 				_import_err_mutex.unlock()
 				
-				var err = _import_asset(file_path, pack, type, config_file, true)
+				var err: int = _import_asset(file_path, pack, type, config_file, true)
 				if err != OK:
 					_log_error("Failed to import '%s' (error %d)!" % [file_path, err])
 				
@@ -430,9 +430,9 @@ func _import_all() -> void:
 			_add_inheriting_assets(pack_path, pack, type)
 			
 			if type_catalog["stacks_file"]:
-				var stacks_file_path = type_path + "/stacks.cfg"
-				var stacks_config = ConfigFile.new()
-				var err = stacks_config.load(stacks_file_path)
+				var stacks_file_path: String = type_path + "/stacks.cfg"
+				var stacks_config: ConfigFile = ConfigFile.new()
+				var err: Error = stacks_config.load(stacks_file_path)
 				if err == OK:
 					_import_stack_config(pack, type, stacks_config)
 					print("Loaded: %s" % stacks_file_path)
@@ -446,7 +446,7 @@ func _import_all() -> void:
 # type: The type of the asset.
 # entry: The entry to add.
 func _add_entry_to_db(pack: String, type: String, entry: Dictionary) -> void:
-	var entry_path = "%s/%s/%s" % [pack, type, entry["name"]]
+	var entry_path: String = "%s/%s/%s" % [pack, type, entry["name"]]
 	entry["entry_path"] = entry_path
 	
 	if not _is_valid_entry(pack, type, entry):
@@ -462,9 +462,9 @@ func _add_entry_to_db(pack: String, type: String, entry: Dictionary) -> void:
 		_db[pack][type] = []
 	
 	var type_arr: Array = _db[pack][type]
-	var index = type_arr.bsearch_custom(entry, _order_assets)
+	var index: int = type_arr.bsearch_custom(entry, _order_assets)
 	
-	var is_duplicate = false
+	var is_duplicate: bool = false
 	if index < type_arr.size():
 		if type_arr[index]["name"] == entry["name"]:
 			is_duplicate = true
@@ -483,24 +483,24 @@ func _add_entry_to_db(pack: String, type: String, entry: Dictionary) -> void:
 # from the directory name!
 # type: The type of the assets to add.
 func _add_inheriting_assets(pack_path: String, pack_name: String, type: String) -> void:
-	var type_path = pack_path + "/" + type
-	var config_file_path = type_path + "/config.cfg"
-	var config_file = ConfigFile.new()
+	var type_path: String = pack_path + "/" + type
+	var config_file_path: String = type_path + "/config.cfg"
+	var config_file: ConfigFile = ConfigFile.new()
 	if config_file.load(config_file_path) != OK:
 		return
 	
-	var children = []
-	for section in config_file.get_sections():
+	var children: Array = []
+	for section: String in config_file.get_sections():
 		if not "*" in section:
 			if not FileAccess.file_exists(type_path + "/" + section):
-				var parent = config_file.get_value(section, "parent", "")
+				var parent: String = config_file.get_value(section, "parent", "")
 				if not parent.is_empty():
-					var inherit = search_type(pack_name, type, parent)
+					var inherit: Dictionary = search_type(pack_name, type, parent)
 					if not inherit.is_empty():
-						var child = inherit.duplicate()
+						var child: Dictionary = inherit.duplicate()
 						child["name"] = section
 						child["entry_path"] = "%s/%s/%s" % [pack_name, type, section]
-						for key in config_file.get_section_keys(section):
+						for key: String in config_file.get_section_keys(section):
 							if child.has(key):
 								# TODO: Check the value is the same type.
 								# TODO: Maybe separate the parsing of the
@@ -516,8 +516,8 @@ func _add_inheriting_assets(pack_path: String, pack_name: String, type: String) 
 									child[key].a = 1.0
 								
 								elif key == "face_values":
-									for face_value in child[key]:
-										var face_rot = child[key][face_value]
+									for face_value: int in child[key]:
+										var face_rot: Vector2 = child[key][face_value]
 										child[key][face_value] = _precalculate_face_value_normal(face_rot)
 						
 						# We can't insert the new object into the DB now, since
@@ -531,7 +531,7 @@ func _add_inheriting_assets(pack_path: String, pack_name: String, type: String) 
 					_log_error("Unknown object '%s' has no 'parent' key!" % section)
 	
 	if not children.is_empty():
-		for child in children:
+		for child: Dictionary in children:
 			_add_entry_to_db(pack_name, type, child)
 
 # A class holding useful information about geometry.
@@ -555,20 +555,20 @@ func _calculate_geometry_metadata(scene: Node3D) -> GeometryMetadata:
 func _calculate_geometry_metadata_recursive(scene: Node3D,
 	transform: Transform3D) -> GeometryMetadata:
 	
-	var new_basis     = scene.transform.basis * transform.basis
-	var new_origin    = scene.transform.origin + transform.origin
-	var new_transform = Transform3D(new_basis, new_origin)
+	var new_basis: Basis     = scene.transform.basis * transform.basis
+	var new_origin: Vector3    = scene.transform.origin + transform.origin
+	var new_transform: Transform3D = Transform3D(new_basis, new_origin)
 	
 	var metadata: GeometryMetadata = GeometryMetadata.new()
-	var set_box = true
+	var set_box: bool = true
 	
 	if scene is MeshInstance3D:
 		var mesh: Mesh = scene.mesh
-		for surface in range(mesh.get_surface_count()):
+		for surface: int in range(mesh.get_surface_count()):
 			var vert_arr: Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 			metadata.vertex_count += vert_arr.size()
 			
-			for vertex in vert_arr:
+			for vertex: Vector3 in vert_arr:
 				var adj_vertex: Vector3 = new_transform * vertex
 				metadata.vertex_sum += adj_vertex
 				
@@ -585,9 +585,9 @@ func _calculate_geometry_metadata_recursive(scene: Node3D,
 					metadata.box_min.y = min(metadata.box_min.y, adj_vertex.y)
 					metadata.box_min.z = min(metadata.box_min.z, adj_vertex.z)
 	
-	for child in scene.get_children():
+	for child: Node in scene.get_children():
 		if child is Node3D:
-			var child_meta = _calculate_geometry_metadata_recursive(child, new_transform)
+			var child_meta: GeometryMetadata = _calculate_geometry_metadata_recursive(child, new_transform)
 			if child_meta.vertex_count <= 0:
 				continue
 			
@@ -612,13 +612,13 @@ func _calculate_geometry_metadata_recursive(scene: Node3D,
 # Catalog all the assets from every asset directory.
 # Returns: A catalog of all asset files.
 func _catalog_assets() -> Dictionary:
-	var scanned_asset_dirs = []
-	var asset_dir_exists = false
-	var file_count = 0
-	var packs = {}
-	for asset_dir in FileOperations.get_asset_paths():
-		var dir = DirAccess.open(asset_dir)
-		var err = DirAccess.get_open_error()
+	var scanned_asset_dirs: Array = []
+	var asset_dir_exists: bool = false
+	var file_count: int = 0
+	var packs: Dictionary = {}
+	for asset_dir: String in FileOperations.get_asset_paths():
+		var dir: DirAccess = DirAccess.open(asset_dir)
+		var err: Error = DirAccess.get_open_error()
 		if err == OK:
 			asset_dir_exists = true
 			
@@ -628,20 +628,20 @@ func _catalog_assets() -> Dictionary:
 			
 			dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 			
-			var folder = dir.get_next()
+			var folder: String = dir.get_next()
 			while folder:
 				if dir.current_is_dir():
-					var pack_path = dir.get_current_dir() + "/" + folder
+					var pack_path: String = dir.get_current_dir() + "/" + folder
 					
 					_import_err_mutex.lock()
 					_import_err_source = pack_path
 					_import_err_mutex.unlock()
 					
-					var pack_dir = DirAccess.open(pack_path)
+					var pack_dir: DirAccess = DirAccess.open(pack_path)
 					err = DirAccess.get_open_error()
 					if err == OK:
-						var pack_catalog = _catalog_pack_dir(pack_dir)
-						var pack_name = folder
+						var pack_catalog: Dictionary = _catalog_pack_dir(pack_dir)
+						var pack_name: String = folder
 						
 						if packs.has(pack_name):
 							print("Pack %s already exists, ignoring." % [pack_name])
@@ -672,15 +672,15 @@ func _catalog_assets() -> Dictionary:
 func _catalog_pack_dir(pack_dir: DirAccess) -> Dictionary:
 	print("Scanning pack '%s'..." % pack_dir.get_current_dir())
 	
-	var file_count = 0
-	var types = {}
-	for type in ASSET_PACK_SUBFOLDERS:
+	var file_count: int = 0
+	var types: Dictionary = {}
+	for type: String in ASSET_PACK_SUBFOLDERS:
 		if pack_dir.dir_exists(type):
-			var type_path = pack_dir.get_current_dir() + "/" + type
-			var type_dir = DirAccess.open(type_path)
-			var err = DirAccess.get_open_error()
+			var type_path: String = pack_dir.get_current_dir() + "/" + type
+			var type_dir: DirAccess = DirAccess.open(type_path)
+			var err: Error = DirAccess.get_open_error()
 			if err == OK:
-				var type_catalog = _catalog_type_dir(type_dir)
+				var type_catalog: Dictionary = _catalog_type_dir(type_dir)
 				types[type] = type_catalog
 				file_count += type_catalog["file_count"]
 			else:
@@ -697,13 +697,13 @@ func _catalog_pack_dir(pack_dir: DirAccess) -> Dictionary:
 # type_dir: The type directory to catalog.
 func _catalog_type_dir(type_dir: DirAccess) -> Dictionary:
 	print("Scanning subfolder '%s'..." % type_dir.get_current_dir())
-	var config_file = type_dir.file_exists("config.cfg")
-	var stacks_file = type_dir.file_exists("stacks.cfg")
+	var config_file: bool = type_dir.file_exists("config.cfg")
+	var stacks_file: bool = type_dir.file_exists("stacks.cfg")
 	
-	var files = []
+	var files: Array = []
 	type_dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
 	
-	var file = type_dir.get_next()
+	var file: String = type_dir.get_next()
 	while file:
 		if not (file == "config.cfg" or file == "stacks.cfg"):
 			if VALID_EXTENSIONS.has(file.get_extension()):
@@ -726,7 +726,7 @@ func _catalog_type_dir(type_dir: DirAccess) -> Dictionary:
 # Custom sorter class for _get_file_config_value
 # Sorts by string length. Largest to smallest
 class AssetDBSorter:
-	static func sort_length(a: String, b: String):
+	static func sort_length(a: String, b: String) -> bool:
 		if a.length() > b.length():
 			return true
 		return false
@@ -742,26 +742,26 @@ class AssetDBSorter:
 # force_type: Only return the value if it is the same type as default. An error
 # is thrown if the types differ, and default is returned instead.
 func _get_file_config_value(config: ConfigFile, query: String, key: String,
-	default, force_type: bool = true):
+	default: Variant, force_type: bool = true) -> Variant:
 	
-	var found_sections = ["*"]
+	var found_sections: Array = ["*"]
 	
-	for section in config.get_sections():
+	for section: String in config.get_sections():
 		if section == "*": continue
 		
-		var wildcard_at_front = section.begins_with("*")
-		var wildcard_at_end = section.ends_with("*")
-		var search_term = section.replace("*","")
+		var wildcard_at_front: bool = section.begins_with("*")
+		var wildcard_at_end: bool = section.ends_with("*")
+		var search_term: String = section.replace("*","")
 		if ((search_term == query) \
 			or (wildcard_at_front and query.ends_with(search_term)) \
 			or (wildcard_at_end and query.begins_with(search_term)) \
 			or (wildcard_at_front and wildcard_at_end and search_term in query)):
 				found_sections.append(section)
 	
-	found_sections.sort_custom(Callable(AssetDBSorter, "sort_length"))
+	found_sections.sort_custom(AssetDBSorter.sort_length)
 	
-	var value = default
-	for section in found_sections:
+	var value: Variant = default
+	for section: String in found_sections:
 		if config.has_section_key(section, key):
 			value = config.get_value(section, key, default)
 			break
@@ -769,8 +769,8 @@ func _get_file_config_value(config: ConfigFile, query: String, key: String,
 	if not force_type:
 		return value
 	
-	var type_value = typeof(value)
-	var type_default = typeof(default)
+	var type_value: int = typeof(value)
+	var type_default: int = typeof(default)
 	
 	if type_value == type_default:
 		return value
@@ -800,20 +800,20 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	if ignore:
 		return OK
 	
-	var to = from
-	var import_err = OK
+	var to: String = from
+	var import_err: Error = OK
 	if not (import_err == OK or import_err == ERR_ALREADY_EXISTS):
 		return import_err
 	
-	var type_meta = ASSET_PACK_SUBFOLDERS[type]
-	var asset_scene = type_meta["scene"]
-	var asset_type = type_meta["type"]
+	var type_meta: Dictionary = ASSET_PACK_SUBFOLDERS[type]
+	var asset_scene: String = type_meta["scene"]
+	var asset_type: int = type_meta["type"]
 	
 	# We usually deal with the config values at the end, but some assets need
 	# these values for the entry initialization.
 	var scale: Vector3
 	if type == "cards":
-		var scale_config = _get_file_config_value(config, from.get_file(),
+		var scale_config: Variant = _get_file_config_value(config, from.get_file(),
 				"scale", Vector2.ONE, false)
 		if typeof(scale_config) == TYPE_VECTOR2:
 			scale = Vector3(scale_config.x, 1.0, scale_config.y)
@@ -828,7 +828,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		scale = _get_file_config_value(config, from.get_file(), "scale",
 				Vector3.ONE, true)
 	
-	var entry = {}
+	var entry: Dictionary = {}
 	if asset_type == ASSET_AUDIO:
 		if VALID_AUDIO_EXTENSIONS.has(to.get_extension()):
 			entry = { "audio_path": to }
@@ -859,7 +859,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		if VALID_TABLE_EXTENSIONS.has(to.get_extension()):
 			entry = { "table_path": to }
 	elif asset_type == ASSET_TEMPLATE:
-		var extension = to.get_extension()
+		var extension: String = to.get_extension()
 		if extension == "txt" or VALID_TEXTURE_EXTENSIONS.has(extension):
 			entry = { "template_path": to }
 	elif asset_type == ASSET_TEXTURE:
@@ -884,10 +884,10 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	if type == "games" or asset_type == ASSET_TTSGAME:
 		# If there is a picture that goes with the save file, use it, as it
 		# should also be imported.
-		for ext in VALID_TEXTURE_EXTENSIONS:
-			var from_image_path = from.get_basename() + "." + ext
+		for ext: String in VALID_TEXTURE_EXTENSIONS:
+			var from_image_path: String = from.get_basename() + "." + ext
 			if FileAccess.file_exists(from_image_path):
-				var to_image_path = to.get_base_dir() + "/" + from_image_path.get_file()
+				var to_image_path: String = to.get_base_dir() + "/" + from_image_path.get_file()
 				entry["texture_path"] = to_image_path
 				break
 	elif type == "music":
@@ -932,7 +932,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		if hands.is_empty():
 			_log_warning("No hand positions have been configured!")
 		else:
-			for hand in hands:
+			for hand: Variant in hands:
 				if hand is Dictionary:
 					if hand.has("pos"):
 						if not hand["pos"] is Vector3:
@@ -965,8 +965,8 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		var textbox_dict: Dictionary = _get_file_config_value(config,
 				from.get_file(), "textboxes", {})
 		
-		for textbox_id in textbox_dict:
-			var entry_dict = textbox_dict[textbox_id]
+		for textbox_id: Variant in textbox_dict:
+			var entry_dict: Variant = textbox_dict[textbox_id]
 			if entry_dict is Dictionary:
 				if not entry_dict.has("x"):
 					entry_dict["x"] = 0
@@ -988,7 +988,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		var color_str: String = _get_file_config_value(config, from.get_file(),
 				"color", "#ffffff")
 		
-		var color = Color(color_str)
+		var color: Color = Color(color_str)
 		color.a = 1.0
 		
 		# Converting from g -> kg -> (Ns^2/cm, since game units are in cm) = x10.
@@ -1032,7 +1032,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 					"shakable", false)
 		
 		elif type.begins_with("dice"):
-			var num_faces = 0
+			var num_faces: int = 0
 			
 			if type.ends_with("d4"):
 				num_faces = 4
@@ -1052,14 +1052,14 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 			
 			# Maps values (strings) to Arrays of Vector3 (normals).
 			# Arrays will never be empty.
-			var face_values_entry := {}
+			var face_values_entry: Dictionary = {}
 
 			# Total normals to check against faces
-			var num_normals := 0
+			var num_normals: int = 0
 
 			if not face_values.is_empty():
-				for key in face_values:
-					var value = face_values[key]
+				for key: Variant in face_values:
+					var value: Variant = face_values[key]
 					# Figure out 0.2.0 A:V versus 0.1.x V:A
 					var fv_angle: Vector2
 					var fv_value: String
@@ -1095,9 +1095,9 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 			# If we use null as a default value, ConfigFile will throw an error
 			# if there is no value there, so use something else temporarily
 			# to represent "nothing".
-			var value = _get_file_config_value(config, from.get_file(), "value",
+			var value: Variant = _get_file_config_value(config, from.get_file(), "value",
 					RefCounted.new(), false)
-			var suit  = _get_file_config_value(config, from.get_file(), "suit",
+			var suit: Variant = _get_file_config_value(config, from.get_file(), "suit",
 					RefCounted.new(), false)
 			
 			if value is RefCounted:
@@ -1117,16 +1117,16 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	
 	_add_entry_to_db(pack, type, entry)
 	
-	var change_detected = (import_err != ERR_ALREADY_EXISTS or config_changed)
+	var change_detected: bool = (import_err != ERR_ALREADY_EXISTS or config_changed)
 	if PieceCache.should_cache(entry):
 		# Should have been added by _add_entry_to_db.
 		var entry_path: String = entry["entry_path"]
 		
-		var piece_cache = PieceCache.new(entry_path, false)
+		var piece_cache: PieceCache = PieceCache.new(entry_path, false)
 		if change_detected or (not piece_cache.exists()):
 			piece_cache.cache()
 		
-		var thumbnail_cache = PieceCache.new(entry_path, true)
+		var thumbnail_cache: PieceCache = PieceCache.new(entry_path, true)
 		if change_detected or (not thumbnail_cache.exists()):
 			thumbnail_cache.cache()
 	
@@ -1137,20 +1137,20 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 # type: The type of the assets.
 # stack_config: The stack config file.
 func _import_stack_config(pack: String, type: String, stack_config: ConfigFile) -> void:
-	var stack_entries = []
-	for stack_name in stack_config.get_sections():
-		var desc = stack_config.get_value(stack_name, "desc", "")
-		var items = stack_config.get_value(stack_name, "items")
+	var stack_entries: Array = []
+	for stack_name: String in stack_config.get_sections():
+		var desc: Variant = stack_config.get_value(stack_name, "desc", "")
+		var items: Variant = stack_config.get_value(stack_name, "items")
 		
 		if items != null:
 			if items is Array:
 				# The only unknown at this point is the scale of one of the
 				# objects - which should also be the same for all of them.
-				var scale = null
+				var scale: Variant = null
 				
-				var entry_names = []
-				for item in items:
-					var entry = search_type(pack, type, item)
+				var entry_names: Array = []
+				for item: Variant in items:
+					var entry: Dictionary = search_type(pack, type, item)
 					if not entry.is_empty():
 						if scale == null:
 							scale = entry["scale"]
@@ -1163,10 +1163,10 @@ func _import_stack_config(pack: String, type: String, stack_config: ConfigFile) 
 						_log_error("Item '%s' in stack '%s' does not exist!" % [item, stack_name])
 				
 				if scale != null:
-					var type_meta = ASSET_PACK_SUBFOLDERS[type]
-					var type_scene = type_meta["scene"]
+					var type_meta: Dictionary = ASSET_PACK_SUBFOLDERS[type]
+					var type_scene: String = type_meta["scene"]
 					
-					var stack_entry = {
+					var stack_entry: Dictionary = {
 						"desc": desc,
 						"entry_names": entry_names,
 						"name": stack_name,
@@ -1184,7 +1184,7 @@ func _import_stack_config(pack: String, type: String, stack_config: ConfigFile) 
 			_log_error("'%s' has no 'items' property!" % stack_name)
 	
 	if not stack_entries.is_empty():
-		for stack_entry in stack_entries:
+		for stack_entry: Dictionary in stack_entries:
 			_add_entry_to_db(pack, type, stack_entry)
 
 # Check if the given piece entry is valid, given the pack and type. Throws an
@@ -1206,7 +1206,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 	
 	# Figure out based on the type which keys should be in the entry - we'll
 	# check later if all of the keys were in here.
-	var expected_keys = ["desc", "entry_path", "name"]
+	var expected_keys: Array[String] = ["desc", "entry_path", "name"]
 	
 	if entry.has("entry_names"): # A stack entry.
 		expected_keys.append_array(["entry_names", "scene_path"])
@@ -1252,25 +1252,25 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					expected_keys.append_array(["suit", "value"])
 	
 	expected_keys.sort()
-	var entry_keys = entry.keys()
+	var entry_keys: Array = entry.keys()
 	entry_keys.sort()
 	
 	if entry_keys.hash() != expected_keys.hash():
-		for key in expected_keys:
+		for key: String in expected_keys:
 			if not key in entry_keys:
 				_log_error("Key '%s' not found in entry!" % key)
-		for key in entry_keys:
+		for key: String in entry_keys:
 			if not key in expected_keys:
 				_log_error("Key '%s' was not expected!" % key)
 		return false
 	
-	for key in entry:
+	for key: Variant in entry:
 		# Very unlikely to ever be the case, but just in case!
 		if typeof(key) != TYPE_STRING:
 			_log_error("Key in entry is not a string!")
 			return false
 		
-		var value = entry[key]
+		var value: Variant = entry[key]
 		
 		match key:
 			"audio_path":
@@ -1334,12 +1334,12 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					_log_error("'entry_names' in entry must have at least two items!")
 					return false
 				
-				for element in value:
+				for element: Variant in value:
 					if typeof(element) != TYPE_STRING:
 						_log_error("'entry_names' element in entry is not a string!")
 						return false
 					
-					var db = get_db()
+					var db: Dictionary = get_db()
 					if not db.has(pack):
 						_log_error("Pack '%s' does not exist in the AssetDB!" % pack)
 						return false
@@ -1349,8 +1349,8 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					
 					var type_arr: Array = db[pack][type]
 					# TODO: Re-work _sort_assets function?
-					var element_index = type_arr.bsearch_custom({"name": element}, Callable.create(self, "_order_assets"))
-					var element_valid = false
+					var element_index: int = type_arr.bsearch_custom({"name": element}, _order_assets)
+					var element_valid: bool = false
 					if element_index < type_arr.size():
 						if type_arr[element_index]["name"] == element:
 							element_valid = true
@@ -1367,12 +1367,12 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					_log_error("'face_values' in entry is not a dictionary!")
 					return false
 				
-				for element_key in value:
+				for element_key: Variant in value:
 					if typeof(element_key) != TYPE_STRING:
 						_log_error("'face_values' key in entry is not a string!")
 						return false
 					
-					var element_value = value[element_key]
+					var element_value: Variant = value[element_key]
 					if typeof(element_value) != TYPE_ARRAY:
 						_log_error("'face_values' value in entry is not an Array!")
 						return false
@@ -1381,7 +1381,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 						_log_error("'face_values' value in entry is empty!")
 						return false
 					
-					for normal in element_value:
+					for normal: Variant in element_value:
 						if typeof(normal) != TYPE_VECTOR3:
 							_log_error("'face_values' sub-value in entry is not a Vector3!")
 							return false
@@ -1394,7 +1394,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					_log_error("'hands' in entry is not an array!")
 					return false
 				
-				for element in value:
+				for element: Variant in value:
 					if typeof(element) != TYPE_DICTIONARY:
 						_log_error("'hands' element is not a dictionary!")
 						return false
@@ -1411,12 +1411,12 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 						_log_error("'hands' does not contain 'dir' key!")
 						return false
 					
-					var pos = element["pos"]
+					var pos: Variant = element["pos"]
 					if typeof(pos) != TYPE_VECTOR3:
 						_log_error("'pos' element in 'hands' is not a Vector3!")
 						return false
 					
-					var dir = element["dir"]
+					var dir: Variant = element["dir"]
 					if not (typeof(dir) == TYPE_INT or typeof(dir) == TYPE_FLOAT):
 						_log_error("'dir' element in 'hands' is not a number!")
 						return false
@@ -1511,7 +1511,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					_log_error("'strength' in entry cannot be negative!")
 					return false
 			"suit":
-				var t = typeof(value)
+				var t: int = typeof(value)
 				if not (t == TYPE_INT or t == TYPE_FLOAT or t == TYPE_STRING or t == TYPE_NIL):
 					_log_error("'suit' in entry is not a number or a string!")
 					return false
@@ -1537,7 +1537,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					return false
 				
 				if not value.is_empty():
-					var template_path = entry["template_path"]
+					var template_path: Variant = entry["template_path"]
 					if typeof(template_path) != TYPE_STRING:
 						_log_error("'template_path' in entry is not a string!")
 						return false
@@ -1546,7 +1546,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 						_log_error("Text templates cannot have textboxes!")
 						return false
 				
-				for id in value:
+				for id: Variant in value:
 					if typeof(id) != TYPE_STRING:
 						_log_error("Textbox ID is not a string!")
 						return false
@@ -1555,7 +1555,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 						_log_error("Textbox ID '%s' is not a valid ID!" % id)
 						return false
 					
-					var subvalue = value[id]
+					var subvalue: Variant = value[id]
 					if typeof(subvalue) != TYPE_DICTIONARY:
 						_log_error("Textbox entry in 'textboxes' is not a dictionary!")
 						return false
@@ -1567,7 +1567,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("x"):
 						_log_error("Textbox entry does not contain element 'x'!")
 						return false
-					var x = subvalue["x"]
+					var x: Variant = subvalue["x"]
 					if typeof(x) != TYPE_INT:
 						_log_error("Textbox element 'x' is not an integer!")
 						return false
@@ -1578,7 +1578,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("y"):
 						_log_error("Textbox entry does not contain element 'y'!")
 						return false
-					var y = subvalue["y"]
+					var y: Variant = subvalue["y"]
 					if typeof(y) != TYPE_INT:
 						_log_error("Textbox element 'y' is not an integer!")
 						return false
@@ -1589,7 +1589,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("w"):
 						_log_error("Textbox entry does not contain element 'w'!")
 						return false
-					var w = subvalue["w"]
+					var w: Variant = subvalue["w"]
 					if typeof(w) != TYPE_INT:
 						_log_error("Textbox element 'w' is not an integer!")
 						return false
@@ -1600,7 +1600,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("h"):
 						_log_error("Textbox entry does not contain element 'h'!")
 						return false
-					var h = subvalue["h"]
+					var h: Variant = subvalue["h"]
 					if typeof(h) != TYPE_INT:
 						_log_error("Textbox element 'h' is not an integer!")
 						return false
@@ -1611,7 +1611,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("rot"):
 						_log_error("Textbox entry does not contain element 'rot'!")
 						return false
-					var rot = subvalue["rot"]
+					var rot: Variant = subvalue["rot"]
 					if not (typeof(rot) == TYPE_INT or typeof(rot) == TYPE_FLOAT):
 						_log_error("Textbox element 'rot' is not a number!")
 						return false
@@ -1622,7 +1622,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("text"):
 						_log_error("Textbox entry does not contain element 'text'!")
 						return false
-					var text = subvalue["text"]
+					var text: Variant = subvalue["text"]
 					if typeof(text) != TYPE_STRING:
 						_log_error("Textbox element 'text' is not a string!")
 						return false
@@ -1630,14 +1630,14 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not subvalue.has("lines"):
 						_log_error("Textbox entry does not contain element 'lines'!")
 						return false
-					var lines = subvalue["lines"]
+					var lines: Variant = subvalue["lines"]
 					if typeof(lines) != TYPE_INT:
 						_log_error("Textbox element 'lines' is not an integer!")
 						return false
 					if lines < 1:
 						_log_error("Invalid value %d for textbox element 'lines'!" % lines)
 						return false
-					var max_lines = floor((float(h) - 9.0) / 10.0)
+					var max_lines: float = floor((float(h) - 9.0) / 10.0)
 					max_lines = int(max(max_lines, 1.0))
 					if lines > max_lines:
 						_log_error("Invalid number of lines for textbox! (lines = %d, max = %d)" % [
@@ -1669,7 +1669,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					_log_error("'url' in entry is not a string!")
 					return false
 			"value":
-				var t = typeof(value)
+				var t: int = typeof(value)
 				if not (t == TYPE_INT or t == TYPE_FLOAT or t == TYPE_STRING or t == TYPE_NIL):
 					_log_error("'value' in entry is not a number or a string!")
 					return false
@@ -1677,9 +1677,9 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 				_log_error("Unknown key '%s' in entry!" % key)
 				return false
 	
-	var entry_name = entry["name"]
-	var entry_path = entry["entry_path"]
-	var expected_entry_path = "%s/%s/%s" % [pack, type, entry_name]
+	var entry_name: Variant = entry["name"]
+	var entry_path: Variant = entry["entry_path"]
+	var expected_entry_path: String = "%s/%s/%s" % [pack, type, entry_name]
 	if entry_path != expected_entry_path:
 		_log_error("Entry 'entry_path' (%s) does not match expected value (%s)!" % [
 			entry_path, expected_entry_path])
@@ -1717,13 +1717,13 @@ func _parse_tr_file(pack: String, type: String, config: ConfigFile, locale: Stri
 		push_error("AssetDB does not contain type %s in pack %s!" % [type, pack])
 		return
 	
-	var sections = config.get_sections()
-	for asset_name in sections:
-		var result = search_type(pack, type, asset_name)
+	var sections: PackedStringArray = config.get_sections()
+	for asset_name: String in sections:
+		var result: Dictionary = search_type(pack, type, asset_name)
 		if not result.is_empty():
-			for key in ["name", "desc"]:
+			for key: String in ["name", "desc"]:
 				if config.has_section_key(asset_name, key):
-					var tr_name = config.get_value(asset_name, key)
+					var tr_name: Variant = config.get_value(asset_name, key)
 					if tr_name is String:
 						if not tr_name.is_empty():
 							result["%s_%s" % [key, locale]] = tr_name
@@ -1740,7 +1740,7 @@ func _parse_tr_file(pack: String, type: String, config: ConfigFile, locale: Stri
 # rot: The rotation transformation, where the first element is the x rotation,
 # and the second element is the z rotation, both in degrees.
 func _precalculate_face_value_normal(rot: Vector2) -> Vector3:
-	var quat = Quaternion.from_euler(Vector3(deg_to_rad(rot.x), 0.0, deg_to_rad(rot.y)))
+	var quat: Quaternion = Quaternion.from_euler(Vector3(deg_to_rad(rot.x), 0.0, deg_to_rad(rot.y)))
 	return quat.inverse() * (Vector3.UP)
 
 # Function used to binary search an array of asset entries by name.
@@ -1780,21 +1780,21 @@ func _on_exiting_tree() -> void:
 	if _import_thread.is_started():
 		_import_thread.wait_to_finish()
 
-func _log_error(error: String):
+func _log_error(error: String) -> void:
 	push_error(error)
 	_import_err_mutex.lock()
 	if not _import_err_source.is_empty():
-		var err = "E: %s" % error
+		var err: String = "E: %s" % error
 		if not _import_err_dict.has(_import_err_source):
 			_import_err_dict[_import_err_source] = []
 		_import_err_dict[_import_err_source].push_back(err)
 	_import_err_mutex.unlock()
 
-func _log_warning(error: String):
+func _log_warning(error: String) -> void:
 	push_warning(error)
 	_import_err_mutex.lock()
 	if not _import_err_source.is_empty():
-		var err = "W: %s" % error
+		var err: String = "W: %s" % error
 		if not _import_err_dict.has(_import_err_source):
 			_import_err_dict[_import_err_source] = []
 		_import_err_dict[_import_err_source].push_back(err)

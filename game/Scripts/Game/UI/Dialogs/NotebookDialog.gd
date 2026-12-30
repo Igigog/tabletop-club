@@ -22,30 +22,30 @@
 
 extends Window
 
-@onready var _confirm_delete_dialog = $ConfirmDeleteDialog
-@onready var _delete_button = $HBoxContainer/PageContainer/ModifyContainer/DeleteButton
-@onready var _image_container = $HBoxContainer/PageContainer/ImageContainer
-@onready var _image_rect = $HBoxContainer/PageContainer/ImageContainer/ImageRect
-@onready var _modify_container = $HBoxContainer/PageContainer/ModifyContainer
-@onready var _move_down_button = $HBoxContainer/PageContainer/ModifyContainer/MoveDownButton
-@onready var _move_up_button = $HBoxContainer/PageContainer/ModifyContainer/MoveUpButton
-@onready var _new_page_button = $HBoxContainer/ScrollContainer/PageListContainer/NewPageButton
-@onready var _page_list = $HBoxContainer/ScrollContainer/PageListContainer/PageList
-@onready var _public_check_box = $HBoxContainer/PageContainer/TitleContainer/PublicCheckBox
-@onready var _template_dialog = $TemplateDialog
+@onready var _confirm_delete_dialog: ConfirmationDialog = $ConfirmDeleteDialog
+@onready var _delete_button: Button = $HBoxContainer/PageContainer/ModifyContainer/DeleteButton
+@onready var _image_container: ScrollContainer = $HBoxContainer/PageContainer/ImageContainer
+@onready var _image_rect: TextureRect = $HBoxContainer/PageContainer/ImageContainer/ImageRect
+@onready var _modify_container: HBoxContainer = $HBoxContainer/PageContainer/ModifyContainer
+@onready var _move_down_button: Button = $HBoxContainer/PageContainer/ModifyContainer/MoveDownButton
+@onready var _move_up_button: Button = $HBoxContainer/PageContainer/ModifyContainer/MoveUpButton
+@onready var _new_page_button: Button = $HBoxContainer/ScrollContainer/PageListContainer/NewPageButton
+@onready var _page_list: ItemList = $HBoxContainer/ScrollContainer/PageListContainer/PageList
+@onready var _public_check_box: CheckBox = $HBoxContainer/PageContainer/TitleContainer/PublicCheckBox
+@onready var _template_dialog: Window = $TemplateDialog
 @onready var _text_edit: TextEdit = $HBoxContainer/PageContainer/TextEdit
-@onready var _title_edit = $HBoxContainer/PageContainer/TitleContainer/TitleEdit
-@onready var _zoom_label = $HBoxContainer/PageContainer/ZoomContainer/ZoomLabel
+@onready var _title_edit: LineEdit = $HBoxContainer/PageContainer/TitleContainer/TitleEdit
+@onready var _zoom_label: Label = $HBoxContainer/PageContainer/ZoomContainer/ZoomLabel
 
-const NOTEBOOK_FILE_PATH = "user://notebook.cfg"
+const NOTEBOOK_FILE_PATH: String = "user://notebook.cfg"
 
-const DEFAULT_FONT_SIZE = 16 # Text pages only.
-const ZOOM_MAX = 5.0
-const ZOOM_MIN = 0.1
+const DEFAULT_FONT_SIZE: int = 16 # Text pages only.
+const ZOOM_MAX: float = 5.0
+const ZOOM_MIN: float = 0.1
 
-const MAX_PAGE_ARRAY_NETWORK_SIZE = 50000 # 50 KB.
-const REQUEST_PAGE_ARRAY_TIMEOUT_MS = 10000 # 10 seconds.
-const UPDATE_TIME_UNTIL_SAVE_SEC = 3.0 # 3 seconds.
+const MAX_PAGE_ARRAY_NETWORK_SIZE: int = 50000 # 50 KB.
+const REQUEST_PAGE_ARRAY_TIMEOUT_MS: int = 10000 # 10 seconds.
+const UPDATE_TIME_UNTIL_SAVE_SEC: float = 3.0 # 3 seconds.
 
 var current_page_array: Array = []
 
@@ -70,7 +70,7 @@ func is_in_edit_mode() -> bool:
 
 # Popup the notebook window in edit mode.
 func popup_edit_mode() -> void:
-	var previous_page_on_display = _page_on_display
+	var previous_page_on_display: int = _page_on_display
 	if not _is_current_array_from_self():
 		previous_page_on_display = 0
 		current_page_array = _load_page_array_from_file()
@@ -152,7 +152,7 @@ func popup_view_mode(client_id: int) -> void:
 		push_error("Cannot retrieve page array of player %d, player does not exist!" % client_id)
 		return
 	
-	var send_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var send_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	if send_id == client_id:
 		push_warning("Client attempting to retrieve their own page array, ignoring.")
 		return
@@ -161,7 +161,7 @@ func popup_view_mode(client_id: int) -> void:
 		var sending_to: Dictionary = _server_sending_arrays_to[client_id]
 		if sending_to.has(send_id):
 			var last_request_time: int = sending_to[send_id]
-			var time_since_last_request_ms = Time.get_ticks_msec() - last_request_time
+			var time_since_last_request_ms: int = Time.get_ticks_msec() - last_request_time
 			if time_since_last_request_ms > REQUEST_PAGE_ARRAY_TIMEOUT_MS:
 				# Client did not respond in time, refresh the timer and try again.
 				_server_sending_arrays_to[client_id][send_id] = Time.get_ticks_msec()
@@ -193,13 +193,13 @@ func popup_view_mode(client_id: int) -> void:
 		page_array_to_use = _cache_array_for_server
 	
 	# Only send public pages to the server.
-	var size_of_data = 0
+	var size_of_data: int = 0
 	var page_array_to_send: Array = []
-	for page in page_array_to_use:
+	for page: Dictionary in page_array_to_use:
 		if page["public"]:
 			# There is a limit to how much data we can send over the network,
 			# so if we are about to hit that limit, stop sending any more pages.
-			var page_as_str = String(page)
+			var page_as_str: String = JSON.stringify(page)
 			size_of_data += page_as_str.length()
 			if size_of_data > MAX_PAGE_ARRAY_NETWORK_SIZE:
 				break
@@ -212,17 +212,17 @@ func popup_view_mode(client_id: int) -> void:
 # requested it.
 # client_page_array: The client's page array.
 @rpc("any_peer", "call_local") func send_response_to_requester(client_page_array: Array) -> void:
-	var client_id = get_tree().get_multiplayer().get_remote_sender_id()
+	var client_id: int = get_tree().get_multiplayer().get_remote_sender_id()
 	
-	var expected_response = false
+	var expected_response: bool = false
 	if _server_sending_arrays_to.has(client_id):
 		var potential_requesters: Dictionary = _server_sending_arrays_to[client_id]
 		expected_response = not potential_requesters.is_empty()
 		
 		var send_to: int = -1
-		for requester_id in potential_requesters.keys():
+		for requester_id: int in potential_requesters.keys():
 			var time_of_request: int = potential_requesters[requester_id]
-			var time_since_request_ms = Time.get_ticks_msec() - time_of_request
+			var time_since_request_ms: int = Time.get_ticks_msec() - time_of_request
 			if time_since_request_ms <= REQUEST_PAGE_ARRAY_TIMEOUT_MS:
 				send_to = requester_id
 			else:
@@ -239,7 +239,7 @@ func popup_view_mode(client_id: int) -> void:
 		push_warning("Got page array response from client %d when not expecting one, ignoring." % client_id)
 		return
 
-func _process(delta: float):
+func _process(delta: float) -> void:
 	if _updated_since_last_save:
 		_time_since_last_update += delta
 		if _time_since_last_update > UPDATE_TIME_UNTIL_SAVE_SEC:
@@ -285,7 +285,7 @@ func _display_page_contents(index: int) -> void:
 	var textbox_dict: Dictionary = {}
 	var template_entry_path: String = page["template"]
 	if not template_entry_path.is_empty():
-		var template_entry = AssetDB.search_path(template_entry_path)
+		var template_entry: Dictionary = AssetDB.search_path(template_entry_path)
 		if not template_entry.is_empty():
 			var template_path: String = template_entry["template_path"]
 			if template_path.get_extension() != "txt":
@@ -307,8 +307,8 @@ func _display_page_contents(index: int) -> void:
 		else:
 			_base_image_scale = 1.0
 		
-		var textbox_id_arr = textbox_dict.keys()
-		for ix in range(textbox_dict.size()):
+		var textbox_id_arr: Array = textbox_dict.keys()
+		for ix: int in range(textbox_dict.size()):
 			var textbox_id: String = textbox_id_arr[ix]
 			var textbox_meta: Dictionary = textbox_dict[textbox_id]
 			
@@ -317,7 +317,7 @@ func _display_page_contents(index: int) -> void:
 			
 			var need_new_node: bool = true
 			if ix < _image_rect.get_child_count():
-				var node = _image_rect.get_child(ix)
+				var node: Node = _image_rect.get_child(ix)
 				
 				if node is LineEdit and (not is_multiline):
 					need_new_node = false
@@ -364,7 +364,7 @@ func _display_page_contents(index: int) -> void:
 				textbox_edit.text = text
 				textbox_edit.editable = not _is_read_only()
 		
-		for ix in range(_image_rect.get_child_count()-1, textbox_dict.size()-1, -1):
+		for ix: int in range(_image_rect.get_child_count()-1, textbox_dict.size()-1, -1):
 			var to_remove: Node = _image_rect.get_child(ix)
 			if to_remove is TextEdit:
 				to_remove.text_changed.disconnect(_on_TextEdit_text_changed)
@@ -383,7 +383,7 @@ func _display_page_contents(index: int) -> void:
 # NOTE: This function does not set one to be selected.
 func _display_page_list() -> void:
 	_page_list.clear()
-	for page in current_page_array:
+	for page: Dictionary in current_page_array:
 		_page_list.add_item(page["title"])
 
 # Check if the current page array is of our own making.
@@ -398,14 +398,14 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 	if not page_entry.has("title"):
 		push_error("Entry in page array has no title!")
 		return false
-	var page_title = page_entry["title"]
+	var page_title: String = page_entry["title"]
 	if typeof(page_title) != TYPE_STRING:
 		push_error("Page title in page array is not a string!")
 		return false
 	page_title = page_title.substr(0, _title_edit.max_length)
 	
 	if page_entry.has("public"):
-		var page_public = page_entry["public"]
+		var page_public: Variant = page_entry["public"]
 		if typeof(page_public) != TYPE_BOOL:
 			push_error("Public field in page array is not a boolean!")
 			return false
@@ -413,7 +413,7 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 		page_entry["public"] = false
 	
 	if page_entry.has("template"):
-		var page_template = page_entry["template"]
+		var page_template: Variant = page_entry["template"]
 		if typeof(page_template) != TYPE_STRING:
 			push_error("Page template in the page array is not a string!")
 			return false
@@ -437,7 +437,7 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 	if not page_entry.has("text"):
 		push_error("Entry in page array has no text!")
 		return false
-	var page_text = page_entry["text"]
+	var page_text: Variant = page_entry["text"]
 	if typeof(page_text) == TYPE_STRING:
 		if is_image_template:
 			# We have a single string of text, but we need a dictionary of
@@ -447,19 +447,19 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 			var textbox_dict: Dictionary = template_entry["textboxes"]
 			
 			var new_text: Dictionary = {}
-			for id in textbox_dict:
+			for id: Variant in textbox_dict:
 				var default_val: String = textbox_dict[id]["text"]
 				new_text[id] = default_val
 			
-			var test_json_conv = JSON.new()
+			var test_json_conv: JSON = JSON.new()
 			test_json_conv.parse(page_text)
 			var json: JSON = test_json_conv.get_data()
 			if json.error == OK and json.result is Dictionary:
-				for id in textbox_dict:
+				for id: Variant in textbox_dict:
 					if not json.result.has(id):
 						continue
 					
-					var value = json.result[id]
+					var value: Variant = json.result[id]
 					if not value is String:
 						continue
 					
@@ -471,7 +471,7 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 			
 			page_entry["text"] = new_text
 	elif typeof(page_text) == TYPE_DICTIONARY:
-		for key in page_text:
+		for key: Variant in page_text:
 			if not page_text[key] is String:
 				push_error("Page text element '%s' is not a string!" % key)
 				return false
@@ -480,7 +480,7 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 			var remaining_keys: Array = page_text.keys()
 			
 			var textbox_dict: Dictionary = template_entry["textboxes"]
-			for textbox_id in textbox_dict:
+			for textbox_id: Variant in textbox_dict:
 				if remaining_keys.has(textbox_id):
 					remaining_keys.erase(textbox_id)
 				else:
@@ -488,7 +488,7 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 					var default_val: String = textbox_dict[textbox_id]["text"]
 					page_text[textbox_id] = default_val
 			
-			for key in remaining_keys:
+			for key: Variant in remaining_keys:
 				push_warning("Textbox '%s' is no longer used in page, removing." % key)
 				page_text.erase(key)
 		else:
@@ -502,7 +502,7 @@ func _is_page_entry_valid(page_entry: Dictionary) -> bool:
 		return false
 	
 	if page_entry.has("zoom"):
-		var zoom = page_entry["zoom"]
+		var zoom: Variant = page_entry["zoom"]
 		if typeof(zoom) != TYPE_FLOAT:
 			push_error("Zoom in the page array is not a float!")
 			return false
@@ -526,13 +526,13 @@ func _load_page_array_from_file() -> Array:
 	if not FileAccess.file_exists(NOTEBOOK_FILE_PATH):
 		return []
 	
-	var notebook_file = ConfigFile.new()
-	var err = notebook_file.load(NOTEBOOK_FILE_PATH)
+	var notebook_file: ConfigFile = ConfigFile.new()
+	var err: Error = notebook_file.load(NOTEBOOK_FILE_PATH)
 	if err != OK:
 		push_error("Failed to open '%s'! (error %d)" % [NOTEBOOK_FILE_PATH, err])
 		return []
 	
-	var file_page_array = notebook_file.get_value("Notebook", "pages", [])
+	var file_page_array: Variant = notebook_file.get_value("Notebook", "pages", [])
 	if typeof(file_page_array) != TYPE_ARRAY:
 		push_error("Data in notebook.cfg is not an array!")
 		return []
@@ -543,10 +543,10 @@ func _load_page_array_from_file() -> Array:
 # Parse a given page array to make sure all of the entries are valid.
 # page_array: The page array to check. Note that the array may be modified.
 func _parse_page_array(page_array: Array) -> void:
-	for index in range(page_array.size() - 1, -1, -1):
-		var page_data = page_array[index]
+	for index: int in range(page_array.size() - 1, -1, -1):
+		var page_data: Variant = page_array[index]
 		
-		var page_valid = false
+		var page_valid: bool = false
 		if page_data is Dictionary:
 			if _is_page_entry_valid(page_data):
 				page_valid = true
@@ -557,10 +557,10 @@ func _parse_page_array(page_array: Array) -> void:
 # Save the current page array to the notebook.cfg file.
 # page_array: The page array to save to disk.
 func _save_page_array_to_file(page_array: Array) -> void:
-	var notebook_file = ConfigFile.new()
+	var notebook_file: ConfigFile = ConfigFile.new()
 	notebook_file.set_value("Notebook", "pages", page_array)
 	
-	var err = notebook_file.save(NOTEBOOK_FILE_PATH)
+	var err: Error = notebook_file.save(NOTEBOOK_FILE_PATH)
 	if err == OK:
 		_updated_since_last_save = false
 		
@@ -579,14 +579,14 @@ func _save_text_to_current_array(index: int) -> void:
 	var is_image_page: bool = false
 	var template_entry_path: String = current_page_array[index]["template"]
 	if not template_entry_path.is_empty():
-		var template_entry = AssetDB.search_path(template_entry_path)
+		var template_entry: Dictionary = AssetDB.search_path(template_entry_path)
 		if not template_entry.is_empty():
 			var template_path: String = template_entry["template_path"]
 			is_image_page = (template_path.get_extension() != "txt")
 	
 	if is_image_page:
-		var text_dict = {}
-		for text_edit in _image_rect.get_children():
+		var text_dict: Dictionary = {}
+		for text_edit: Node in _image_rect.get_children():
 			if text_edit is LineEdit or text_edit is TextEdit:
 				text_dict[text_edit.name] = text_edit.text
 		current_page_array[index]["text"] = text_dict
@@ -601,7 +601,7 @@ func _set_image_scale(scale: float) -> void:
 	_image_rect.custom_minimum_size = new_size
 	_image_rect.size = new_size
 	
-	for index in range(_image_rect.get_child_count()):
+	for index: int in range(_image_rect.get_child_count()):
 		var textbox_edit: Control = _image_rect.get_child(index)
 		
 		if not textbox_edit.has_meta("textbox"):
@@ -622,21 +622,21 @@ func _set_image_scale(scale: float) -> void:
 		if not is_zero_approx(rot_deg):
 			rot_transform = Transform2D(deg_to_rad(rot_deg), Vector2.ZERO)
 		
-		var max_pos = new_size - box_min_size
-		var x = max(0.0, min(scale * textbox_meta["x"], max_pos.x))
-		var y = max(0.0, min(scale * textbox_meta["y"], max_pos.y))
-		var pos = Vector2(x, y)
+		var max_pos: Vector2 = new_size - box_min_size
+		var x: float = max(0.0, min(scale * textbox_meta["x"], max_pos.x))
+		var y: float = max(0.0, min(scale * textbox_meta["y"], max_pos.y))
+		var pos: Vector2 = Vector2(x, y)
 		
-		var w = max(0.0, textbox_meta["w"])
-		var h = max(0.0, textbox_meta["h"])
-		var scaled_size = scale * Vector2(w, h)
+		var w: float = max(0.0, textbox_meta["w"])
+		var h: float = max(0.0, textbox_meta["h"])
+		var scaled_size: Vector2 = scale * Vector2(w, h)
 		var to_opposite: Vector2 = scaled_size
 		if not is_zero_approx(rot_deg):
 			to_opposite = rot_transform.basis_xform(scaled_size)
-		var opposite_pos = pos + to_opposite
+		var opposite_pos: Vector2 = pos + to_opposite
 		
-		var will_correct_scale = false
-		var new_to_opposite = to_opposite
+		var will_correct_scale: bool = false
+		var new_to_opposite: Vector2 = to_opposite
 		
 		if opposite_pos.x < 0.0:
 			new_to_opposite.x = -x
@@ -661,7 +661,7 @@ func _set_image_scale(scale: float) -> void:
 		# Estimate how big the font can be before it starts expanding the
 		# size of the textbox.
 		var num_lines: int = textbox_meta["lines"]
-		var font_height = float(scaled_size.y - box_min_size.y) / num_lines
+		var font_height: float = float(scaled_size.y - box_min_size.y) / num_lines
 		if textbox_edit is TextEdit:
 			font_height -= textbox_edit.get_constant("line_spacing")
 		font.size = int(max(1.0, ceil(0.65 * font_height)))
@@ -691,7 +691,7 @@ func _set_read_only(read_only: bool) -> void:
 	_move_down_button.disabled = read_only
 	_delete_button.disabled = read_only
 	
-	for text_edit in _image_rect.get_children():
+	for text_edit: Node in _image_rect.get_children():
 		if text_edit is LineEdit:
 			text_edit.editable = not read_only
 		elif text_edit is TextEdit:
@@ -725,7 +725,7 @@ func _set_zoom(new_zoom: float) -> void:
 	else:
 		_set_image_scale(_base_image_scale * new_zoom)
 
-func _on_ConfirmDeleteDialog_confirmed():
+func _on_ConfirmDeleteDialog_confirmed() -> void:
 	if _page_on_display < 0 or _page_on_display >= current_page_array.size():
 		push_error("_page_on_display value (%d) is invalid!" % _page_on_display)
 		return
@@ -733,14 +733,14 @@ func _on_ConfirmDeleteDialog_confirmed():
 	current_page_array.remove_at(_page_on_display)
 	_page_list.remove_item(_page_on_display)
 	
-	var no_pages_left = current_page_array.is_empty()
+	var no_pages_left: bool = current_page_array.is_empty()
 	_set_read_only(no_pages_left)
 	
 	if no_pages_left:
 		_display_help_text()
 		_page_on_display = -1
 	else:
-		var new_index = max(0, _page_on_display - 1)
+		var new_index: int = max(0, _page_on_display - 1)
 		_page_list.select(new_index)
 		_display_page_contents(new_index)
 		_set_modifier_buttons_enabled(new_index)
@@ -748,19 +748,19 @@ func _on_ConfirmDeleteDialog_confirmed():
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_DeleteButton_pressed():
+func _on_DeleteButton_pressed() -> void:
 	if _page_on_display < 0 or _page_on_display >= current_page_array.size():
 		push_error("_page_on_display value (%d) is invalid!" % _page_on_display)
 		return
 	
 	var page_name: String = current_page_array[_page_on_display]["title"]
-	var text = tr("Are you sure you want to delete the page '%s'?") % page_name
+	var text: String = tr("Are you sure you want to delete the page '%s'?") % page_name
 	_confirm_delete_dialog.dialog_text = text
 	_confirm_delete_dialog.popup_centered()
 
-func _on_ImageContainer_gui_input(event: InputEvent):
+func _on_ImageContainer_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
-		var ctrl = event.is_command_or_control_pressed()
+		var ctrl: bool = event.is_command_or_control_pressed()
 		if ctrl and event.pressed:
 			# Make sure the scroll container does not scroll the contents if we
 			# want to zoom in and out.
@@ -773,11 +773,11 @@ func _on_ImageContainer_gui_input(event: InputEvent):
 			
 			_image_container.call_deferred("set_enable_v_scroll", true)
 
-func _on_LineEdit_text_changed(_text: String):
+func _on_LineEdit_text_changed(_text: String) -> void:
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_MoveDownButton_pressed():
+func _on_MoveDownButton_pressed() -> void:
 	_page_list.move_item(_page_on_display, _page_on_display + 1)
 	
 	var swap_page: Dictionary = current_page_array[_page_on_display]
@@ -790,7 +790,7 @@ func _on_MoveDownButton_pressed():
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_MoveUpButton_pressed():
+func _on_MoveUpButton_pressed() -> void:
 	_page_list.move_item(_page_on_display, _page_on_display - 1)
 	
 	var swap_page: Dictionary = current_page_array[_page_on_display]
@@ -803,25 +803,25 @@ func _on_MoveUpButton_pressed():
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_NewPageButton_pressed():
+func _on_NewPageButton_pressed() -> void:
 	_template_dialog.popup_centered()
 
-func _on_NotebookDialog_popup_hide():
+func _on_NotebookDialog_popup_hide() -> void:
 	if _is_current_array_from_self():
 		_attempt_save_page_array_to_file()
 	hide()
 
-func _on_NotebookDialog_tree_exiting():
+func _on_NotebookDialog_tree_exiting() -> void:
 	if _is_current_array_from_self():
 		_attempt_save_page_array_to_file()
 
-func _on_PageList_item_selected(index: int):
+func _on_PageList_item_selected(index: int) -> void:
 	if _is_current_array_from_self():
 		_attempt_save_page_array_to_file()
 	_display_page_contents(index)
 	_set_modifier_buttons_enabled(index)
 
-func _on_PublicCheckBox_toggled(button_pressed: bool):
+func _on_PublicCheckBox_toggled(button_pressed: bool) -> void:
 	if _page_on_display < 0 or _page_on_display >= current_page_array.size():
 		push_error("_page_on_display value (%d) is invalid!" % _page_on_display)
 		return
@@ -831,7 +831,7 @@ func _on_PublicCheckBox_toggled(button_pressed: bool):
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dictionary):
+func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dictionary) -> void:
 	_template_dialog.visible = false
 	
 	# Save the text on the previous page.
@@ -841,13 +841,13 @@ func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dic
 	var template_entry_path: String = entry["entry_path"]
 	var template_file_path: String  = entry["template_path"]
 	
-	var locale = TranslationServer.get_locale()
-	var name_locale = "name_" + locale
+	var locale: String = TranslationServer.get_locale()
+	var name_locale: String = "name_" + locale
 	
 	var template_name: String = entry["name"]
 	if entry.has(name_locale):
 		template_name = entry[name_locale]
-	var page_title = tr("New %s") % template_name
+	var page_title: String = tr("New %s") % template_name
 	
 	var page_entry: Dictionary = {
 		"title": page_title,
@@ -859,14 +859,14 @@ func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dic
 	
 	if template_file_path.get_extension() == "txt":
 		if FileAccess.file_exists(template_file_path):
-			var template_file = FileAccess.open(template_file_path, FileAccess.READ)
-			var err = FileAccess.get_open_error()
+			var template_file: FileAccess = FileAccess.open(template_file_path, FileAccess.READ)
+			var err: Error = FileAccess.get_open_error()
 			if err == OK:
 				var default_text: String = template_file.get_as_text()
 				template_file.close()
 				
 				# Check for invalid characters!
-				for i in range(default_text.length() - 1, -1, -1):
+				for i: int in range(default_text.length() - 1, -1, -1):
 					if default_text.unicode_at(i) == 0:
 						default_text.erase(i, 1)
 				
@@ -879,7 +879,7 @@ func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dic
 		var default_dict: Dictionary = {}
 		var textbox_dict: Dictionary = entry["textboxes"]
 		
-		for textbox_id in textbox_dict:
+		for textbox_id: Variant in textbox_dict:
 			var default_val: String = textbox_dict[textbox_id]["text"]
 			default_dict[textbox_id] = default_val
 		
@@ -890,7 +890,7 @@ func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dic
 	
 	_set_read_only(false)
 	
-	var new_index = current_page_array.size() - 1
+	var new_index: int = current_page_array.size() - 1
 	_page_list.select(new_index)
 	_display_page_contents(new_index)
 	_set_modifier_buttons_enabled(new_index)
@@ -898,11 +898,11 @@ func _on_TemplateDialog_entry_requested(_pack: String, _type: String, entry: Dic
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_TextEdit_text_changed():
+func _on_TextEdit_text_changed() -> void:
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_TitleEdit_text_changed(new_text: String):
+func _on_TitleEdit_text_changed(new_text: String) -> void:
 	if _page_on_display < 0 or _page_on_display >= current_page_array.size():
 		push_error("_page_on_display value (%d) is invalid!" % _page_on_display)
 		return
@@ -913,8 +913,8 @@ func _on_TitleEdit_text_changed(new_text: String):
 	_updated_since_last_save = true
 	_time_since_last_update = 0.0
 
-func _on_ZoomInButton_pressed():
-	var new_zoom = _current_zoom + 0.1
+func _on_ZoomInButton_pressed() -> void:
+	var new_zoom: float = _current_zoom + 0.1
 	new_zoom = min(round(10.0 * new_zoom) / 10.0, ZOOM_MAX)
 	_set_zoom(new_zoom)
 	
@@ -925,8 +925,8 @@ func _on_ZoomInButton_pressed():
 		_updated_since_last_save = true
 		_time_since_last_update = 0.0
 
-func _on_ZoomOutButton_pressed():
-	var new_zoom = _current_zoom - 0.1
+func _on_ZoomOutButton_pressed() -> void:
+	var new_zoom: float = _current_zoom - 0.1
 	new_zoom = max(round(10.0 * new_zoom) / 10.0, ZOOM_MIN)
 	_set_zoom(new_zoom)
 	

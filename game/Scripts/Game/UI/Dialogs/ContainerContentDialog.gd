@@ -22,12 +22,12 @@
 
 extends Window
 
-signal take_all_from(container)
-signal take_from(container, names)
+signal take_all_from(container: PieceContainer)
+signal take_from(container: PieceContainer, names: Array[String])
 
-@onready var _preview_grid = $VBoxContainer/ObjectPreviewGrid
-@onready var _take_button = $VBoxContainer/HBoxContainer/TakeButton
-@onready var _take_all_button = $VBoxContainer/HBoxContainer/TakeAllButton
+@onready var _preview_grid: ObjectPreviewGrid = $VBoxContainer/ObjectPreviewGrid
+@onready var _take_button: Button = $VBoxContainer/HBoxContainer/TakeButton
+@onready var _take_all_button: Button = $VBoxContainer/HBoxContainer/TakeAllButton
 
 var _last_container: PieceContainer = null
 
@@ -36,7 +36,7 @@ var _last_container: PieceContainer = null
 func display_contents(container: PieceContainer) -> void:
 	_last_container = container
 	
-	var container_name = container.piece_entry["name"]
+	var container_name: String = container.piece_entry["name"]
 	title = tr("Contents of %s") % container_name
 	
 	_take_button.disabled = true
@@ -45,36 +45,36 @@ func display_contents(container: PieceContainer) -> void:
 	_preview_grid.empty_text = tr("%s is empty.") % container_name
 	_preview_grid.reset()
 
-func _on_ObjectPreviewGrid_preview_clicked(_preview: ObjectPreview, _event: InputEventMouseButton):
-	var none_selected = get_tree().get_nodes_in_group("preview_selected").is_empty()
+func _on_ObjectPreviewGrid_preview_clicked(_preview: ObjectPreview, _event: InputEventMouseButton) -> void:
+	var none_selected: bool = get_tree().get_nodes_in_group("preview_selected").is_empty()
 	_take_button.disabled = none_selected
 
-func _on_ObjectPreviewGrid_requesting_objects(start: int, length: int):
-	var objects = []
+func _on_ObjectPreviewGrid_requesting_objects(start: int, length: int) -> void:
+	var objects: Array = []
 	
-	var piece_names = _last_container.get_piece_names()
-	for i in range(start, start+length):
+	var piece_names: Array = _last_container.get_piece_names()
+	for i: int in range(start, start+length):
 		if i >= piece_names.size():
 			break
 		
-		var duplicate = _last_container.duplicate_piece(piece_names[i])
+		var duplicate: Piece = _last_container.duplicate_piece(piece_names[i])
 		objects.append(duplicate)
 	
 	_take_all_button.disabled = objects.is_empty()
 	
-	var after = max(0, piece_names.size() - start - length)
+	var after: int = max(0, piece_names.size() - start - length)
 	_preview_grid.provide_objects(objects, after)
 
-func _on_TakeAllButton_pressed():
+func _on_TakeAllButton_pressed() -> void:
 	emit_signal("take_all_from", _last_container)
 
-func _on_TakeButton_pressed():
-	var previews_selected = get_tree().get_nodes_in_group("preview_selected")
-	var take_out_names = []
-	for preview in previews_selected:
+func _on_TakeButton_pressed() -> void:
+	var previews_selected: Array[Node] = get_tree().get_nodes_in_group("preview_selected")
+	var take_out_names: Array = []
+	for preview: Node in previews_selected:
 		if preview is ObjectPreview:
 			# The original name of the node should have been duplicated.
-			var piece_name = preview.get_piece_name()
+			var piece_name: String = preview.get_piece_name()
 			if not piece_name.is_empty():
 				take_out_names.append(piece_name)
 	

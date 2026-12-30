@@ -23,19 +23,19 @@
 extends Window
 
 signal requesting_room_details()
-signal setting_lighting(lamp_color, lamp_intensity, lamp_sunlight)
-signal setting_skybox(skybox_entry)
-signal setting_table(table_entry)
+signal setting_lighting(lamp_color: Color, lamp_intensity: float, lamp_sunlight: bool)
+signal setting_skybox(skybox_entry: Dictionary)
+signal setting_table(table_entry: Dictionary)
 
-@onready var _apply_button = $VBoxContainer/HBoxContainer/ApplyButton
-@onready var _lamp_color_picker = $VBoxContainer/TabContainer/Lighting/ColorPickerButton
-@onready var _lamp_intensity_slider = $VBoxContainer/TabContainer/Lighting/HBoxContainer/IntensitySlider
-@onready var _lamp_intensity_value_label = $VBoxContainer/TabContainer/Lighting/HBoxContainer/IntensityValueLabel
-@onready var _lamp_type_button = $VBoxContainer/TabContainer/Lighting/TypeButton
-@onready var _skybox_dialog = $SkyboxDialog
-@onready var _skybox_preview = $VBoxContainer/TabContainer/Skybox/SkyboxPreview
-@onready var _table_dialog = $TableDialog
-@onready var _table_preview = $VBoxContainer/TabContainer/Table/TablePreview
+@onready var _apply_button: Button = $VBoxContainer/HBoxContainer/ApplyButton
+@onready var _lamp_color_picker: ColorPickerButton = $VBoxContainer/TabContainer/Lighting/ColorPickerButton
+@onready var _lamp_intensity_slider: HSlider = $VBoxContainer/TabContainer/Lighting/HBoxContainer/IntensitySlider
+@onready var _lamp_intensity_value_label: Label = $VBoxContainer/TabContainer/Lighting/HBoxContainer/IntensityValueLabel
+@onready var _lamp_type_button: OptionButton = $VBoxContainer/TabContainer/Lighting/TypeButton
+@onready var _skybox_dialog: Window = $SkyboxDialog
+@onready var _skybox_preview: GenericPreview = $VBoxContainer/TabContainer/Skybox/SkyboxPreview
+@onready var _table_dialog: Window = $TableDialog
+@onready var _table_preview: ObjectPreview = $VBoxContainer/TabContainer/Table/TablePreview
 
 # Re-configure the preview filters, forcing them to read the AssetDB again.
 # Use this if you know the AssetDB contents have changed.
@@ -87,7 +87,7 @@ func set_room_details(table_entry: Dictionary, skybox_entry: Dictionary,
 func _set_lamp_intensity_value_label(value: float) -> void:
 	_lamp_intensity_value_label.text = str(round(value * 100)) + "%"
 
-func _on_ApplyButton_pressed():
+func _on_ApplyButton_pressed() -> void:
 	_apply_button.disabled = true
 	
 	emit_signal("setting_table", _table_preview.get_entry())
@@ -96,37 +96,37 @@ func _on_ApplyButton_pressed():
 	emit_signal("setting_lighting", _lamp_color_picker.color,
 		_lamp_intensity_slider.value, _lamp_type_button.selected == 0)
 
-func _on_ChangeSkyboxButton_pressed():
+func _on_ChangeSkyboxButton_pressed() -> void:
 	_skybox_dialog.popup_centered()
 
-func _on_ChangeTableButton_pressed():
+func _on_ChangeTableButton_pressed() -> void:
 	_table_dialog.popup_centered()
 
-func _on_ColorPickerButton_color_changed(_color: Color):
+func _on_ColorPickerButton_color_changed(_color: Color) -> void:
 	_apply_button.disabled = false
 
-func _on_preview_clicked():
+func _on_preview_clicked() -> void:
 	_apply_button.disabled = false
 
-func _on_RoomDialog_about_to_show():
+func _on_RoomDialog_about_to_show() -> void:
 	_apply_button.disabled = true
 	emit_signal("requesting_room_details")
 
-func _on_IntensitySlider_value_changed(value: float):
+func _on_IntensitySlider_value_changed(value: float) -> void:
 	_apply_button.disabled = false
 	_set_lamp_intensity_value_label(value)
 
-func _on_SkyboxDialog_entry_requested(_pack: String, _type: String, entry: Dictionary):
+func _on_SkyboxDialog_entry_requested(_pack: String, _type: String, entry: Dictionary) -> void:
 	_apply_button.disabled = false
 	
 	_skybox_preview.set_entry(entry)
 	_skybox_dialog.visible = false
 
-func _on_TableDialog_entry_requested(_pack: String, _type: String, entry: Dictionary):
+func _on_TableDialog_entry_requested(_pack: String, _type: String, entry: Dictionary) -> void:
 	_apply_button.disabled = false
 	
 	_table_preview.set_entry(entry)
 	_table_dialog.visible = false
 
-func _on_TypeButton_item_selected(_index: int):
+func _on_TypeButton_item_selected(_index: int) -> void:
 	_apply_button.disabled = false

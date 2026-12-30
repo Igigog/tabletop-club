@@ -1,26 +1,22 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene format=3 uid="uid://bpuis5nhbmuap"]
 
-[ext_resource path="res://Scripts/RandomMusicPlayer.gd" type="Script" id=1]
-[ext_resource path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline.tres" type="FontFile" id=2]
+[ext_resource type="Script" uid="uid://dh378cwrfy2fc" path="res://Scripts/RandomMusicPlayer.gd" id="1"]
+[ext_resource type="FontFile" path="res://Fonts/Cabin/Modified/Cabin-Bold-Outline.tres" id="2"]
 
-[node name="RandomMusicPlayer" type="Node"]
-script = ExtResource( 1 )
-__meta__ = {
-"_editor_description_": "When the scene starts, this node starts playing random music that has been imported from the asset packs.
+[node name="RandomMusicPlayer" type="Node" unique_id=1729780028]
+script = ExtResource("1")
 
-By default, music is not configured to play in the main menu. To enable this, the music's \"main_menu\" property needs to be set to true in the config.cfg file."
-}
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1621384449]
+bus = &"Music"
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
-bus = "Music"
-
-[node name="TrackLabel" type="Label" parent="."]
+[node name="TrackLabel" type="Label" parent="." unique_id=1561117394]
+anchors_preset = 10
 anchor_right = 1.0
 offset_left = 10.0
 offset_right = -10.0
 offset_bottom = 20.0
-theme_override_fonts/font = ExtResource( 2 )
+theme_override_fonts/font = ExtResource("2")
 text = "Now Playing:"
-align = 2
+horizontal_alignment = 2
 
 [connection signal="finished" from="AudioStreamPlayer" to="." method="_on_AudioStreamPlayer_finished"]

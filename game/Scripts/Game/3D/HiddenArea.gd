@@ -24,41 +24,41 @@ extends Area3D
 
 class_name HiddenArea
 
-@onready var _mesh_instance = $CollisionShape3D/MeshInstance3D
+@onready var _mesh_instance: MeshInstance3D = $CollisionShape3D/MeshInstance3D
 
 var player_id: int = 1
 
 # Update the color of the hidden area to reflect the owner's color.
 func update_player_color() -> void:
-	var player = Lobby.get_player(player_id)
+	var player: Dictionary = Lobby.get_player(player_id)
 	if player.is_empty():
 		return
 	
-	var material = _mesh_instance.get_surface_override_material(0)
+	var material: Material = _mesh_instance.get_surface_override_material(0)
 	if material:
-		var a = material.albedo_color.a
+		var a: float = material.albedo_color.a
 		material.albedo_color = player["color"]
 		material.albedo_color.a = a
 
-func _ready():
+func _ready() -> void:
 	# Each hidden area should have a different material since they will probably
 	# have different albedo colours because of the players ability to pick
 	# different colours.
-	var material = _mesh_instance.get_surface_override_material(0)
+	var material: Material = _mesh_instance.get_surface_override_material(0)
 	if material:
 		_mesh_instance.set_surface_override_material(0, material.duplicate())
 	
 	Lobby.player_modified.connect(_on_Lobby_player_modified)
 
-func _on_HiddenArea_body_entered(body):
+func _on_HiddenArea_body_entered(body: Node) -> void:
 	if body is Piece:
 		if get_tree().get_multiplayer().get_unique_id() != player_id:
 			body.visible = false
 
-func _on_HiddenArea_body_exited(body):
+func _on_HiddenArea_body_exited(body: Node) -> void:
 	if body is Piece:
 		body.visible = true
 
-func _on_Lobby_player_modified(id: int, _old: Dictionary):
+func _on_Lobby_player_modified(id: int, _old: Dictionary) -> void:
 	if id == player_id:
 		update_player_color()

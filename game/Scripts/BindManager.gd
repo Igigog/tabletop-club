@@ -30,7 +30,7 @@ func get_action_input_event(action: String) -> InputEvent:
 	if not InputMap.has_action(action):
 		return null
 	
-	var events = InputMap.action_get_events(action)
+	var events: Array[InputEvent] = InputMap.action_get_events(action)
 	if events.is_empty():
 		return null
 	

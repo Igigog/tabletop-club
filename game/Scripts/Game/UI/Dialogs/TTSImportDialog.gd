@@ -5,43 +5,43 @@ extends Window
 @onready var label: Label = $VBoxContainer/HBoxContainer2/Label
 @onready var _mods_container: HBoxContainer = $VBoxContainer/ScrollContainer/HBoxContainer
 @onready var _missing_files_dialog: AcceptDialog = $MissingFilesDialog
-var _filename_regex = RegEx.create_from_string("[^a-zA-Z0-9]+")
+var _filename_regex: RegEx = RegEx.create_from_string("[^a-zA-Z0-9]+")
 
-const MOD_PREVIEW = preload("uid://c45svlpc24u65")
-const TYPE_IMG = StringName("Images")
-const TYPE_MESH = StringName("Models")
-const NOT_FOUND = StringName("NotFound")
+const MOD_PREVIEW: PackedScene = preload("uid://c45svlpc24u65")
+const TYPE_IMG: StringName = StringName("Images")
+const TYPE_MESH: StringName = StringName("Models")
+const NOT_FOUND: StringName = StringName("NotFound")
 
 var _tts_dir: DirAccess
 
 func _scan_dir_for_mods(dir: DirAccess) -> Dictionary:
-	var out = {}
+	var out: Dictionary = {}
 	dir = DirAccess.open(dir.get_current_dir(true))
 	dir.change_dir("Workshop")
-	var files = dir.get_files()
-	for file in files:
+	var files: PackedStringArray = dir.get_files()
+	for file: String in files:
 		if file.ends_with(".json") and !file.begins_with("WorkshopFileInfos"):
-			var data = FileAccess.open(dir.get_current_dir(true) + "/" + file, FileAccess.READ)
+			var data: FileAccess = FileAccess.open(dir.get_current_dir(true) + "/" + file, FileAccess.READ)
 			out[file.replace(".json", "")] = JSON.parse_string(data.get_as_text())
 	
 	return out
 
 
 func _on_scan_button_pressed() -> void:
-	var dir = DirAccess.open(text_edit.text + "/Mods")
-	var err = DirAccess.get_open_error()
+	var dir: DirAccess = DirAccess.open(text_edit.text + "/Mods")
+	var err: Error = DirAccess.get_open_error()
 	if err != Error.OK:
 		label.text = "Directory can't be used! %s" % err
 		return
 	
 	_tts_dir = dir
 	
-	var mods = _scan_dir_for_mods(dir)
-	for mod in mods:
-		var data = mods[mod]
-		var name = data.get("SaveName", "???")
-		var image = Image.load_from_file("%s/Workshop/%s.png" % [dir.get_current_dir(true), mod])
-		var preview = MOD_PREVIEW.instantiate()
+	var mods: Dictionary = _scan_dir_for_mods(dir)
+	for mod: String in mods:
+		var data: Dictionary = mods[mod]
+		var name: String = data.get("SaveName", "???")
+		var image: Image = Image.load_from_file("%s/Workshop/%s.png" % [dir.get_current_dir(true), mod])
+		var preview: ModPreview = MOD_PREVIEW.instantiate()
 		preview.set_meta("mod_json", data)
 		preview.set_meta("mod_id", mod)
 		_mods_container.add_child(preview)
@@ -51,9 +51,9 @@ func _on_scan_button_pressed() -> void:
 
 
 func _on_import_button_pressed() -> void:
-	var mod_id
-	var mod_json
-	for child in _mods_container.get_children():
+	var mod_id: String
+	var mod_json: Dictionary
+	for child: Node in _mods_container.get_children():
 		if child is ModPreview and child.selected:
 			mod_id = child.get_meta("mod_id")
 			mod_json = child.get_meta("mod_json")
@@ -63,12 +63,12 @@ func _on_import_button_pressed() -> void:
 		push_error("No mod selected")
 		return
 	
-	var links = TtsImport.collect_links(mod_json["ObjectStates"], {})
+	var links: Dictionary = TtsImport.collect_links(mod_json["ObjectStates"], {})
 	TtsImport.collect_links([mod_json], links)	# collect top-level stuff (skybox etc)
-	var files = TtsImport.find_files(links, _tts_dir)
+	var files: Dictionary = TtsImport.find_files(links, _tts_dir)
 	
-	var missing_files = []
-	for file in files:
+	var missing_files: Array[String] = []
+	for file: String in files:
 		if files[file] == NOT_FOUND:
 			missing_files.append(file)
 	
@@ -81,14 +81,14 @@ func _on_import_button_pressed() -> void:
 		_missing_files_dialog.popup_centered()
 
 
-func _copy_files_from_tts(mod_id: String, mod_json: Dictionary, files: Dictionary):
-	var modname = TtsImport.clean_url(mod_json.get("SaveName", mod_id))
+func _copy_files_from_tts(mod_id: String, mod_json: Dictionary, files: Dictionary) -> void:
+	var modname: String = TtsImport.clean_url(mod_json.get("SaveName", mod_id))
 	FileOperations.import_tts_asset(_tts_dir, "Workshop/%s.json" % mod_id, modname)
 	FileOperations.import_tts_asset(_tts_dir, "Workshop/%s.png" % mod_id, modname)
-	for file in files:
+	for file: String in files:
 		if files[file] == NOT_FOUND:
 			continue
-		var err = FileOperations.import_tts_asset(_tts_dir, files[file], modname)
+		var err: Error = FileOperations.import_tts_asset(_tts_dir, files[file], modname)
 		if err != Error.OK:
 			print("Error while importing [%s]: %s" % [mod_id, err])
 	
@@ -96,7 +96,7 @@ func _copy_files_from_tts(mod_id: String, mod_json: Dictionary, files: Dictionar
 
 
 func _on_missing_files_dialog_confirmed() -> void:
-	var data = _missing_files_dialog.get_meta("mod")
+	var data: Dictionary = _missing_files_dialog.get_meta("mod")
 	if data == null:
 		return
 	_copy_files_from_tts(data[0], data[1], data[2])

@@ -23,9 +23,9 @@ extends Resource
 
 class_name RandomAudioStream
 
-@export var streams = [] # (Array, AudioStream)
+@export var streams: Array = [] # (Array, AudioStream)
 
-var _rng = RandomNumberGenerator.new()
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 # Return a random audio stream.
 # Returns: A random audio stream from the 'streams' array, null if the array is
@@ -36,5 +36,5 @@ func random_stream() -> AudioStream:
 	
 	return streams[_rng.randi() % streams.size()]
 
-func _init():
+func _init() -> void:
 	_rng.randomize()

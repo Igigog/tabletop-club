@@ -22,10 +22,10 @@
 
 extends Control
 
-signal unhandled_input(event)
+signal unhandled_input(event: InputEvent)
 
-func _gui_input(event):
-	emit_signal("unhandled_input", event)
+func _gui_input(event: InputEvent) -> void:
+	unhandled_input.emit(event)
 
-func _unhandled_input(event):
-	emit_signal("unhandled_input", event)
+func _unhandled_input(event: InputEvent) -> void:
+	unhandled_input.emit(event)

@@ -24,10 +24,10 @@ extends Preview
 
 class_name GenericPreview
 
-@onready var _description = $VBoxContainer/HBoxContainer/ScrollContainer/Description
-@onready var _name = $VBoxContainer/Name
-@onready var _selected_rect = $SelectedRect
-@onready var _texture = $VBoxContainer/HBoxContainer/Texture2D
+@onready var _description: Label = $VBoxContainer/HBoxContainer/ScrollContainer/Description
+@onready var _name: Label = $VBoxContainer/Name
+@onready var _selected_rect: ColorRect = $SelectedRect
+@onready var _texture: TextureRect = $VBoxContainer/HBoxContainer/Texture2D
 
 @export var imported_texture: bool = true
 
@@ -40,8 +40,8 @@ func _clear_gui() -> void:
 # Called when the preview entry is changed.
 # entry: The new entry to display. It is guaranteed to not be empty.
 func _set_entry_gui(entry: Dictionary) -> void:
-	var locale = TranslationServer.get_locale()
-	var desc_locale = "desc_%s" % locale
+	var locale: String = TranslationServer.get_locale()
+	var desc_locale: String = "desc_%s" % locale
 	if entry.has(desc_locale):
 		_description.text = entry[desc_locale]
 	else:
@@ -71,7 +71,7 @@ func _set_entry_gui(entry: Dictionary) -> void:
 				_description.text += "\n"
 			_description.text += tr("URL: %s") % entry["url"]
 	
-	var name_locale = "name_%s" % locale
+	var name_locale: String = "name_%s" % locale
 	if entry.has(name_locale):
 		_name.text = entry[name_locale]
 	else:
@@ -96,13 +96,13 @@ func _set_image(image_path: String) -> void:
 	if imported_texture:
 		_texture.texture = ImageTexture.create_from_image(Image.load_from_file(image_path))
 	else:
-		var image_file = FileAccess.open(image_path, FileAccess.READ)
-		var err = FileAccess.get_open_error()
+		var image_file: FileAccess = FileAccess.open(image_path, FileAccess.READ)
+		var err: Error = FileAccess.get_open_error()
 		if err == OK:
-			var buffer = image_file.get_buffer(image_file.get_length())
+			var buffer: PackedByteArray = image_file.get_buffer(image_file.get_length())
 			image_file.close()
 			
-			var image = Image.new()
+			var image: Image = Image.new()
 			err = image.load_png_from_buffer(buffer)
 			if err == OK:
 				_texture.texture = ImageTexture.create_from_image(image)

@@ -21,8 +21,9 @@
 # SOFTWARE.
 
 extends Node3D
+class_name FastCircle
 
-const ROTATE_SPEED = 0.25
+const ROTATE_SPEED: float = 0.25
 
 var _fade_offset: float = 0.0
 
@@ -39,11 +40,11 @@ func restart() -> void:
 	
 	$AudioStreamPlayer.play()
 
-func _ready():
+func _ready() -> void:
 	_inner_material = $InnerCircle.get_surface_override_material(0)
 	_outer_material = $OuterCircle.get_surface_override_material(0)
 
-func _process(delta):
+func _process(delta: float) -> void:
 	rotate_y(ROTATE_SPEED * delta)
 	
 	if _fade_offset < 1.0:
@@ -67,5 +68,5 @@ func _set_alpha(alpha: float) -> void:
 	_inner_material.albedo_color.a = alpha
 	_outer_material.albedo_color.a = alpha
 
-func _on_FastCircle_tree_exiting():
+func _on_FastCircle_tree_exiting() -> void:
 	Engine.time_scale = 1.0

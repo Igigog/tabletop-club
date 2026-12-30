@@ -22,11 +22,11 @@
 
 extends MeshInstance3D
 
-const UV_MARGIN = 0.01
+const UV_MARGIN: float = 0.01
 
-func _init():
+func _init() -> void:
 	
-	var st = SurfaceTool.new()
+	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	
 	st.set_uv(Vector2(1, 1))

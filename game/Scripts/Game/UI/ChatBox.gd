@@ -28,10 +28,10 @@ enum {
 	FONT_LARGE
 }
 
-@onready var _chat_container = $VBoxContainer
-@onready var _chat_text = $VBoxContainer/ChatBackground/ChatText
-@onready var _message_edit = $VBoxContainer/HBoxContainer/MessageEdit
-@onready var _toggle_button = $ToggleButton
+@onready var _chat_container: VBoxContainer = $VBoxContainer
+@onready var _chat_text: RichTextLabel = $VBoxContainer/ChatBackground/ChatText
+@onready var _message_edit: LineEdit = $VBoxContainer/HBoxContainer/MessageEdit
+@onready var _toggle_button: Button = $ToggleButton
 
 @export var font_size: int = FONT_LARGE: set = set_font_size
 
@@ -75,26 +75,26 @@ func clear_all() -> void:
 # tag: The tag to clear - if it contains an '=' character, it will be assumed
 # the ending tag will be everything before the '='.
 func clear_tag(tag: String) -> void:
-	var end_tag = "/" + tag.split("=", true, 1)[0]
+	var end_tag: String = "/" + tag.split("=", true, 1)[0]
 	
-	var old_text = _chat_text.text
-	var text_length = old_text.length()
-	var start_length = tag.length() + 2
-	var end_length = end_tag.length() + 2
+	var old_text: String = _chat_text.text
+	var text_length: int = old_text.length()
+	var start_length: int = tag.length() + 2
+	var end_length: int = end_tag.length() + 2
 	
-	var new_text = ""
-	var start_add_from = 0
-	var currently_in_tag = false
-	for i in range(text_length):
+	var new_text: String = ""
+	var start_add_from: int = 0
+	var currently_in_tag: bool = false
+	for i: int in range(text_length):
 		if currently_in_tag:
 			if i < text_length:
-				var end_check = old_text.substr(i - end_length + 1, end_length)
+				var end_check: String = old_text.substr(i - end_length + 1, end_length)
 				if end_check == "[%s]" % end_tag:
 					currently_in_tag = false
 					start_add_from = i + 1
 		else:
 			if i <= text_length - start_length:
-				var start_check = old_text.substr(i, start_length)
+				var start_check: String = old_text.substr(i, start_length)
 				if start_check == "[%s]" % tag:
 					currently_in_tag = true
 					# We assume the tag has a newline before it.
@@ -118,17 +118,17 @@ func prepare_send_message() -> void:
 		return
 	
 	if message.begins_with("/"):
-		var cmd_arg_split = message.split(" ", false, 1)
+		var cmd_arg_split: PackedStringArray = message.split(" ", false, 1)
 		var cmd: String = cmd_arg_split[0].substr(1)
 		var args: Array = []
 		
 		if cmd_arg_split.size() > 1:
 			var arg_str: String = cmd_arg_split[1]
-			var arg_split = arg_str.split(" ", false)
+			var arg_split: PackedStringArray = arg_str.split(" ", false)
 			
 			# We may need to combine some of the strings if there are quotes.
 			var quote_arg: String = ""
-			for arg in arg_split:
+			for arg: String in arg_split:
 				if quote_arg.is_empty():
 					if arg.begins_with("\"") and not arg.ends_with("\""):
 						quote_arg = arg
@@ -164,7 +164,7 @@ func prepare_send_message() -> void:
 			
 			var send_to_id: int = -1
 			var num_candidates: int = 0
-			for player_id in Lobby.get_player_list():
+			for player_id: Variant in Lobby.get_player_list():
 				var player_meta: Dictionary = Lobby.get_player(player_id)
 				if player_meta["name"] == send_to_name:
 					send_to_id = player_id
@@ -183,7 +183,7 @@ func prepare_send_message() -> void:
 				return
 			
 			var message_private: String = args[1]
-			for index in range(2, args.size()):
+			for index: int in range(2, args.size()):
 				message_private += " " + args[index]
 			
 			# With a public message, the message gets sent back to us not only
@@ -195,7 +195,7 @@ func prepare_send_message() -> void:
 			if message_private.is_empty():
 				return
 			
-			var display = "[color=#f9f]>> [/color]%s[color=#f9f]: %s[/color]" % [
+			var display: String = "[color=#f9f]>> [/color]%s[color=#f9f]: %s[/color]" % [
 					Lobby.get_name_bb_code(send_to_id), message_private]
 			add_raw_message(display)
 			
@@ -232,7 +232,7 @@ func prepare_send_message() -> void:
 	if message.length() == 0:
 		return
 	
-	var display = Lobby.get_name_bb_code(sender_id)
+	var display: String = Lobby.get_name_bb_code(sender_id)
 	display += " [color=#f9f]>> %s[/color]" % message
 	
 	if Global.censoring_profanity:
@@ -261,7 +261,7 @@ func prepare_send_message() -> void:
 func set_chat_visible(chat_visible: bool) -> void:
 	_chat_container.visible = chat_visible
 	
-	var text = ">"
+	var text: String = ">"
 	if chat_visible:
 		text = "<"
 	_toggle_button.text = text
@@ -298,12 +298,12 @@ func set_font_size(size: int) -> void:
 		
 		font_size = size
 
-func _ready():
+func _ready() -> void:
 	set_chat_visible(true)
 	
 	Global.censor_changed.connect(_on_Global_censor_changed)
 
-func _process(delta):
+func _process(delta: float) -> void:
 	_time_since_last_msg += delta
 
 # Get a random string from an array.
@@ -313,21 +313,21 @@ func _random_string_from_array(array: Array) -> String:
 	if array.is_empty():
 		return ""
 	
-	var rng = RandomNumberGenerator.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
-	var line = array[rng.randi() % array.size()]
+	var line: String = array[rng.randi() % array.size()]
 	
 	return line
 
-func _on_Global_censor_changed():
+func _on_Global_censor_changed() -> void:
 	if Global.censoring_profanity:
 		_chat_text.text = Global.censor_profanity(_chat_text.text)
 
-func _on_MessageEdit_text_entered(_new_text: String):
+func _on_MessageEdit_text_entered(_new_text: String) -> void:
 	prepare_send_message()
 
-func _on_SendButton_pressed():
+func _on_SendButton_pressed() -> void:
 	prepare_send_message()
 
-func _on_ToggleButton_pressed():
+func _on_ToggleButton_pressed() -> void:
 	set_chat_visible(not is_chat_visible())

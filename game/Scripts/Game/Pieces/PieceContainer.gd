@@ -24,10 +24,10 @@ extends Piece
 
 class_name PieceContainer
 
-signal absorbing_hovered(container, player_id)
-signal releasing_random_piece(container)
+signal absorbing_hovered(container: PieceContainer, player_id: int)
+signal releasing_random_piece(container: PieceContainer)
 
-@onready var _pieces = $Pieces
+@onready var _pieces: Node = $Pieces
 
 var _srv_is_locked: bool = false
 
@@ -64,8 +64,8 @@ func get_piece_count() -> int:
 # Get the names of the pieces that the container is holding.
 # Returns: An array of the names of the pieces.
 func get_piece_names() -> Array:
-	var out = []
-	for piece in _pieces.get_children():
+	var out: Array[String] = []
+	for piece: Node in _pieces.get_children():
 		out.append(piece.name)
 	return out
 
@@ -100,7 +100,7 @@ func is_locked() -> bool:
 func recalculate_mass() -> void:
 	mass = piece_entry["mass"]
 	
-	for piece in _pieces.get_children():
+	for piece: Node in _pieces.get_children():
 		if piece is Piece:
 			mass += piece.mass
 
@@ -118,11 +118,11 @@ func remove_piece(piece_name: String) -> Piece:
 		# Reverse the modifications done to the piece when it was absorbed.
 		# NOTE: Rigidbodies themselves are not scaled, only their collision
 		# shapes are.
-		var adj_piece_size = Global.rotate_bounding_box(piece.get_size(),
+		var adj_piece_size: Vector3 = Global.rotate_bounding_box(piece.get_size(),
 				piece.transform.basis)
-		var piece_slice_height = abs(transform.basis.y.dot(adj_piece_size))
-		var distance = 2 * (get_size().y + piece_slice_height)
-		var new_origin = transform.origin + distance * transform.basis.y
+		var piece_slice_height: float = abs(transform.basis.y.dot(adj_piece_size))
+		var distance: float = 2 * (get_size().y + piece_slice_height)
+		var new_origin: Vector3 = transform.origin + distance * transform.basis.y
 		piece.transform.origin = new_origin
 		
 		piece.process_mode = Node.PROCESS_MODE_INHERIT
@@ -148,7 +148,7 @@ func srv_lock() -> void:
 	else:
 		super.unlock()
 
-func _physics_process(_delta):
+func _physics_process(_delta: float) -> void:
 	if get_tree().get_multiplayer().is_server():
 		var shakable: bool = piece_entry["shakable"]
 		if shakable:
@@ -157,7 +157,7 @@ func _physics_process(_delta):
 			if transform.basis.y.y < -0.9 and is_being_shaked():
 				emit_signal("releasing_random_piece", self)
 
-func _integrate_forces(state):
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not _srv_is_locked:
 		super._integrate_forces(state)
 
@@ -178,7 +178,7 @@ func _srv_set_locked_container(is_locked: bool) -> void:
 	# Disables in-built physics, as well as physics from Piece.
 	custom_integrator = is_locked
 
-func _on_body_entered(body) -> void:
+func _on_body_entered(body: Node) -> void:
 	super._on_body_entered(body)
 	
 	if get_tree() != null and get_tree().get_multiplayer().is_server():
