@@ -327,9 +327,9 @@ func _on_delete_confirmed() -> void:
 func _on_save_confirmed() -> void:
 	var path: String = _get_file_path()
 	if save_mode:
-		emit_signal("save_file", path)
+		save_file.emit(path)
 	else:
-		emit_signal("load_file", path)
+		load_file.emit(path)
 	
 	visible = false
 

@@ -132,7 +132,7 @@ func connect_to_server() -> void:
 		var connect_err: Error = client.connect_to_url(URL)
 		if connect_err != OK:
 			push_error("Could not connect to the master server (error %d)!" % connect_err)
-			emit_signal("disconnected")
+			disconnected.emit()
 	else:
 		push_warning("Connecting to an unofficial master server at '%s', proceed with caution!" % custom_server)
 		if !custom_certificate_ok:
@@ -140,7 +140,7 @@ func connect_to_server() -> void:
 		var connect_err: Error = client.connect_to_url(custom_server, TLSOptions.client(custom_certificate))
 		if connect_err != OK:
 			push_error("Could not connect to the custom master server (error %d)!" % connect_err)
-			emit_signal("disconnected")
+			disconnected.emit()
 
 # Close the connection to the master server.
 func close() -> void:
@@ -213,7 +213,7 @@ func _send_msg(type: String, id: int, data: String) -> int:
 	return client.send_text("%s: %d\n%s" % [type, id, data])
 
 func _on_closed(_was_clean: bool = false) -> void:
-	emit_signal("disconnected")
+	disconnected.emit()
 
 func _on_close_request(close_code: int, close_reason: String) -> void:
 	self.code = close_code
@@ -235,10 +235,10 @@ func _on_data_received() -> void:
 		return
 	
 	if type.begins_with("J: "):
-		emit_signal("room_joined", type.substr(3, type.length() - 3))
+		room_joined.emit(type.substr(3, type.length() - 3))
 		return
 	elif type.begins_with("S: "):
-		emit_signal("room_sealed")
+		room_sealed.emit()
 		return
 	
 	var src_str: String = type.substr(3, type.length() - 3)
@@ -248,19 +248,19 @@ func _on_data_received() -> void:
 	var src_id: int = int(src_str)
 	
 	if type.begins_with("I: "):
-		emit_signal("connected", src_id)
+		connected.emit(src_id)
 	elif type.begins_with("N: "):
 		# Client connected
-		emit_signal("peer_connected", src_id)
+		peer_connected.emit(src_id)
 	elif type.begins_with("D: "):
 		# Client connected
-		emit_signal("peer_disconnected", src_id)
+		peer_disconnected.emit(src_id)
 	elif type.begins_with("O: "):
 		# Offer received
-		emit_signal("offer_received", src_id, req[1])
+		offer_received.emit(src_id, req[1])
 	elif type.begins_with("A: "):
 		# Answer received
-		emit_signal("answer_received", src_id, req[1])
+		answer_received.emit(src_id, req[1])
 	elif type.begins_with("C: "):
 		# Candidate received
 		var candidate: PackedStringArray = req[1].split("\n", false)
@@ -268,4 +268,4 @@ func _on_data_received() -> void:
 			return
 		if not candidate[1].is_valid_int():
 			return
-		emit_signal("candidate_received", src_id, candidate[0], int(candidate[1]), candidate[2])
+		candidate_received.emit(src_id, candidate[0], int(candidate[1]), candidate[2])

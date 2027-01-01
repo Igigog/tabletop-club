@@ -109,7 +109,7 @@ func _on_gui_input(event: InputEvent) -> void:
 		return
 	
 	if event is InputEventMouseButton:
-		emit_signal("clicked", self, event)
+		clicked.emit(self, event)
 		
 		# If the preview has been clicked, register it as selected.
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

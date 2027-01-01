@@ -155,7 +155,7 @@ func _physics_process(_delta: float) -> void:
 			# If the container is upside down, and it is being shaken, then
 			# randomly release a piece to simulate what would happen in reality.
 			if transform.basis.y.y < -0.9 and is_being_shaked():
-				emit_signal("releasing_random_piece", self)
+				releasing_random_piece.emit(self)
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not _srv_is_locked:
@@ -188,4 +188,4 @@ func _on_body_entered(body: Node) -> void:
 		# the container!
 		if body is Piece:
 			if body.is_hovering():
-				emit_signal("absorbing_hovered", self, body.hover_player)
+				absorbing_hovered.emit(self, body.hover_player)

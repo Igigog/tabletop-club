@@ -202,7 +202,7 @@ func _request_objects(start: int) -> void:
 	assert(start >= 0)
 	
 	_start = start
-	emit_signal("requesting_objects", _start, get_preview_count())
+	requesting_objects.emit(_start, get_preview_count())
 
 # Setup the previews in the grid container.
 func _setup_previews() -> void:
@@ -241,4 +241,4 @@ func _on_last_button_pressed() -> void:
 func _on_preview_clicked(event: InputEvent, preview: ObjectPreview) -> void:
 	if event is InputEventMouseButton:
 		# Forward the signal outside the grid.
-		emit_signal("preview_clicked", preview, event)
+		preview_clicked.emit(preview, event)

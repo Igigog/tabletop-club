@@ -88,7 +88,7 @@ func is_track_paused() -> bool:
 	_audio_player.stream_paused = true
 	_audio_player.seek(at)
 	
-	emit_signal("track_paused")
+	track_paused.emit()
 
 # Play the currently loaded track from a given position.
 # from: The number of seconds from the start to start playing from.
@@ -100,7 +100,7 @@ func is_track_paused() -> bool:
 	
 	_audio_player.stream_paused = false
 	_audio_player.play(from)
-	emit_signal("started_playing")
+	started_playing.emit()
 
 # Request the server to pause the track.
 @rpc("any_peer", "call_local") func request_pause_track() -> void:
@@ -142,7 +142,7 @@ func is_track_paused() -> bool:
 	
 	_audio_player.stream_paused = false
 	
-	emit_signal("track_resumed")
+	track_resumed.emit()
 
 # Called by the server to set whether the speaker is positional or not.
 # is_positional: If the speaker should be positional.
@@ -192,7 +192,7 @@ func is_track_paused() -> bool:
 		if is_paused:
 			pause_track(playback_position)
 	
-	emit_signal("is_positional_changed", is_positional)
+	is_positional_changed.emit(is_positional)
 
 # Set the track the player will play using it's entry in the AssetDB.
 # track_entry: The new track's entry.
@@ -251,7 +251,7 @@ func is_track_paused() -> bool:
 	
 	_audio_player.stop()
 	_audio_player.stream_paused = false
-	emit_signal("stopped_playing")
+	stopped_playing.emit()
 
 func _ready() -> void:
 	scale_changed.connect(_on_scale_changed)

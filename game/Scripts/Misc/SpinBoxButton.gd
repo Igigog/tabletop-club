@@ -78,4 +78,4 @@ func _init() -> void:
 	add_child(_spin_box)
 
 func _on_button_pressed() -> void:
-	emit_signal("pressed", _spin_box.value)
+	pressed.emit(_spin_box.value)

@@ -366,10 +366,9 @@ func _process(_delta: float) -> void:
 	_import_mutex.lock()
 	if _import_send_signal:
 		if _import_file_path.is_empty():
-			emit_signal("completed", _import_dir_found)
+			completed.emit(_import_dir_found)
 		else:
-			emit_signal("importing_file", _import_file_path,
-				_import_files_imported, _import_files_total)
+			importing_file.emit(_import_file_path, _import_files_imported, _import_files_total)
 		_import_send_signal = false
 	_import_mutex.unlock()
 

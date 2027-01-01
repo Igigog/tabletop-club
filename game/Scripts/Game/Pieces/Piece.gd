@@ -374,7 +374,7 @@ func play_effect(sound: AudioStream) -> void:
 @rpc("any_peer", "call_local") func request_set_hover_position(new_hover_position: Vector3) -> void:
 	if get_tree().get_multiplayer().get_remote_sender_id() == hover_player:
 		srv_set_hover_position(new_hover_position)
-		emit_signal("client_set_hover_position", self)
+		client_set_hover_position.emit(self)
 
 # Request the server to set the rotation of this piece.
 # new_rotation: The piece's new rotation.
@@ -473,7 +473,7 @@ func set_current_scale(new_scale: Vector3) -> void:
 		if not (old_basis.get_scale().is_equal_approx(new_scale)):
 			collision_shapes[i].transform.basis = old_basis.scaled(modified_scale)
 	
-	emit_signal("scale_changed")
+	scale_changed.emit()
 
 # Set the hover rotation of the piece.
 # new_hover_quat: The quaternion the hovering piece will go towards.

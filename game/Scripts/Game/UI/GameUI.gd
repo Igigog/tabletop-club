@@ -178,7 +178,7 @@ func _popup_save_dialog(save_mode: bool) -> void:
 	_save_dialog.popup_centered()
 	
 	if save_mode:
-		emit_signal("about_to_save_table")
+		about_to_save_table.emit()
 
 # Call to emit a signal for the camera to set it's piece rotation amount.
 func _set_rotation_amount() -> void:
@@ -187,7 +187,7 @@ func _set_rotation_amount() -> void:
 		var deg_text: String = _rotation_option.get_item_text(deg_id)
 		deg_text = deg_text.replace("°", "")
 		var rad: float = deg_to_rad(float(deg_text))
-		emit_signal("rotation_amount_updated", rad)
+		rotation_amount_updated.emit(rad)
 
 # Update the player list based on what is in the Lobby.
 func _update_player_list() -> void:
@@ -252,17 +252,17 @@ func _on_ClearTableButton_pressed() -> void:
 	_clear_table_dialog.popup_centered()
 
 func _on_ClearTableConfirmDialog_confirmed() -> void:
-	emit_signal("clear_pieces")
+	clear_pieces.emit()
 
 func _on_ClearTableConfirmDialog_custom_action(action: String) -> void:
 	if action == "clear_paint":
 		_clear_table_dialog.visible = false
-		emit_signal("clear_paint")
+		clear_paint.emit()
 	else:
 		push_error("Unknown custom action '%s'!" % action)
 
 func _on_DesktopButton_pressed() -> void:
-	emit_signal("leaving_room")
+	leaving_room.emit()
 	get_tree().quit()
 
 func _on_error_received(function: String, file: String, line: int,
@@ -275,7 +275,7 @@ func _on_error_received(function: String, file: String, line: int,
 			function, error])
 
 func _on_FlipTableButton_pressed() -> void:
-	emit_signal("flipping_table")
+	flipping_table.emit()
 
 func _on_GameMenuButton_pressed() -> void:
 	_game_menu_background.visible = true
@@ -321,7 +321,7 @@ func _on_Lobby_player_removed(id: int) -> void:
 		_player_context_menu.visible = false
 
 func _on_MainMenuButton_pressed() -> void:
-	emit_signal("leaving_room")
+	leaving_room.emit()
 	Global.start_main_menu()
 
 func _on_NotebookButton_pressed() -> void:
@@ -334,15 +334,15 @@ func _on_ObjectsButton_pressed() -> void:
 
 func _on_ObjectsDialog_entry_requested(_pack: String, _type: String, entry: Dictionary) -> void:
 	if spawn_point_container_name.is_empty():
-		emit_signal("piece_requested", entry, spawn_point_origin + spawn_point_temp_offset)
+		piece_requested.emit(entry, spawn_point_origin + spawn_point_temp_offset)
 	else:
-		emit_signal("piece_requested_in_container", entry, spawn_point_container_name)
+		piece_requested_in_container.emit(entry, spawn_point_container_name)
 
 func _on_OptionsButton_pressed() -> void:
 	_options_menu.visible = true
 
 func _on_OptionsMenu_applying_options(config: ConfigFile) -> void:
-	emit_signal("applying_options", config)
+	applying_options.emit(config)
 
 func _on_PlayerContextMenu_id_pressed(id: int) -> void:
 	match id:
@@ -387,43 +387,43 @@ func _on_RoomCodeToggleButton_pressed() -> void:
 	_update_room_code_display()
 
 func _on_RoomDialog_requesting_room_details() -> void:
-	emit_signal("requesting_room_details")
+	requesting_room_details.emit()
 
 func _on_RoomDialog_setting_lighting(lamp_color: Color, lamp_intensity: float,
 	lamp_sunlight: bool) -> void:
 	
 	_room_dialog.visible = false
-	emit_signal("lighting_requested", lamp_color, lamp_intensity, lamp_sunlight)
+	lighting_requested.emit(lamp_color, lamp_intensity, lamp_sunlight)
 
 func _on_RoomDialog_setting_skybox(skybox_entry: Dictionary) -> void:
 	_room_dialog.visible = false
-	emit_signal("skybox_requested", skybox_entry)
+	skybox_requested.emit(skybox_entry)
 
 func _on_RoomDialog_setting_table(table_entry: Dictionary) -> void:
 	_room_dialog.visible = false
-	emit_signal("table_requested", table_entry)
+	table_requested.emit(table_entry)
 
 func _on_RotationOption_item_selected(_index: int) -> void:
 	_set_rotation_amount()
 
 func _on_SaveDialog_load_file(path: String) -> void:
-	emit_signal("load_table", path)
+	load_table.emit(path)
 	_game_menu_background.visible = false
 
 func _on_SaveDialog_popup_hide() -> void:
 	if _save_dialog.save_mode:
-		emit_signal("stopped_saving_table")
+		stopped_saving_table.emit()
 	_save_dialog.hide()
 
 func _on_SaveDialog_save_file(path: String) -> void:
-	emit_signal("save_table", path)
+	save_table.emit(path)
 	_game_menu_background.visible = false
 
 func _on_SaveGameButton_pressed() -> void:
 	_popup_save_dialog(true)
 
 func _on_UndoButton_pressed() -> void:
-	emit_signal("undo_state")
+	undo_state.emit()
 
 func _on_warning_received(function: String, file: String, line: int,
 	error: String, _errorexp: String) -> void:

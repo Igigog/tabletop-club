@@ -66,7 +66,7 @@ func _on_ObjectPreviewGrid_requesting_objects(start: int, length: int) -> void:
 	_preview_grid.provide_objects(objects, after)
 
 func _on_TakeAllButton_pressed() -> void:
-	emit_signal("take_all_from", _last_container)
+	take_all_from.emit(_last_container)
 
 func _on_TakeButton_pressed() -> void:
 	var previews_selected: Array[Node] = get_tree().get_nodes_in_group("preview_selected")
@@ -78,4 +78,4 @@ func _on_TakeButton_pressed() -> void:
 			if not piece_name.is_empty():
 				take_out_names.append(piece_name)
 	
-	emit_signal("take_from", _last_container, take_out_names)
+	take_from.emit(_last_container, take_out_names)

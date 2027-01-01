@@ -63,7 +63,7 @@ func _on_LoadButton_pressed() -> void:
 			var pack: String = _preview_filter.get_pack()
 			var type: String = _preview_filter.get_type()
 			for ix: int in range(_spin_box.value):
-				emit_signal("entry_requested", pack, type, entry)
+				entry_requested.emit(pack, type, entry)
 	
 	if num_pieces == 0:
 		pass

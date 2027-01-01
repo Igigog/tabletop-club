@@ -79,4 +79,4 @@ func _on_body_entered(body: Node) -> void:
 			if body is Piece:
 				if not (is_hovering() or body.is_hovering()):
 					if matches(body) and _can_stack(body):
-						emit_signal("stack_requested", self, body)
+						stack_requested.emit(self, body)

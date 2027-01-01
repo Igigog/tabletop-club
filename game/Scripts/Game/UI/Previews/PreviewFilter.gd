@@ -342,11 +342,11 @@ func _update_preview_gui() -> void:
 			preview.set_entry(_preview_entries_filtered[i])
 
 func _on_generic_preview_clicked(preview: GenericPreview, event: InputEventMouseButton) -> void:
-	emit_signal("preview_clicked", preview, event)
+	preview_clicked.emit(preview, event)
 
 func _on_ObjectPreviewGrid_preview_clicked(preview: ObjectPreview, event: InputEventMouseButton) -> void:
 	# Forward the signal outside the filter.
-	emit_signal("preview_clicked", preview, event)
+	preview_clicked.emit(preview, event)
 
 func _on_ObjectPreviewGrid_requesting_objects(start: int, length: int) -> void:
 	var previews: Array = []

@@ -39,7 +39,7 @@ var _players: Dictionary = {}
 	
 	_players[id] = {}
 	modify_self(id, name, color)
-	emit_signal("player_added", id)
+	player_added.emit(id)
 
 # Clear the list of players in the lobby.
 func clear_players() -> void:
@@ -107,7 +107,7 @@ func get_player_list() -> Array:
 		_players[id] = dict
 		
 		if hash(old) != hash(dict):
-			emit_signal("player_modified", id, old)
+			player_modified.emit(id, old)
 
 # Does the player with the given ID exist?
 # Returns: If the player exists.
@@ -122,7 +122,7 @@ func player_exists(id: int) -> bool:
 		return
 	
 	if _players.has(id):
-		emit_signal("player_removed", id)
+		player_removed.emit(id)
 		_players.erase(id)
 
 # Request the server to add you to the network lobby.

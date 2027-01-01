@@ -90,11 +90,10 @@ func _set_lamp_intensity_value_label(value: float) -> void:
 func _on_ApplyButton_pressed() -> void:
 	_apply_button.disabled = true
 	
-	emit_signal("setting_table", _table_preview.get_entry())
-	emit_signal("setting_skybox", _skybox_preview.get_entry())
+	setting_table.emit(_table_preview.get_entry())
+	setting_skybox.emit(_skybox_preview.get_entry())
 	
-	emit_signal("setting_lighting", _lamp_color_picker.color,
-		_lamp_intensity_slider.value, _lamp_type_button.selected == 0)
+	setting_lighting.emit(_lamp_color_picker.color, _lamp_intensity_slider.value, _lamp_type_button.selected == 0)
 
 func _on_ChangeSkyboxButton_pressed() -> void:
 	_skybox_dialog.popup_centered()
@@ -110,7 +109,7 @@ func _on_preview_clicked() -> void:
 
 func _on_RoomDialog_about_to_show() -> void:
 	_apply_button.disabled = true
-	emit_signal("requesting_room_details")
+	requesting_room_details.emit()
 
 func _on_IntensitySlider_value_changed(value: float) -> void:
 	_apply_button.disabled = false

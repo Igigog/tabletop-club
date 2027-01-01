@@ -571,7 +571,7 @@ func _process(delta: float) -> void:
 		_hidden_area_point2 = _cursor_position
 		var point1_v2: Vector2 = Vector2(_hidden_area_point1.x, _hidden_area_point1.z)
 		var point2_v2: Vector2 = Vector2(_hidden_area_point2.x, _hidden_area_point2.z)
-		emit_signal("setting_hidden_area_preview_points", point1_v2, point2_v2)
+		setting_hidden_area_preview_points.emit(point1_v2, point2_v2)
 	
 	if _timer_connected:
 		if _timer_time_label:
@@ -657,13 +657,12 @@ func _physics_process(_delta: float) -> void:
 	var paint_pos1: Vector3 = _last_paint_position if _use_last_paint_position else _cursor_position
 	
 	if _send_paint_position:
-		emit_signal("painting", paint_pos1, _cursor_position, _brush_color_picker.color,
-			_brush_size_slider.value)
+		painting.emit(paint_pos1, _cursor_position, _brush_color_picker.color, _brush_size_slider.value)
 		_send_paint_position = false
 		_use_last_paint_position = true
 	
 	if _send_erase_position:
-		emit_signal("erasing", paint_pos1, _cursor_position, _eraser_size_slider.value)
+		erasing.emit(paint_pos1, _cursor_position, _eraser_size_slider.value)
 		_send_erase_position = false
 		_use_last_paint_position = true
 	
@@ -853,7 +852,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and ctrl:
 			if event.keycode == KEY_A:
 				if not _is_hovering_selected:
-					emit_signal("selecting_all_pieces")
+					selecting_all_pieces.emit()
 			elif event.keycode == KEY_X:
 				_future_clipboard_position = _cursor_position
 				_cut_selected_pieces()
@@ -882,7 +881,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_fast_circle_seq[6] = add_true
 				
 				if _fast_circle_seq == [true, true, true, false, true, true, true]:
-					emit_signal("spawning_fast_circle")
+					spawning_fast_circle.emit()
 					_fast_circle_seq = []
 			elif not _fast_circle_seq.is_empty():
 				_fast_circle_seq[-1] = false
@@ -993,7 +992,7 @@ func _copy_selected_pieces() -> void:
 	
 	clipboard_yank_position.y = min_y
 	
-	emit_signal("clipboard_yank", get_selected_pieces())
+	clipboard_yank.emit(get_selected_pieces())
 
 # Cut the selected pieces to the clipboard.
 func _cut_selected_pieces() -> void:
@@ -1003,7 +1002,7 @@ func _cut_selected_pieces() -> void:
 # Delete the currently selected pieces from the game.
 func _delete_selected_pieces() -> void:
 	_hide_context_menu()
-	emit_signal("removing_pieces", get_selected_pieces())
+	removing_pieces.emit(get_selected_pieces())
 
 # Get the scale nessesary to make cursors appear the same size regardless of
 # resolution.
@@ -1093,7 +1092,7 @@ func _paste_clipboard() -> void:
 	_hide_context_menu()
 	
 	if not clipboard_contents.is_empty():
-		emit_signal("clipboard_paste", _future_clipboard_position)
+		clipboard_paste.emit(_future_clipboard_position)
 
 # Popup the piece context menu.
 func _popup_piece_context_menu() -> void:
@@ -1845,7 +1844,7 @@ func _set_tool(new_tool: int) -> void:
 		_rulers.remove_child(ruler)
 		ruler.queue_free()
 	
-	emit_signal("setting_hidden_area_preview_visible", false)
+	setting_hidden_area_preview_visible.emit(false)
 	_hidden_area_placing_point2 = false
 	
 	_tool = new_tool
@@ -1918,21 +1917,21 @@ func _start_hovering_grabbed_piece(fast: bool) -> void:
 				var piece: Node = selected[0]
 				
 				if piece is Stack and fast:
-					emit_signal("pop_stack_requested", piece, 1)
+					pop_stack_requested.emit(piece, 1)
 				elif piece is PieceContainer and fast:
 					if piece.get_piece_count() == 0:
-						emit_signal("hover_piece_requested", piece, origin_offset)
+						hover_piece_requested.emit(piece, origin_offset)
 					else:
-						emit_signal("container_release_random_requested", piece, 1)
+						container_release_random_requested.emit(piece, 1)
 				else:
-					emit_signal("hover_piece_requested", piece, origin_offset)
+					hover_piece_requested.emit(piece, origin_offset)
 			else:
 				var offsets: Array[Vector3] = []
 				for piece: Node3D in selected:
 					var offset: Vector3 = piece.transform.origin - origin + origin_offset
 					offsets.append(offset)
 				
-				emit_signal("hover_pieces_requested", selected, offsets)
+				hover_pieces_requested.emit(selected, offsets)
 		
 		_is_grabbing_selected = false
 
@@ -1978,7 +1977,7 @@ func _on_moving(mouse_speed_sq: float = 0.0) -> bool:
 			# If we started hovering multiple pieces, the server should have
 			# remembered the list of pieces we started hovering, so all we need
 			# to do is send it the updated position.
-			emit_signal("setting_hover_position_multiple", get_hover_position())
+			setting_hover_position_multiple.emit(get_hover_position())
 		
 		_moved_piece_this_frame = true
 		return true
@@ -2051,12 +2050,12 @@ func _on_ColorPicker_color_changed(color: Color) -> void:
 func _on_ContainerContentDialog_take_all_from(container: PieceContainer) -> void:
 	_container_content_dialog.visible = false
 	clear_selected_pieces()
-	emit_signal("container_release_random_requested", container, container.get_piece_count())
+	container_release_random_requested.emit(container, container.get_piece_count())
 
 func _on_ContainerContentDialog_take_from(container: PieceContainer, names: Array) -> void:
 	_container_content_dialog.visible = false
 	clear_selected_pieces()
-	emit_signal("container_release_these_requested", container, names)
+	container_release_these_requested.emit(container, names)
 
 func _on_CursorToolButton_pressed() -> void:
 	_set_tool(TOOL_CURSOR)
@@ -2066,7 +2065,7 @@ func _on_DealCardsSpinBoxButton_pressed(value: int) -> void:
 		return
 	
 	_hide_context_menu()
-	emit_signal("dealing_cards", get_selected_pieces()[0], value)
+	dealing_cards.emit(get_selected_pieces()[0], value)
 
 func _on_EraserSizeValueSlider_value_changed(value: float) -> void:
 	_eraser_size_label.text = str(value)
@@ -2194,7 +2193,7 @@ func _on_MouseGrab_gui_input(event: InputEvent) -> void:
 						set_is_hovering(false)
 						
 						if adding_card_to_hand:
-							emit_signal("adding_cards_to_hand", cards, 0)
+							adding_cards_to_hand.emit(cards, 0)
 					
 					# Stop box selecting.
 					if _is_box_selecting:
@@ -2247,11 +2246,11 @@ func _on_MouseGrab_gui_input(event: InputEvent) -> void:
 				elif not event.is_pressed():
 					var point1_v2: Vector2 = Vector2(_hidden_area_point1.x, _hidden_area_point1.z)
 					var point2_v2: Vector2 = Vector2(_hidden_area_point2.x, _hidden_area_point2.z)
-					emit_signal("placing_hidden_area", point1_v2, point2_v2)
+					placing_hidden_area.emit(point1_v2, point2_v2)
 					
 					_hidden_area_placing_point2 = false
 				
-				emit_signal("setting_hidden_area_preview_visible", _hidden_area_placing_point2)
+				setting_hidden_area_preview_visible.emit(_hidden_area_placing_point2)
 			
 			elif _tool == TOOL_PAINT:
 				var was_painting: bool = _is_painting
@@ -2314,7 +2313,7 @@ func _on_MouseGrab_gui_input(event: InputEvent) -> void:
 					elif _tool == TOOL_HIDDEN_AREA:
 						if event.position == _right_click_pos:
 							if _hidden_area_mouse_is_over:
-								emit_signal("removing_hidden_area", _hidden_area_mouse_is_over)
+								removing_hidden_area.emit(_hidden_area_mouse_is_over)
 					
 					elif _tool == TOOL_PAINT:
 						pass
@@ -2393,7 +2392,7 @@ func _on_PaintToolButton_pressed() -> void:
 func _on_PieceContextMenu_id_pressed(id: int) -> void:
 	match id:
 		CONTEXT_CARDS_PUT_IN_HAND:
-			emit_signal("adding_cards_to_hand", get_selected_pieces(), get_tree().get_multiplayer().get_unique_id())
+			adding_cards_to_hand.emit(get_selected_pieces(), get_tree().get_multiplayer().get_unique_id())
 		
 		CONTEXT_PIECE_COPY:
 			_copy_selected_pieces()
@@ -2420,7 +2419,7 @@ func _on_PieceContextMenu_id_pressed(id: int) -> void:
 			if get_selected_pieces().size() == 1:
 				var piece: Node = get_selected_pieces()[0]
 				if piece is PieceContainer:
-					emit_signal("spawning_piece_in_container", piece.name)
+					spawning_piece_in_container.emit(piece.name)
 		
 		CONTEXT_PIECE_CONTAINER_ADD_SELECTED:
 			if _container_multi_context == null:
@@ -2431,7 +2430,7 @@ func _on_PieceContextMenu_id_pressed(id: int) -> void:
 				if piece != _container_multi_context:
 					pieces.append(piece)
 			
-			emit_signal("adding_pieces_to_container", _container_multi_context, pieces)
+			adding_pieces_to_container.emit(_container_multi_context, pieces)
 		
 		CONTEXT_PIECE_CONTAINER_PEEK:
 			if get_selected_pieces().size() == 1:
@@ -2444,13 +2443,13 @@ func _on_PieceContextMenu_id_pressed(id: int) -> void:
 			if get_selected_pieces().size() == 1:
 				var piece: Node = get_selected_pieces()[0]
 				if piece is Stack:
-					emit_signal("stack_collect_all_requested", piece, true)
+					stack_collect_all_requested.emit(piece, true)
 		
 		CONTEXT_STACK_COLLECT_INDIVIDUALS:
 			if get_selected_pieces().size() == 1:
 				var piece: Node = get_selected_pieces()[0]
 				if piece is Stack:
-					emit_signal("stack_collect_all_requested", piece, false)
+					stack_collect_all_requested.emit(piece, false)
 		
 		CONTEXT_STACK_ORIENT_ALL_DOWN:
 			for piece: Node in get_selected_pieces():
@@ -2475,7 +2474,7 @@ func _on_PieceContextMenu_id_pressed(id: int) -> void:
 				if _stackable_piece_multi_context != null:
 					pieces_to_collect.erase(_stackable_piece_multi_context)
 					pieces_to_collect.push_front(_stackable_piece_multi_context)
-				emit_signal("collect_pieces_requested", pieces_to_collect)
+				collect_pieces_requested.emit(pieces_to_collect)
 		
 		0: # Labels.
 			pass
@@ -2645,10 +2644,10 @@ func _on_TableContextMenu_id_pressed(id: int) -> void:
 			_paste_clipboard()
 		
 		CONTEXT_TABLE_SET_SPAWN_POINT:
-			emit_signal("setting_spawn_point", _spawn_point_position)
+			setting_spawn_point.emit(_spawn_point_position)
 		
 		CONTEXT_TABLE_SPAWN_OBJECT:
-			emit_signal("spawning_piece_at", _spawn_point_position)
+			spawning_piece_at.emit(_spawn_point_position)
 		
 		0: # Labels.
 			pass
@@ -2662,7 +2661,7 @@ func _on_TakeOffTopSpinBoxButton_pressed(value: int) -> void:
 		var piece: Node = get_selected_pieces()[0]
 		if piece is Stack:
 			clear_selected_pieces()
-			emit_signal("pop_stack_requested", piece, value)
+			pop_stack_requested.emit(piece, value)
 
 func _on_TakeOutSpinBoxButton_pressed(value: int) -> void:
 	_hide_context_menu()
@@ -2670,7 +2669,7 @@ func _on_TakeOutSpinBoxButton_pressed(value: int) -> void:
 		var piece: Node = get_selected_pieces()[0]
 		if piece is PieceContainer:
 			clear_selected_pieces()
-			emit_signal("container_release_random_requested", piece, value)
+			container_release_random_requested.emit(piece, value)
 
 func _on_TimerPauseButton_pressed() -> void:
 	if _timer_connected:

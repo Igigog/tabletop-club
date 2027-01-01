@@ -530,7 +530,7 @@ func compress_state(state: Dictionary) -> Dictionary:
 	if get_tree().get_multiplayer().is_server():
 		srv_set_retrieve_pieces_from_hell(false)
 
-	emit_signal("table_flipped")
+	table_flipped.emit()
 
 # Get the player camera's hover position.
 # Returns: The current hover position.
@@ -1607,7 +1607,7 @@ func push_undo_state(func_name: String) -> void:
 		# hovering, we'll need to fire the signal ourselves, since the room
 		# directly calls Piece.set_hover_position.
 		if get_tree().get_multiplayer().is_server():
-			piece.emit_signal("client_set_hover_position", piece)
+			piece.client_set_hover_position.emit(piece)
 		
 		piece.set_hover_position(hover_position)
 
@@ -1759,9 +1759,9 @@ func set_state(state: Dictionary, first_name: String) -> void:
 			PhysicsServer3D.body_set_state(_table_body.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, table_meta["transform"])
 
 		if table_meta["is_rigid"]:
-			emit_signal("table_unflipped")
+			table_unflipped.emit()
 		else:
-			emit_signal("table_flipped")
+			table_flipped.emit()
 		if get_tree().get_multiplayer().is_server():
 			srv_set_retrieve_pieces_from_hell(table_meta["is_rigid"])
 
@@ -2641,11 +2641,11 @@ func _on_stack_requested(piece1: StackablePiece, piece2: StackablePiece) -> void
 
 # Called by the server when the undo stack is empty.
 @rpc("any_peer", "call_local") func _on_undo_stack_empty() -> void:
-	emit_signal("undo_stack_empty")
+	undo_stack_empty.emit()
 
 # Called by the server when the undo stack is pushed to.
 @rpc("any_peer", "call_local") func _on_undo_stack_pushed() -> void:
-	emit_signal("undo_stack_pushed")
+	undo_stack_pushed.emit()
 
 func _on_CameraController_adding_cards_to_hand(cards: Array, id: int) -> void:
 	var names: Array = []
@@ -2761,17 +2761,17 @@ func _on_CameraController_setting_hover_position_multiple(position: Vector3) -> 
 	rpc_id(1, "set_hover_position_multiple", position)
 
 func _on_CameraController_setting_spawn_point(position: Vector3) -> void:
-	emit_signal("setting_spawn_point", position)
+	setting_spawn_point.emit(position)
 
 func _on_CameraController_spawning_fast_circle() -> void:
 	if not _fast_circle.is_processing():
 		rpc_id(1, "request_spawn_fast_circle")
 
 func _on_CameraController_spawning_piece_at(position: Vector3) -> void:
-	emit_signal("spawning_piece_at", position)
+	spawning_piece_at.emit(position)
 
 func _on_CameraController_spawning_piece_in_container(container_name: String) -> void:
-	emit_signal("spawning_piece_in_container", container_name)
+	spawning_piece_in_container.emit(container_name)
 
 func _on_CameraController_stack_collect_all_requested(stack: Stack, collect_stacks: bool) -> void:
 	rpc_id(1, "request_stack_collect_all", stack.name, collect_stacks)

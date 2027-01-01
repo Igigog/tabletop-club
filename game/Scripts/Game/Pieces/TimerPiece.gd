@@ -88,7 +88,7 @@ func is_timer_paused() -> bool:
 	_paused = true
 	set_time(time)
 	
-	emit_signal("timer_paused")
+	timer_paused.emit()
 
 # Request the server to pause the timer.
 @rpc("any_peer", "call_local") func request_pause_timer() -> void:
@@ -131,7 +131,7 @@ func is_timer_paused() -> bool:
 	
 	_paused = false
 	
-	emit_signal("timer_resumed")
+	timer_resumed.emit()
 
 # Set the mode the timer is in.
 # timer_mode: The mode the timer is in. See the MODE_* enum for possible values.

@@ -568,7 +568,7 @@ func _on_KeepVideoConfirm_visibility_changed() -> void:
 	if _keep_video_confirm.visible:
 		_keep_video_confirm.get_cancel_button().grab_focus()
 	else:
-		emit_signal("keep_video_dialog_hide")
+		keep_video_dialog_hide.emit()
 		
 		if visible:
 			_tab_container.grab_focus()
