@@ -157,6 +157,8 @@ var _import_err_mutex: Mutex = Mutex.new()
 # Keep track of which locales we've translated to, so we don't re-parse them.
 var _tr_locales: Array = []
 
+var mod_assets: ModAssets = ModAssets.new()
+
 # Clear the AssetDB.
 func clear_db() -> void:
 	_db_mutex.lock()
@@ -704,6 +706,7 @@ func _catalog_type_dir(type_dir: DirAccess) -> Dictionary:
 	
 	var file: String = type_dir.get_next()
 	while file:
+		mod_assets.add_file(type_dir.get_current_dir() + "/" + file)
 		if not (file == "config.cfg" or file == "stacks.cfg"):
 			if VALID_EXTENSIONS.has(file.get_extension()):
 				# Make sure that scenes are imported last, since they can
@@ -801,8 +804,6 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	
 	var to: String = from
 	var import_err: Error = OK
-	if not (import_err == OK or import_err == ERR_ALREADY_EXISTS):
-		return import_err
 	
 	var type_meta: Dictionary = ASSET_PACK_SUBFOLDERS[type]
 	var asset_scene: String = type_meta["scene"]
@@ -849,6 +850,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 			entry = {
 				"collision_mode": collision_mode,
 				"scene_path": to,
+				"scene_md5": FileAccess.get_md5(to),
 				"texture_path": null
 			}
 	elif asset_type == ASSET_SKYBOX:
@@ -863,7 +865,7 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 			entry = { "template_path": to }
 	elif asset_type == ASSET_TEXTURE:
 		if asset_scene and VALID_TEXTURE_EXTENSIONS.has(to.get_extension()):
-			entry = { "scene_path": asset_scene, "texture_path": to }
+			entry = { "scene_path": asset_scene, "scene_md5": FileAccess.get_md5(asset_scene), "texture_path": to }
 	elif asset_type == ASSET_TTSGAME and VALID_TTS_EXTENSIONS.has(from.get_extension()):
 		entry = { "game_path": from, "image_path": from.left(-from.get_extension().length() - 1) + ".png"}
 	
@@ -1228,8 +1230,8 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 			expected_keys.append_array(["template_path", "textboxes"])
 		
 		else: # Objects.
-			expected_keys.append_array(["color", "mass", "scale", "scene_path",
-				"texture_path"])
+			expected_keys.append_array(["color", "mass", "scale", "scene_path", 
+				"scene_md5", "texture_path"])
 			
 			if asset_type == ASSET_SCENE:
 				expected_keys.append_array(["collision_mode"])
@@ -1484,6 +1486,10 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					if not _is_valid_path(value, VALID_SCENE_EXTENSIONS):
 						_log_error("'scene_path' in entry is not a valid path!")
 						return false
+			"scene_md5":
+				if typeof(value) != TYPE_STRING:
+					_log_error("'scene_md5' in entry is not a string!")
+					return false
 			"sfx":
 				if typeof(value) != TYPE_STRING:
 					_log_error("'sfx' in entry is not a string!")

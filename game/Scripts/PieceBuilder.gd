@@ -34,7 +34,11 @@ enum {
 # extra_nodes: If true, also include nodes that provide extra functionality,
 # e.g. sound effects.
 func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
-	var piece: Node = _scene_from_path(piece_entry["scene_path"])
+	var asset: FileOperations.ModAsset = AssetDB.mod_assets.get_by_hash(piece_entry["scene_md5"])
+	if asset == null:
+		print("Asset not found! Hash: %s" % piece_entry["scene_md5"])
+
+	var piece: Node = _scene_from_path(asset) if asset != null else Node.new()
 	
 	# If the scene is not a piece (e.g. when importing a scene from the assets
 	# folder), make it a piece so it can interact with other objects.
@@ -167,7 +171,8 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 	
 	return piece
 
-func _scene_from_path(scene_path: String) -> Node:
+func _scene_from_path(asset: FileOperations.ModAsset) -> Node:
+	var scene_path: String = asset.path
 	if scene_path.begins_with("res://"):
 		return load(scene_path).instantiate()
 		
@@ -191,7 +196,10 @@ func _scene_from_path(scene_path: String) -> Node:
 # Returns: The table corresponding to the given entry.
 # table_entry: The entry to create the table with.
 func build_table(table_entry: Dictionary) -> RigidBody3D:
-	var scene: Node = _scene_from_path(table_entry["scene_path"])
+	var mod_asset: FileOperations.ModAsset = AssetDB.mod_assets.get_by_hash(table_entry["scene_md5"])
+	if mod_asset == null:
+		print("Asset not found! Hash: %s" % table_entry["scene_md5"])
+	var scene: Node = _scene_from_path(mod_asset) if mod_asset != null else Node.new()
 	
 	var table: RigidBody3D = RigidBody3D.new()
 	_extract_and_shape_mesh_instances(table, scene, Transform3D.IDENTITY,

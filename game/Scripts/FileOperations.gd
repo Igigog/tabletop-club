@@ -96,3 +96,41 @@ func import_tts_asset(tts_dir: DirAccess, file_relative_path: String, modname: S
 	
 func get_tts_pack_dir(pack: String) -> DirAccess:
 	return get_output_subdir("assets/%s" % pack)
+	
+func analyze_asset(filepath: String) -> ModAsset:	# null when not found
+	if filepath.begins_with("uid://"):
+		var uid: int = ResourceLoader.get_resource_uid(filepath)
+		if uid == -1:
+			return null
+		return ModAsset.new(str(uid), filepath, 0)
+
+	var file: FileAccess = FileAccess.open(filepath, FileAccess.READ)
+	var err: Error = FileAccess.get_open_error()
+	if err != OK:
+		print("Error opening file %s: %s" % [filepath, err])
+		return null
+	var md5: String = FileAccess.get_md5(file.get_path())
+	var mod_time: int = FileAccess.get_modified_time(file.get_path())
+	return ModAsset.new(md5, file.get_path(), mod_time)
+
+
+class ModAsset extends RefCounted:
+	var md5: String
+	var path: String
+	var modified_time: int
+
+	func _init(v_md5: String, v_path: String, v_modified_time: int) -> void:
+		self.md5 = v_md5
+		self.path = v_path
+		self.modified_time = v_modified_time
+
+	func has_changed() -> bool:
+		var mod_time: int = FileAccess.get_modified_time(path)
+		if mod_time == modified_time:
+			return false
+			
+		if md5 == FileAccess.get_md5(path):
+			modified_time = mod_time
+			return false
+		return true
+		
