@@ -562,7 +562,7 @@ func apply_options(config: ConfigFile) -> void:
 	
 	if _cln_save_chunk_thread == null:
 		_cln_save_chunk_thread = Thread.new()
-		_cln_save_chunk_thread.start(Callable(self, "_save_chunks_to_cache"))
+		_cln_save_chunk_thread.start(_save_chunks_to_cache)
 
 # Called by the server to receive the missing AssetDB entries that the client
 # asked for.
@@ -753,7 +753,7 @@ func apply_options(config: ConfigFile) -> void:
 	_transfer_mutex.lock()
 	_transfer_import_files = true
 	_transfer_mutex.unlock()
-	_cln_save_chunk_thread.start(Callable(self, "_import_new_assets").bind(instructions))
+	_cln_save_chunk_thread.start(_import_new_assets.bind(instructions))
 
 # Called by the client to send the current room state back to them. This can be
 # called either right after the client joins, or after they have downloaded the

@@ -126,9 +126,9 @@ func refresh() -> void:
 	
 	match _sort_by_button.get_selected_id():
 		SORT_LAST_MODIFIED:
-			file_entry_list.sort_custom(Callable(self, "_sort_modified_time"))
+			file_entry_list.sort_custom(_sort_modified_time)
 		SORT_NAME:
-			file_entry_list.sort_custom(Callable(self, "_sort_name"))
+			file_entry_list.sort_custom(_sort_name)
 	
 	clear()
 	

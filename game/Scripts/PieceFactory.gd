@@ -89,7 +89,7 @@ func request(piece_entry: Dictionary) -> int:
 	if not _build_thread.is_alive():
 		if _build_thread.is_started():
 			_build_thread.wait_to_finish()
-		_build_thread.start(Callable(self, "_build"))
+		_build_thread.start(_build)
 	
 	return order_id
 
